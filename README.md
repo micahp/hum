@@ -73,7 +73,22 @@ Stable Audio 3 doesn't sing. That's why there's a separate vocals provider: with
 
 - **Stable Audio 3**: `POST /v2beta/audio/stable-audio/text-to-audio` (or `audio-to-audio`) as multipart, then poll `GET /v2beta/audio/results/{id}` until it returns 200. Moderation (403) and copyright (422) rejections turn into friendly messages. 8 Stability credits per generation; failures aren't charged.
 - **ElevenLabs Music**: `POST /v1/music` with a `composition_plan`. Lyrics are split on `[Section]` markers into sections, each sized by its line count, within the API limits (3–120s per section, 30 lines, 200 characters per line).
-- **Claude** (`server/writer.js`): `claude-opus-5-5`, structured output (Zod schema) at `effort: low`, with server-side refusal fallbacks (`fallbacks: "default"`). The system prompt asks for original lyrics and no real artist names, which also keeps Stable Audio's copyright filter happy. Any API error falls back to the template.
+- **Claude** (`server/writer.js`): `claude-opus-5-5`, structured output (Zod schema), with server-side refusal fallbacks (`fallbacks: "default"`). By default the **lyrics engine** writes the words (`LYRICS_SYSTEM=v2`: 3 drafts from different angles, reranked by the lyric analyzer) while a parallel `effort: low` call names the song and writes the style tags and sound prompt. User-supplied lyrics skip the engine. The prompts ask for original lyrics and no real artist names, which also keeps Stable Audio's copyright filter happy. Any API error falls back to the one-shot writer, then to the template.
+
+## Lyrics engine
+
+`lyrics/` is a lyric analyzer and a set of writing systems, the first step toward a lyrics model of our own. See [`lyrics/README.md`](lyrics/README.md) for the analyzer, the systems, the benchmark and the training-data path.
+
+- **Analyzer**: phonetics, graded rhyme (perfect/near/slant), rhyme families, internal and multisyllabic rhyme, rhyme density, syllables and stress, devices, sections, hooks and clichés, scored 0–100 against a genre profile. No LLM, about 5 ms a song.
+- **Systems v0–v3**: plain prompt → craft prompt → K candidates reranked by the analyzer → plan, draft, critique and targeted line revision.
+- **Benchmark** (`bench/`): 100 prompts × systems, symbolic + critic scores, pattern accuracy, cost and latency; a blind pairwise page for human raters.
+- **In the app**: Custom mode shows a live form check under the lyrics (score, rhyme scheme per section, rhyme families, cliché tips) and offers rhymes for the line you're answering; the song page has a **Rhymes** toggle that colors rhyme families.
+
+```
+npm run lyrics -- analyze song.txt --genre country
+npm run lyrics -- rhymes decision
+npm run bench -- --mock --limit 10
+```
 
 ## Project layout
 
@@ -93,7 +108,9 @@ public/
   index.html        shell, icon sprite, mini player, Now Playing, sheet, dialog
   app.css           gppls daily styles + hum components
   app.js            router, views, polling, player
-test/               node:test — API flows, provider request shapes, writer
+lyrics/             lyric analyzer, rhyme engine, writing systems v0–v3, critic, CLI
+bench/              benchmark prompts, runner, blind comparison page, vote tally
+test/               node:test — API flows, provider request shapes, writer, lyrics engine
 ```
 
 ## API
@@ -102,7 +119,9 @@ test/               node:test — API flows, provider request shapes, writer
 |---|---|---|
 | GET | `/api/me` | credits, handle, server capabilities |
 | POST | `/api/me` | `{ handle }` |
-| POST | `/api/write` | `{ idea, title?, style? }` → `{ title, style, lyrics }` (free, 6/min) |
+| POST | `/api/write` | `{ idea, title?, style? }` → `{ title, style, lyrics, lyricsInfo }` (free, 6/min) |
+| POST | `/api/lyrics/analyze` | `{ lyrics, style?, title? }` → `{ analysis }` (rhyme scheme, families, syllables, devices, score) |
+| GET | `/api/lyrics/rhymes` | `?word=door&syllables=1` → ranked rhymes (perfect, near, slant) |
 | POST | `/api/songs` | simple `{ mode, description, instrumental, duration }`, custom `{ mode: "custom", title, style, lyrics }`, remix `{ parentId, style, description, remixStrength }` |
 | GET | `/api/songs` | mine; `?scope=liked`; `?ids=a,b` for polling |
 | GET/PATCH/DELETE | `/api/songs/:id` | PATCH `{ title }` or `{ isPublic }` (428 if you have no handle yet) |
@@ -121,6 +140,7 @@ It's one Node process with a SQLite file and an audio folder under `DATA_DIR`. A
 - Buying credits (Stripe), since each take costs real money upstream.
 - Object storage (S3/R2) for audio instead of local disk.
 - **Extend**: continue a song from its last 30 seconds (Stable Audio inpaint).
+- Train a specialized lyrics model from annotated, licensed lyrics (see `lyrics/README.md`) and add it to the benchmark.
 - Generated cover art; today covers are colour gradients seeded from the title.
 - Stems and WAV export.
 - Server-sent events instead of polling.

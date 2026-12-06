@@ -46,6 +46,8 @@ const state = {
     // player
     queue: [], index: -1, current: null, loadedId: null, context: 'hum',
     shuffle: Boolean(prefs.shuffle), repeat: prefs.repeat || 'off', seeking: false, pendingSeek: 0,
+    // lyrics engine
+    showRhymes: false, analyses: new Map(),
 };
 
 const audio = new Audio();
@@ -152,15 +154,33 @@ function cardHtml(s, { withAuthor = false } = {}) {
     </div>`;
 }
 
-function lyricsHtml(text) {
+function lyricsHtml(text, analysis) {
     // Section markers become small headings; blank lines around them collapse into the heading's margin.
+    // With an analysis, words in the same rhyme family share a highlight color.
+    const lines = analysis ? analysis.sections.flatMap((sec) => sec.lines) : [];
+    const families = analysis ? Object.keys(analysis.rhyme_families) : [];
+    let next = 0;
     let out = '';
     for (const line of text.split('\n')) {
-        const m = line.trim().match(/^\[(.+)\]$/);
-        if (m) out = `${out.replace(/\n+$/, '')}<span class="lyric-section">${esc(m[1])}</span>`;
-        else out += `${esc(line)}\n`;
+        const t = line.trim();
+        const m = t.match(/^\[(.+)\]$/);
+        if (m) { out = `${out.replace(/\n+$/, '')}<span class="lyric-section">${esc(m[1])}</span>`; continue; }
+        const a = t && lines[next]?.text === t ? lines[next++] : null;
+        out += `${a ? highlightLine(a, families) : esc(line)}\n`;
     }
     return out.trim();
+}
+
+function highlightLine(a, families) {
+    let html = '';
+    let at = 0;
+    for (const tok of a.tokens) {
+        if (!tok.family) continue;
+        const n = families.indexOf(tok.family) % 8;
+        html += `${esc(a.text.slice(at, tok.start))}<mark class="rf rf${n}">${esc(a.text.slice(tok.start, tok.end))}</mark>`;
+        at = tok.end;
+    }
+    return html + esc(a.text.slice(at));
 }
 
 function renderCredits() {
@@ -279,6 +299,8 @@ async function renderCreate(params) {
                 <button type="button" class="pill pill-soft pill-sm" id="writeLyrics"><svg><use href="#i-sparkle"/></svg>Write for me</button></span>
             <input class="input" id="fAbout" maxlength="500" placeholder="What’s it about? (for Write for me)" value="${esc(draft.description || '')}">
             <textarea class="textarea lyrics" id="fLyrics" maxlength="4000" placeholder="[Verse 1]&#10;Write your own lyrics, or leave blank and hum will write them&#10;&#10;[Chorus]&#10;…">${esc(draft.lyrics || '')}</textarea>
+            <div class="rhyme-helper" id="rhymeHelper" hidden></div>
+            <div class="lyric-check" id="lyricCheck" hidden aria-live="polite"></div>
         </div>
         <label class="field"><span class="field-label">Style</span>
             <input class="input" id="fStyle" maxlength="200" placeholder="e.g. dreamy indie pop, female vocals, 100 bpm" value="${esc(draft.style || '')}"></label>
@@ -467,6 +489,92 @@ async function renderCreate(params) {
     };
     state.refresh = renderRecent;
     renderRecent();
+    if ($('fLyrics')) setupLyricCheck();
+}
+
+// ---------- Lyric check (custom mode) ----------
+
+const SCHEME_KINDS = { perfect: 'perfect', near: 'near', slant: 'slant' };
+
+function setupLyricCheck() {
+    const area = $('fLyrics');
+    const panel = $('lyricCheck');
+    const helper = $('rhymeHelper');
+    let timer = 0;
+    let seq = 0;
+    const run = () => {
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+            const lyrics = area.value;
+            if (lyrics.trim().split('\n').filter((l) => l.trim() && !/^\[.*\]$/.test(l.trim())).length < 2) { panel.hidden = true; return; }
+            const mine = ++seq;
+            try {
+                const { analysis } = await api('/lyrics/analyze', { method: 'POST', body: { lyrics, style: $('fStyle')?.value || '', title: $('fTitle')?.value || '' } });
+                if (mine !== seq) return;
+                panel.innerHTML = lyricCheckHtml(analysis);
+                panel.hidden = false;
+            } catch { panel.hidden = true; }
+        }, 450);
+    };
+
+    // Rhymes for the line you're answering: the end word of the line above the caret.
+    const rhymeCache = new Map();
+    let shownFor = '';
+    const updateHelper = () => {
+        const before = area.value.slice(0, area.selectionStart).split('\n');
+        before.pop();
+        const prev = before.reverse().find((l) => l.trim() && !/^\[.*\]$/.test(l.trim()));
+        const word = prev ? (prev.replace(/\([^)]*\)/g, '').toLowerCase().match(/[a-z']+(?=[^a-z']*$)/) || [])[0] : null;
+        if (!word || document.activeElement !== area) { helper.hidden = true; shownFor = ''; return; }
+        if (word === shownFor) return;
+        shownFor = word;
+        const show = (rhymes) => {
+            if (shownFor !== word) return;
+            if (!rhymes.length) { helper.hidden = true; return; }
+            helper.innerHTML = `<span class="rh-label">Rhymes with <b>${esc(word)}</b></span>${rhymes.slice(0, 14).map((r) => `<button type="button" class="rh-word rh-${SCHEME_KINDS[r.kind] || 'slant'}" data-rhyme="${esc(r.word)}" title="${r.kind} rhyme">${esc(r.word)}</button>`).join('')}`;
+            helper.hidden = false;
+        };
+        if (rhymeCache.has(word)) return show(rhymeCache.get(word));
+        api(`/lyrics/rhymes?word=${encodeURIComponent(word)}`).then((r) => { rhymeCache.set(word, r.rhymes); show(r.rhymes); }).catch(() => {});
+    };
+
+    helper.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the textarea
+    helper.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-rhyme]');
+        if (!b) return;
+        const { selectionStart: a, selectionEnd: z, value } = area;
+        const pad = a > 0 && !/\s$/.test(value.slice(0, a)) ? ' ' : '';
+        area.setRangeText(pad + b.dataset.rhyme, a, z, 'end');
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+        area.focus();
+    });
+    area.addEventListener('input', () => { run(); updateHelper(); });
+    for (const ev of ['keyup', 'click', 'focus']) area.addEventListener(ev, updateHelper);
+    area.addEventListener('blur', () => setTimeout(updateHelper, 150));
+    $('fStyle')?.addEventListener('input', run);
+    run();
+}
+
+function lyricCheckHtml(a) {
+    const s = a.summary;
+    const tips = [];
+    for (const sec of a.sections) for (const l of sec.lines) for (const c of l.cliches) tips.push(`“${esc(c)}” is a stock phrase. Can you say it a way nobody has?`);
+    for (const sec of a.sections) {
+        const rhymed = sec.lines.filter((l) => l.rhymed).length;
+        if (sec.lines.length >= 4 && rhymed / sec.lines.length < 0.5) tips.push(`${esc(sec.name)} barely rhymes (${esc(sec.rhyme_scheme)}).`);
+    }
+    if (!a.composition.has_chorus && !a.composition.hooks.length && s.lines >= 8) tips.push('No chorus or repeated hook yet. Add a [Chorus] that comes back.');
+    if (a.composition.title && a.composition.has_chorus && a.composition.title_in_chorus === false) tips.push('The title never appears in the chorus.');
+    if (a.composition.duplicate_verses) tips.push('Two verses are identical. Verse 2 should move the story on.');
+    const fams = Object.values(a.rhyme_families).slice(0, 4).map((f) => f.words.slice(0, 4).join(' / '));
+    return `
+        <div class="lc-head">
+            <span class="lc-score" title="Form score against the ${esc(a.genre)} profile">${Math.round(a.score.total)}</span>
+            <div class="lc-schemes">${a.sections.map((sec) => `<span class="lc-scheme"><b>${esc(sec.name)}</b> ${esc(sec.rhyme_scheme)}</span>`).join('')}</div>
+        </div>
+        <p class="lc-stats">${s.syllables_per_line} syllables a line · ${Math.round(s.end_rhyme_rate * 100)}% end rhymes · ${s.internal_rhymes} internal · ${s.multisyllabic_rhymes} multisyllabic${s.cliche_count ? ` · ${s.cliche_count} cliché${s.cliche_count > 1 ? 's' : ''}` : ''}</p>
+        ${fams.length ? `<p class="lc-fams">${fams.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}
+        ${tips.length ? `<ul class="lc-tips">${tips.slice(0, 3).map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}`;
 }
 
 // ---------- Library ----------
@@ -646,8 +754,9 @@ async function renderSong(id) {
             </section>
             <div class="song-layout">
                 <section>
-                    <h2 class="section-title">${s.instrumental ? 'Instrumental' : 'Lyrics'}</h2>
-                    ${s.instrumental || !s.lyrics ? `<p class="section-meta">${s.status === 'writing' ? 'Writing…' : 'No lyrics on this one.'}</p>` : `<div class="lyrics">${lyricsHtml(s.lyrics)}</div>`}
+                    <div class="section-head lyrics-head"><h2 class="section-title">${s.instrumental ? 'Instrumental' : 'Lyrics'}</h2>
+                        ${!s.instrumental && s.lyrics ? `<button class="pill pill-soft pill-sm" id="rhymeToggle" aria-pressed="${Boolean(state.showRhymes)}">Rhymes</button>` : ''}</div>
+                    ${s.instrumental || !s.lyrics ? `<p class="section-meta">${s.status === 'writing' ? 'Writing…' : 'No lyrics on this one.'}</p>` : `<div class="lyrics" id="songLyrics">${lyricsHtml(s.lyrics, state.showRhymes ? state.analyses.get(s.id) : null)}</div><p class="section-meta" id="rhymeLegend"></p>`}
                 </section>
                 <aside>
                     ${siblings.length ? `<h2 class="section-title">Other take${siblings.length > 1 ? 's' : ''}</h2><div class="library list takes">${siblings.map((x) => cardHtml(x)).join('')}</div><div style="height:28px"></div>` : ''}
@@ -663,6 +772,19 @@ async function renderSong(id) {
         $('songRemix').addEventListener('click', () => navigate(`/create?remix=${s.id}`));
         $('songLike').addEventListener('click', () => like(s.id));
         $('renameButton')?.addEventListener('click', () => startRename(s));
+        $('rhymeToggle')?.addEventListener('click', async () => {
+            state.showRhymes = !state.showRhymes;
+            if (state.showRhymes && !state.analyses.has(s.id)) {
+                try {
+                    state.analyses.set(s.id, (await api('/lyrics/analyze', { method: 'POST', body: { lyrics: s.lyrics, style: s.style, title: s.title } })).analysis);
+                } catch (err) { toast(err.message); state.showRhymes = false; }
+            }
+            render(false);
+        });
+        if (state.showRhymes && state.analyses.has(s.id)) {
+            const a = state.analyses.get(s.id);
+            $('rhymeLegend').textContent = `Scheme ${a.sections.map((x) => `${x.name} ${x.rhyme_scheme}`).join(' · ')} · rhyme density ${a.summary.rhyme_density}`;
+        }
         if (state.current?.id === s.id) $('songPlay').innerHTML = `<svg><use href="#${audio.paused ? 'i-play' : 'i-pause'}"/></svg>${audio.paused ? 'Play' : 'Pause'}`;
     };
     state.refresh = () => {

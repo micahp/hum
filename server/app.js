@@ -3,6 +3,8 @@ import path from 'node:path';
 import { config } from './config.js';
 import { capabilities } from './providers/index.js';
 import { planSong, writerEnabled } from './writer.js';
+import { analyze } from '../lyrics/analyze.js';
+import { suggestRhymes } from '../lyrics/rhyme.js';
 import {
     UserError, getOrCreateUser, setHandle, getSong, listSongs, explore, createBatch,
     updateSong, deleteSong, toggleLike, countPlay, audioFor,
@@ -83,8 +85,25 @@ export function createApp() {
             instrumental: Boolean(instrumental),
             duration: Number(duration) || config.defaultDuration,
         });
-        res.json({ title: plan.title, style: plan.style, lyrics: plan.lyrics, source: plan.source });
+        res.json({ title: plan.title, style: plan.style, lyrics: plan.lyrics, source: plan.source, lyricsInfo: plan.lyrics_info || null });
     }));
+
+    // The lyrics engine's analysis: rhyme scheme, rhyme families, syllables, devices, score.
+    // Pure computation (a few ms), so no rate limit beyond the body size cap.
+    api.post('/lyrics/analyze', (req, res) => {
+        const { lyrics = '', style = '', title = '' } = req.body || {};
+        if (typeof lyrics !== 'string' || !lyrics.trim()) throw new UserError('No lyrics to analyze.');
+        if (lyrics.length > 8000) throw new UserError('Lyrics are too long to analyze (8,000 characters max).');
+        const a = analyze(lyrics, { genre: String(style).slice(0, 200), title: String(title).slice(0, 80) });
+        res.json({ analysis: a });
+    });
+
+    api.get('/lyrics/rhymes', (req, res) => {
+        const word = String(req.query.word || '').trim().toLowerCase().slice(0, 40);
+        if (!/^[a-z']+$/.test(word)) throw new UserError('Give one word to rhyme.');
+        const syllables = Number(req.query.syllables) || undefined;
+        res.json({ word, rhymes: suggestRhymes(word, { limit: 30, syllables }) });
+    });
 
     api.get('/songs', (req, res) => {
         const ids = typeof req.query.ids === 'string' && req.query.ids ? req.query.ids.split(',').slice(0, 50) : undefined;

@@ -33,6 +33,10 @@ export const config = {
         ? env.CLAUDE_WRITER !== 'off'
         : Boolean(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_PROFILE),
     claudeModel: env.CLAUDE_MODEL || 'claude-opus-5-5',
+    // Which lyrics system writes the words (see lyrics/systems.js): v0 | v1 | v2 | v3 | off.
+    // off = one combined call for everything (the original writer).
+    lyricsSystem: env.LYRICS_SYSTEM || 'v2',
+    lyricsCandidates: int(env.LYRICS_CANDIDATES, 3),
 
     // Demo synth output is capped so local dev stays snappy.
     demoMaxDuration: int(env.DEMO_MAX_DURATION, 60),

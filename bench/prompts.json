@@ -1,0 +1,638 @@
+[
+  {
+    "id": "hip-hop-01",
+    "genre": "hip-hop",
+    "prompt": "A song about growing up above a laundromat and the lessons in the hum of the dryers."
+  },
+  {
+    "id": "hip-hop-02",
+    "genre": "hip-hop",
+    "prompt": "A song about a first-generation college kid explaining success to their grandmother."
+  },
+  {
+    "id": "hip-hop-03",
+    "genre": "hip-hop",
+    "prompt": "A song about the night a block party got rained out and nobody left.",
+    "targets": {
+      "scheme": "AABB"
+    }
+  },
+  {
+    "id": "hip-hop-04",
+    "genre": "hip-hop",
+    "prompt": "A song about paying off your mother's debt with your first real check."
+  },
+  {
+    "id": "hip-hop-05",
+    "genre": "hip-hop",
+    "prompt": "A song about a battle verse against your own self-doubt."
+  },
+  {
+    "id": "hip-hop-06",
+    "genre": "hip-hop",
+    "prompt": "A song about the corner store owner who saw the whole neighborhood grow up.",
+    "targets": {
+      "syllables": [
+        12,
+        16
+      ]
+    }
+  },
+  {
+    "id": "hip-hop-07",
+    "genre": "hip-hop",
+    "prompt": "A song about losing your phone and finding out who your real friends are."
+  },
+  {
+    "id": "hip-hop-08",
+    "genre": "hip-hop",
+    "prompt": "A song about a love song to the city bus that got you everywhere."
+  },
+  {
+    "id": "hip-hop-09",
+    "genre": "hip-hop",
+    "prompt": "A song about learning to cook from voice notes your late father left.",
+    "targets": {
+      "scheme": {
+        "verse": "AABB",
+        "chorus": "AABB"
+      },
+      "syllables": [
+        12,
+        16
+      ]
+    }
+  },
+  {
+    "id": "hip-hop-10",
+    "genre": "hip-hop",
+    "prompt": "A song about turning down a major-label deal to stay independent."
+  },
+  {
+    "id": "rnb-01",
+    "genre": "r&b",
+    "prompt": "A song about slow-dancing in a kitchen at 3 a.m. after a fight."
+  },
+  {
+    "id": "rnb-02",
+    "genre": "r&b",
+    "prompt": "A song about the hesitation before texting an ex back."
+  },
+  {
+    "id": "rnb-03",
+    "genre": "r&b",
+    "prompt": "A song about falling for your best friend's cousin at a wedding.",
+    "targets": {
+      "scheme": "ABAB"
+    }
+  },
+  {
+    "id": "rnb-04",
+    "genre": "r&b",
+    "prompt": "A song about a long-distance relationship told through time zones."
+  },
+  {
+    "id": "rnb-05",
+    "genre": "r&b",
+    "prompt": "A song about apologizing without saying sorry."
+  },
+  {
+    "id": "rnb-06",
+    "genre": "r&b",
+    "prompt": "A song about the first night in a new apartment together.",
+    "targets": {
+      "syllables": 10
+    }
+  },
+  {
+    "id": "rnb-07",
+    "genre": "r&b",
+    "prompt": "A song about being loved quietly by someone who shows it through small favors."
+  },
+  {
+    "id": "rnb-08",
+    "genre": "r&b",
+    "prompt": "A song about leaving a voicemail you know will never be returned."
+  },
+  {
+    "id": "rnb-09",
+    "genre": "r&b",
+    "prompt": "A song about rediscovering intimacy after having a baby.",
+    "targets": {
+      "scheme": {
+        "verse": "ABAB",
+        "chorus": "AABB"
+      },
+      "syllables": 10
+    }
+  },
+  {
+    "id": "rnb-10",
+    "genre": "r&b",
+    "prompt": "A song about a summer romance that both people know will end in August."
+  },
+  {
+    "id": "pop-01",
+    "genre": "pop",
+    "prompt": "A song about dancing alone in your bedroom after a breakup."
+  },
+  {
+    "id": "pop-02",
+    "genre": "pop",
+    "prompt": "A song about the rush of quitting a job you hated."
+  },
+  {
+    "id": "pop-03",
+    "genre": "pop",
+    "prompt": "A song about a crush on someone you only see on the morning train.",
+    "targets": {
+      "scheme": "ABAB"
+    }
+  },
+  {
+    "id": "pop-04",
+    "genre": "pop",
+    "prompt": "A song about reinventing yourself in a new city."
+  },
+  {
+    "id": "pop-05",
+    "genre": "pop",
+    "prompt": "A song about the best friend who always picks up at 2 a.m.."
+  },
+  {
+    "id": "pop-06",
+    "genre": "pop",
+    "prompt": "A song about a road trip with the windows down and no destination.",
+    "targets": {
+      "syllables": 8
+    }
+  },
+  {
+    "id": "pop-07",
+    "genre": "pop",
+    "prompt": "A song about learning to like your own reflection."
+  },
+  {
+    "id": "pop-08",
+    "genre": "pop",
+    "prompt": "A song about a party where you finally stop caring what anyone thinks."
+  },
+  {
+    "id": "pop-09",
+    "genre": "pop",
+    "prompt": "A song about getting back together with someone everyone warned you about.",
+    "targets": {
+      "scheme": {
+        "verse": "ABAB",
+        "chorus": "AABB"
+      },
+      "syllables": 8
+    }
+  },
+  {
+    "id": "pop-10",
+    "genre": "pop",
+    "prompt": "A song about the last day of high school."
+  },
+  {
+    "id": "country-01",
+    "genre": "country",
+    "prompt": "A song about a father teaching his daughter to drive in an empty church parking lot."
+  },
+  {
+    "id": "country-02",
+    "genre": "country",
+    "prompt": "A song about selling the family farm."
+  },
+  {
+    "id": "country-03",
+    "genre": "country",
+    "prompt": "A song about a waitress at a highway diner who knows every trucker's order.",
+    "targets": {
+      "scheme": "ABCB"
+    }
+  },
+  {
+    "id": "country-04",
+    "genre": "country",
+    "prompt": "A song about the old dog that waits at the end of the driveway."
+  },
+  {
+    "id": "country-05",
+    "genre": "country",
+    "prompt": "A song about a small-town Friday night football game."
+  },
+  {
+    "id": "country-06",
+    "genre": "country",
+    "prompt": "A song about burying a grandfather's pocketknife with him.",
+    "targets": {
+      "syllables": 9
+    }
+  },
+  {
+    "id": "country-07",
+    "genre": "country",
+    "prompt": "A song about two old friends meeting at the feed store after twenty years."
+  },
+  {
+    "id": "country-08",
+    "genre": "country",
+    "prompt": "A song about a mother's handwritten recipe card."
+  },
+  {
+    "id": "country-09",
+    "genre": "country",
+    "prompt": "A song about leaving home with everything you own in a pickup bed.",
+    "targets": {
+      "scheme": {
+        "verse": "ABCB",
+        "chorus": "AABB"
+      },
+      "syllables": 9
+    }
+  },
+  {
+    "id": "country-10",
+    "genre": "country",
+    "prompt": "A song about the bar band that plays the same set every Saturday."
+  },
+  {
+    "id": "rock-01",
+    "genre": "rock",
+    "prompt": "A song about a garage band's last show before everyone moves away."
+  },
+  {
+    "id": "rock-02",
+    "genre": "rock",
+    "prompt": "A song about the anger of being laid off by email."
+  },
+  {
+    "id": "rock-03",
+    "genre": "rock",
+    "prompt": "A song about driving fast at night to outrun a bad memory.",
+    "targets": {
+      "scheme": "ABAB"
+    }
+  },
+  {
+    "id": "rock-04",
+    "genre": "rock",
+    "prompt": "A song about a love letter to a beat-up guitar."
+  },
+  {
+    "id": "rock-05",
+    "genre": "rock",
+    "prompt": "A song about refusing to grow up and settle down."
+  },
+  {
+    "id": "rock-06",
+    "genre": "rock",
+    "prompt": "A song about the moment you stop being afraid of your father.",
+    "targets": {
+      "syllables": 8
+    }
+  },
+  {
+    "id": "rock-07",
+    "genre": "rock",
+    "prompt": "A song about a factory town after the plant closes."
+  },
+  {
+    "id": "rock-08",
+    "genre": "rock",
+    "prompt": "A song about screaming along at your first concert."
+  },
+  {
+    "id": "rock-09",
+    "genre": "rock",
+    "prompt": "A song about a relationship that's all fire and no forgiveness.",
+    "targets": {
+      "scheme": {
+        "verse": "ABAB",
+        "chorus": "AABB"
+      },
+      "syllables": 8
+    }
+  },
+  {
+    "id": "rock-10",
+    "genre": "rock",
+    "prompt": "A song about standing up to a bully years later."
+  },
+  {
+    "id": "soul-01",
+    "genre": "soul",
+    "prompt": "A song about a grandmother singing in the kitchen on Sunday mornings."
+  },
+  {
+    "id": "soul-02",
+    "genre": "soul",
+    "prompt": "A song about a man begging his wife to give him one more chance."
+  },
+  {
+    "id": "soul-03",
+    "genre": "soul",
+    "prompt": "A song about the pride of a father watching his son graduate.",
+    "targets": {
+      "scheme": "AABB"
+    }
+  },
+  {
+    "id": "soul-04",
+    "genre": "soul",
+    "prompt": "A song about finding strength after a long sickness."
+  },
+  {
+    "id": "soul-05",
+    "genre": "soul",
+    "prompt": "A song about a love that has lasted fifty years."
+  },
+  {
+    "id": "soul-06",
+    "genre": "soul",
+    "prompt": "A song about the joy of payday Friday.",
+    "targets": {
+      "syllables": 9
+    }
+  },
+  {
+    "id": "soul-07",
+    "genre": "soul",
+    "prompt": "A song about a woman walking away with her head held high."
+  },
+  {
+    "id": "soul-08",
+    "genre": "soul",
+    "prompt": "A song about a reunion with a brother after prison."
+  },
+  {
+    "id": "soul-09",
+    "genre": "soul",
+    "prompt": "A song about the healing power of an old record.",
+    "targets": {
+      "scheme": {
+        "verse": "AABB",
+        "chorus": "AABB"
+      },
+      "syllables": 9
+    }
+  },
+  {
+    "id": "soul-10",
+    "genre": "soul",
+    "prompt": "A song about thanking the teacher who believed in you."
+  },
+  {
+    "id": "gospel-01",
+    "genre": "gospel",
+    "prompt": "A song about gratitude for waking up one more morning."
+  },
+  {
+    "id": "gospel-02",
+    "genre": "gospel",
+    "prompt": "A song about a prodigal child coming home."
+  },
+  {
+    "id": "gospel-03",
+    "genre": "gospel",
+    "prompt": "A song about holding on to faith while a loved one is in the hospital.",
+    "targets": {
+      "scheme": "ABCB"
+    }
+  },
+  {
+    "id": "gospel-04",
+    "genre": "gospel",
+    "prompt": "A song about a congregation rebuilding after a storm."
+  },
+  {
+    "id": "gospel-05",
+    "genre": "gospel",
+    "prompt": "A song about the peace that comes after forgiving someone."
+  },
+  {
+    "id": "gospel-06",
+    "genre": "gospel",
+    "prompt": "A song about a mother's prayers that carried her children.",
+    "targets": {
+      "syllables": 8
+    }
+  },
+  {
+    "id": "gospel-07",
+    "genre": "gospel",
+    "prompt": "A song about finding grace in the darkest season."
+  },
+  {
+    "id": "gospel-08",
+    "genre": "gospel",
+    "prompt": "A song about a call to stand up and praise together."
+  },
+  {
+    "id": "gospel-09",
+    "genre": "gospel",
+    "prompt": "A song about the quiet faith of a janitor who sings while he works.",
+    "targets": {
+      "scheme": {
+        "verse": "ABCB",
+        "chorus": "AABB"
+      },
+      "syllables": 8
+    }
+  },
+  {
+    "id": "gospel-10",
+    "genre": "gospel",
+    "prompt": "A song about hope at a graveside."
+  },
+  {
+    "id": "folk-01",
+    "genre": "folk",
+    "prompt": "A song about a lighthouse keeper's last winter."
+  },
+  {
+    "id": "folk-02",
+    "genre": "folk",
+    "prompt": "A song about the river that flooded the town in 1937."
+  },
+  {
+    "id": "folk-03",
+    "genre": "folk",
+    "prompt": "A song about a letter from a soldier that arrived forty years late.",
+    "targets": {
+      "scheme": "ABAB"
+    }
+  },
+  {
+    "id": "folk-04",
+    "genre": "folk",
+    "prompt": "A song about planting a tree for a child who isn't born yet."
+  },
+  {
+    "id": "folk-05",
+    "genre": "folk",
+    "prompt": "A song about the migration of a family across the plains."
+  },
+  {
+    "id": "folk-06",
+    "genre": "folk",
+    "prompt": "A song about an old woman remembering her first love at a train station.",
+    "targets": {
+      "syllables": 8
+    }
+  },
+  {
+    "id": "folk-07",
+    "genre": "folk",
+    "prompt": "A song about a miner's wife waiting for the shift whistle."
+  },
+  {
+    "id": "folk-08",
+    "genre": "folk",
+    "prompt": "A song about walking the same mountain trail your grandfather walked."
+  },
+  {
+    "id": "folk-09",
+    "genre": "folk",
+    "prompt": "A song about a song for the closing of the village school.",
+    "targets": {
+      "scheme": {
+        "verse": "ABAB",
+        "chorus": "AABB"
+      },
+      "syllables": 8
+    }
+  },
+  {
+    "id": "folk-10",
+    "genre": "folk",
+    "prompt": "A song about two strangers sharing a fire on a cold night."
+  },
+  {
+    "id": "electronic-01",
+    "genre": "electronic",
+    "prompt": "A song about losing yourself on a dance floor at sunrise."
+  },
+  {
+    "id": "electronic-02",
+    "genre": "electronic",
+    "prompt": "A song about a city that never sleeps seen from a rooftop."
+  },
+  {
+    "id": "electronic-03",
+    "genre": "electronic",
+    "prompt": "A song about the pulse of a heartbeat in a crowd.",
+    "targets": {
+      "scheme": "AAAA"
+    }
+  },
+  {
+    "id": "electronic-04",
+    "genre": "electronic",
+    "prompt": "A song about escaping into neon after a hard week."
+  },
+  {
+    "id": "electronic-05",
+    "genre": "electronic",
+    "prompt": "A song about two people finding each other in the strobe light."
+  },
+  {
+    "id": "electronic-06",
+    "genre": "electronic",
+    "prompt": "A song about the countdown before the drop at a festival.",
+    "targets": {
+      "syllables": 6
+    }
+  },
+  {
+    "id": "electronic-07",
+    "genre": "electronic",
+    "prompt": "A song about a night drive through tunnels of light."
+  },
+  {
+    "id": "electronic-08",
+    "genre": "electronic",
+    "prompt": "A song about floating weightless after letting go of the past."
+  },
+  {
+    "id": "electronic-09",
+    "genre": "electronic",
+    "prompt": "A song about the feeling of a bassline in your chest.",
+    "targets": {
+      "scheme": {
+        "verse": "AAAA",
+        "chorus": "AAAA"
+      },
+      "syllables": 6
+    }
+  },
+  {
+    "id": "electronic-10",
+    "genre": "electronic",
+    "prompt": "A song about chasing the last train home after the club."
+  },
+  {
+    "id": "punk-01",
+    "genre": "punk",
+    "prompt": "A song about hating your boring suburban job."
+  },
+  {
+    "id": "punk-02",
+    "genre": "punk",
+    "prompt": "A song about a skate park the city wants to tear down."
+  },
+  {
+    "id": "punk-03",
+    "genre": "punk",
+    "prompt": "A song about getting kicked out of a show for being too loud.",
+    "targets": {
+      "scheme": "AABB"
+    }
+  },
+  {
+    "id": "punk-04",
+    "genre": "punk",
+    "prompt": "A song about your landlord raising the rent again."
+  },
+  {
+    "id": "punk-05",
+    "genre": "punk",
+    "prompt": "A song about a breakup song with no regrets."
+  },
+  {
+    "id": "punk-06",
+    "genre": "punk",
+    "prompt": "A song about the band van breaking down on tour.",
+    "targets": {
+      "syllables": 7
+    }
+  },
+  {
+    "id": "punk-07",
+    "genre": "punk",
+    "prompt": "A song about refusing to wear a tie to the family wedding."
+  },
+  {
+    "id": "punk-08",
+    "genre": "punk",
+    "prompt": "A song about a love song to a dive bar."
+  },
+  {
+    "id": "punk-09",
+    "genre": "punk",
+    "prompt": "A song about the absurdity of being stuck in traffic.",
+    "targets": {
+      "scheme": {
+        "verse": "AABB",
+        "chorus": "AABB"
+      },
+      "syllables": 7
+    }
+  },
+  {
+    "id": "punk-10",
+    "genre": "punk",
+    "prompt": "A song about starting a band with your friends who can't play."
+  }
+]

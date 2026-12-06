@@ -5,6 +5,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { config } from './config.js';
+import { createLLM } from '../lyrics/llm.js';
+import { write as writeLyrics, SYSTEMS } from '../lyrics/systems.js';
 
 const SongPlan = z.object({
     title: z.string().describe('Short, evocative song title, 1-5 words, no quotes'),
@@ -12,6 +14,9 @@ const SongPlan = z.object({
     lyrics: z.string().describe('Full lyrics with section markers on their own lines like [Verse 1], [Chorus], [Bridge]. Empty string if instrumental.'),
     sound_prompt: z.string().describe('One or two sentences for an instrumental music model: instruments, tempo in BPM, mood, production texture, genre. No lyrics, no artist names.'),
 });
+
+// When the lyrics engine writes the words, this smaller call names and styles the song in parallel.
+const SoundPlan = SongPlan.omit({ lyrics: true });
 
 const SYSTEM = `You are the in-house songwriter for hum, an app where people make songs from a short idea.
 
@@ -45,7 +50,77 @@ export async function planSong(input) {
     }
 }
 
-async function claudePlan({ idea = '', title = '', style = '', lyrics = '', instrumental = false, duration = 120 }) {
+/** Sections to ask for, sized to the song length (about 2 sections per minute). */
+export function structureFor(duration) {
+    if (duration <= 50) return ['Verse', 'Chorus'];
+    if (duration <= 100) return ['Verse 1', 'Chorus', 'Verse 2', 'Chorus'];
+    if (duration <= 160) return ['Verse 1', 'Chorus', 'Verse 2', 'Chorus', 'Bridge', 'Chorus'];
+    return ['Intro', 'Verse 1', 'Pre-Chorus', 'Chorus', 'Verse 2', 'Pre-Chorus', 'Chorus', 'Bridge', 'Chorus', 'Outro'];
+}
+
+async function claudePlan(input) {
+    const { idea = '', title = '', style = '', lyrics = '', instrumental = false, duration = 120 } = input;
+    if (instrumental || lyrics || !SYSTEMS.includes(config.lyricsSystem)) return combinedPlan(input);
+    try {
+        return await enginePlan(input);
+    } catch (err) {
+        console.warn('[writer] lyrics engine failed, using one-shot writer:', describeError(err.cause || err));
+        return combinedPlan({ idea, title, style, lyrics, instrumental, duration });
+    }
+}
+
+/** Lyrics from the lyrics engine (planning, reranking, revision) + style/sound from a parallel call. */
+async function enginePlan({ idea = '', title = '', style = '', duration = 120 }) {
+    const llm = createLLM({ client: getClient(), model: config.claudeModel });
+    const brief = {
+        prompt: idea || title || style,
+        genre: style || undefined,
+        title: title || undefined,
+        structure: structureFor(duration),
+    };
+    const opts = config.lyricsSystem === 'v2' || config.lyricsSystem === 'v3' ? { k: config.lyricsCandidates } : {};
+    const [song, sound] = await Promise.all([
+        writeLyrics(config.lyricsSystem, llm, brief, opts),
+        callPlan(SoundPlan, [
+            idea && `Idea: ${idea}`,
+            title && `Title (keep it): ${title}`,
+            style && `Style (keep these tags, you may add 1-2): ${style}`,
+            'Lyrics are being written separately: return only the title, style tags and sound prompt.',
+            `Length: about ${Math.round(duration)} seconds`,
+        ]),
+    ]);
+    return {
+        title: (title || song.title || sound.title).trim().slice(0, 80),
+        style: (style ? mergeTags(style, sound.style) : sound.style).slice(0, 200),
+        lyrics: song.lyrics,
+        sound_prompt: sound.sound_prompt.trim(),
+        lyrics_info: {
+            system: config.lyricsSystem,
+            score: song.analysis.score.total,
+            critic: song.analysis.critic_score ?? null,
+            cost_usd: song.meta.usage.cost_usd,
+        },
+    };
+}
+
+async function callPlan(schema, lines) {
+    const response = await getClient().beta.messages.parse({
+        model: config.claudeModel,
+        max_tokens: 4000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: betaZodOutputFormat(schema) },
+        system: SYSTEM,
+        messages: [{ role: 'user', content: lines.filter(Boolean).join('\n') }],
+    });
+    if (response.stop_reason === 'refusal') {
+        throw new Error(`Writer declined: ${response.stop_details?.explanation || 'refusal'}`);
+    }
+    if (!response.parsed_output) throw new Error(`No structured output (stop_reason ${response.stop_reason})`);
+    return response.parsed_output;
+}
+
+async function combinedPlan({ idea = '', title = '', style = '', lyrics = '', instrumental = false, duration = 120 }) {
     const brief = [
         idea && `Idea: ${idea}`,
         title && `Title (keep it): ${title}`,
@@ -53,23 +128,8 @@ async function claudePlan({ idea = '', title = '', style = '', lyrics = '', inst
         lyrics && `User's lyrics (keep exactly):\n${lyrics}`,
         `Instrumental: ${instrumental ? 'yes' : 'no'}`,
         `Length: about ${Math.round(duration)} seconds`,
-    ].filter(Boolean).join('\n');
-
-    const response = await getClient().beta.messages.parse({
-        model: config.claudeModel,
-        max_tokens: 4000,
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
-        output_config: { effort: 'low', format: betaZodOutputFormat(SongPlan) },
-        system: SYSTEM,
-        messages: [{ role: 'user', content: brief }],
-    });
-
-    if (response.stop_reason === 'refusal') {
-        throw new Error(`Writer declined: ${response.stop_details?.explanation || 'refusal'}`);
-    }
-    const plan = response.parsed_output;
-    if (!plan) throw new Error(`No structured output (stop_reason ${response.stop_reason})`);
+    ];
+    const plan = await callPlan(SongPlan, brief);
 
     return {
         title: (title || plan.title).trim().slice(0, 80),

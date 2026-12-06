@@ -184,3 +184,26 @@ test('rename, delete and download', async () => {
     assert.equal((await me(`/songs/${s.id}`, { method: 'DELETE' })).status, 204);
     assert.equal((await me(`/songs/${s.id}`)).status, 404);
 });
+
+test('lyrics engine endpoints: analyze and rhymes', async () => {
+    const me = person();
+    const lyrics = '[Verse]\nBuilt a vision in the dark, made the spark my decision\nTurned the pressure into treasure, every scar a new revision';
+    const { status, body } = await me('/lyrics/analyze', { method: 'POST', body: { lyrics, style: 'boom bap hip hop' } });
+    assert.equal(status, 200);
+    const a = body.analysis;
+    assert.equal(a.genre, 'hip-hop');
+    assert.equal(a.sections[0].rhyme_scheme, 'AA');
+    const families = Object.values(a.rhyme_families).map((f) => f.words.sort().join('/'));
+    assert.ok(families.includes('decision/revision/vision'));
+    assert.ok(families.includes('pressure/treasure'));
+    assert.ok(a.score.total > 0 && a.score.total <= 100);
+
+    assert.equal((await me('/lyrics/analyze', { method: 'POST', body: { lyrics: '' } })).status, 400);
+    assert.equal((await me('/lyrics/analyze', { method: 'POST', body: { lyrics: 'x '.repeat(4500) } })).status, 400);
+
+    const r = await me('/lyrics/rhymes?word=decision');
+    assert.equal(r.status, 200);
+    assert.ok(r.body.rhymes.slice(0, 5).some((x) => x.word === 'vision'));
+    assert.equal(r.body.rhymes[0].kind, 'perfect');
+    assert.equal((await me('/lyrics/rhymes?word=two%20words')).status, 400);
+});
