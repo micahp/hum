@@ -1,0 +1,126 @@
+# hum
+
+Make a song from a sentence. Describe it (or bring your own lyrics), and hum writes the title, style and lyrics with Claude, then records two takes with Stable Audio 3, or with ElevenLabs Music when you want sung vocals.
+
+The look is borrowed from [gppls daily](https://micahp.github.io/gppls-daily/): white canvas, grey chrome, heavy black type, black pill buttons, rounded artwork, a floating mini player and a full-screen Now Playing sheet.
+
+```
+npm install
+npm start            # http://localhost:3000
+npm test
+```
+
+It runs with **no keys at all**: a built-in demo synth makes placeholder audio and a template writes placeholder lyrics, so you can try every flow locally. Add keys to `.env` (see `.env.example`) for real songs.
+
+## User flows
+
+**Create** (home)
+- **Simple**: one box, "A song about…", with idea chips to start from. Toggle *Instrumental*, pick a length (0:30 to 3:00), press **Create**. hum spends 10 credits and starts **2 takes** of the same song. They appear right away under *Recent* with live status (*Writing…*, then *Recording…*). When the first is ready, a toast offers **Play**.
+- **Custom**: Lyrics (type your own, or **Write for me** from a one-line "what's it about"), Style (free text plus tag chips), optional Title. Blank fields get filled in by the writer.
+- The draft is kept per tab, so leaving and coming back doesn't lose your lyrics.
+
+**Library**
+- All / Liked / Public filters, grid or list view (as in gppls daily), Play and Shuffle for the whole list.
+- Tap the artwork to play; tap the title to open the song.
+- Every song has a **⋯** menu: Play, Like, Remix, Reuse prompt, Publish/Make private, Rename, Share, Download, Delete.
+
+**Song page** (`/song/:id`)
+- Cover, title (pencil to rename inline), Play / Remix / Like.
+- Lyrics with section headings, the other take(s) from the same batch, and details (style, prompt, remix-of link, which model made it, plays and likes when public).
+
+**Remix** (`/create?remix=:id`)
+- Start from any finished song, yours or a public one. Change the style, say what should change, and with Stable Audio set how far to take it (*Close* ↔ *Reimagined*, which maps to audio-to-audio `strength`). It makes 2 new takes linked back to the original.
+
+**Explore**
+- Public songs, *Trending* (likes and plays, decayed by age) or *New*, with search across titles, styles and handles.
+
+**Publishing and accounts**
+- Everyone starts anonymous: a random id in an httpOnly cookie, 50 credits a day, no sign-up.
+- The first time you publish, hum asks for a handle (3–20 characters). Public songs show `@handle`.
+
+**Credits**
+- 5 credits per take (10 per Create), 50 a day by default. Failed takes are refunded automatically, including takes interrupted by a server restart.
+
+**Now Playing**
+- The gppls daily player: queue, shuffle, repeat, seek, volume, media keys and lock-screen controls. It adds Like, Remix and Share buttons, and the song's lyrics.
+
+## How generation works
+
+```
+POST /api/songs ──► credits deducted, 2 takes inserted (status: queued)
+                    │
+                    ▼  background queue (3 batches at a time)
+              writing     Claude (or a template) → title, style tags, lyrics, sound prompt
+                    │     one plan is shared by both takes, like two takes of one song
+                    ▼
+              generating  provider per take, each with its own seed
+                    │
+                    ▼
+              ready | failed (credits refunded)
+```
+
+The client polls `GET /api/songs?ids=…` every 2.5s while anything is pending.
+
+**Which model makes the audio** (`server/providers/index.js`):
+
+| Request | Stable Audio key only | ElevenLabs key only | Both | Neither |
+|---|---|---|---|---|
+| Song with lyrics | Stable Audio (instrumental; lyrics kept, UI says "not sung") | ElevenLabs, sung | ElevenLabs, sung | demo synth |
+| Instrumental | Stable Audio | ElevenLabs (`force_instrumental`) | Stable Audio | demo synth |
+| Remix | Stable Audio audio-to-audio | ElevenLabs (new take) | Stable Audio audio-to-audio | demo synth |
+
+Stable Audio 3 doesn't sing. That's why there's a separate vocals provider: with Stable Audio alone you get instrumentals plus the written lyrics.
+
+- **Stable Audio 3**: `POST /v2beta/audio/stable-audio/text-to-audio` (or `audio-to-audio`) as multipart, then poll `GET /v2beta/audio/results/{id}` until it returns 200. Moderation (403) and copyright (422) rejections turn into friendly messages. 8 Stability credits per generation; failures aren't charged.
+- **ElevenLabs Music**: `POST /v1/music` with a `composition_plan`. Lyrics are split on `[Section]` markers into sections, each sized by its line count, within the API limits (3–120s per section, 30 lines, 200 characters per line).
+- **Claude** (`server/writer.js`): `claude-opus-5-5`, structured output (Zod schema) at `effort: low`, with server-side refusal fallbacks (`fallbacks: "default"`). The system prompt asks for original lyrics and no real artist names, which also keeps Stable Audio's copyright filter happy. Any API error falls back to the template.
+
+## Project layout
+
+```
+server/
+  index.js          boot, refunds interrupted takes
+  app.js            Express routes, anonymous cookie identity, writer rate limit
+  songs.js          users, credits, songs, likes, explore ranking, the job queue
+  writer.js         Claude songwriter + offline template
+  db.js             SQLite schema (node:sqlite, no native deps)
+  providers/
+    stability.js    Stable Audio 3
+    elevenlabs.js   ElevenLabs Music (vocals)
+    demo.js         deterministic offline synth (WAV)
+    index.js        provider routing
+public/
+  index.html        shell, icon sprite, mini player, Now Playing, sheet, dialog
+  app.css           gppls daily styles + hum components
+  app.js            router, views, polling, player
+test/               node:test — API flows, provider request shapes, writer
+```
+
+## API
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/me` | credits, handle, server capabilities |
+| POST | `/api/me` | `{ handle }` |
+| POST | `/api/write` | `{ idea, title?, style? }` → `{ title, style, lyrics }` (free, 6/min) |
+| POST | `/api/songs` | simple `{ mode, description, instrumental, duration }`, custom `{ mode: "custom", title, style, lyrics }`, remix `{ parentId, style, description, remixStrength }` |
+| GET | `/api/songs` | mine; `?scope=liked`; `?ids=a,b` for polling |
+| GET/PATCH/DELETE | `/api/songs/:id` | PATCH `{ title }` or `{ isPublic }` (428 if you have no handle yet) |
+| POST | `/api/songs/:id/like` | toggle |
+| POST | `/api/songs/:id/play` | counts plays by other people |
+| GET | `/api/songs/:id/audio` | range requests; `?download=1` |
+| GET | `/api/explore` | `?sort=trending\|new&q=` |
+
+## Deploying
+
+It's one Node process with a SQLite file and an audio folder under `DATA_DIR`. Any host with a persistent disk works (Fly.io volume, Railway, Render disk, a VPS). Requires Node 22.13+.
+
+## What's next
+
+- Real accounts (email magic link or OAuth) so libraries survive cleared cookies and work across devices, plus abuse limits per IP.
+- Buying credits (Stripe), since each take costs real money upstream.
+- Object storage (S3/R2) for audio instead of local disk.
+- **Extend**: continue a song from its last 30 seconds (Stable Audio inpaint).
+- Generated cover art; today covers are colour gradients seeded from the title.
+- Stems and WAV export.
+- Server-sent events instead of polling.
