@@ -1,21 +1,20 @@
 // The lyrical analysis engine: turns lyrics into a structured, machine-readable
-// representation across six layers, with no language model involved.
+// multi-scale representation across six layers, with zero LLM dependency:
 //
-//   1 phonetics     pronunciation, syllables, stress per word
-//   2 rhyme         end-rhyme scheme, rhyme families, internal and multisyllabic rhymes, density
-//   3 prosody       syllables and stressed beats per line, balance between paired lines
-//   4 devices       the symbolic ones: simile, alliteration, anaphora, repetition, epistrophe
-//   5 semantics     (left to the critic: theme, perspective, imagery, coherence)
+//   1 phonetics     pronunciation (CMUdict + slang + morphology + G2P), phonemes, syllables, stress
+//   2 rhyme         Hirjee & Brown empirical log-odds rhyme scoring, end-rhyme scheme,
+//                   rhyme families, internal & mosaic multisyllabic rhymes, Malmi Raplyzer density
+//   3 prosody       sub-line prosodic phrases (caesurae), stressed beats, metrical parallelism
+//   4 devices       symbolic devices: simile, alliteration, assonance, anaphora, repetition, epistrophe
+//   5 graph         explicit 6-scale node & typed-edge graph (`result.graph`, see `graph.js`)
 //   6 composition   sections, hooks, chorus repetition, title placement, duplicate verses
-//
-// Layers 4–6 beyond what's detectable symbolically come from `critic.js`, which
-// merges its judgments into this same structure.
 import { wordInfo, stressPattern } from './phonetics.js';
 import { wordRhyme, unitScore, rhymeTail, THRESHOLDS } from './rhyme.js';
 import { findCliches } from './cliches.js';
 import { profileFor, detectGenre, scoreAnalysis } from './profiles.js';
+import { buildLyricalGraph } from './graph.js';
 
-export const ANALYZER_VERSION = '0.1.0';
+export const ANALYZER_VERSION = '0.2.0';
 
 const SECTION_RE = /^\s*[\[(]\s*([^\])]{1,40}?)\s*[\])]\s*:?\s*$|^\s*(intro|verse|pre-?chorus|chorus|post-?chorus|hook|refrain|bridge|outro|interlude|breakdown|drop)(\s*\d+)?\s*:?\s*$/i;
 const TOKEN_RE = /[A-Za-z0-9]+(?:['’][A-Za-z]+)*['’]?/g;
@@ -61,12 +60,12 @@ function numberWords(n) {
     if (n < 20) return ONES[n];
     if (n < 100) return `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ''}`;
     if (n < 1000) return `${ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` ${numberWords(n % 100)}` : ''}`;
-    if (n >= 1100 && n < 2000 && n % 100 !== 0) return `${numberWords(Math.floor(n / 100))} ${n % 100 < 10 ? `oh ${ONES[n % 100]}` : numberWords(n % 100)}`; // years: 1999
+    if (n >= 1100 && n < 2000 && n % 100 !== 0) return `${numberWords(Math.floor(n / 100))} ${n % 100 < 10 ? `oh ${ONES[n % 100]}` : numberWords(n % 100)}`;
     if (n < 10000) return `${numberWords(Math.floor(n / 1000))} thousand${n % 1000 ? ` ${numberWords(n % 1000)}` : ''}`;
     return null;
 }
 
-function tokenize(line) {
+export function tokenize(line) {
     const adlibSpans = [];
     for (const m of line.matchAll(ADLIB_RE)) adlibSpans.push([m.index, m.index + m[0].length]);
     const tokens = [];
@@ -99,15 +98,78 @@ const label = (i) => (i < 26 ? String.fromCharCode(65 + i) : `A${i - 25}`);
 const round = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
+// Exact Malmi et al. (2016) / Raplyzer vowel folding for English (`raplysaattori/phonetics.py:39-44`):
+// merges close back-round vowels and lax/tense pairs so vowel chains reflect Raplyzer's lookback=15 definition,
+// while critically zeroing out single-vowel chance matches (`l === 1 -> 0`, `raplysaattori/lyrics.py:203-205`).
+const RAPLYZER_VOWEL_GROUP = {
+    AO: 'O', OW: 'O', AA: 'A', AE: 'AE', AH: 'AH', ER: 'ER',
+    IY: 'I', IH: 'I', EY: 'E', EH: 'E', UW: 'U', UH: 'U',
+    AY: 'AY', AW: 'AW', OY: 'OY',
+};
+
 /**
- * Analyze lyrics.
+ * Exact reproduction of Malmi et al. (2016) DeepBeat / Raplyzer `avg_rhyme_length`:
+ *   1. Deduplicates identical lines (`raplysaattori/lyrics.py:65-75`) so repeated choruses do not inflate density.
+ *   2. Scans lookback=15 preceding words.
+ *   3. Stops extending a vowel chain if the two words at the current vowel step are identical (`lyrics.py:183-198`).
+ *   4. Zeroes out length-1 matches (`if (l === 1) l = 0`, `lyrics.py:203-205`).
+ */
+export function computeRaplyzerDensity(lines, { lookback = 15 } = {}) {
+    const seenLines = new Set();
+    const uniqueLines = [];
+    for (const l of lines) {
+        const key = normLine(l.text);
+        if (!key || seenLines.has(key)) continue;
+        seenLines.add(key);
+        uniqueLines.push(l);
+    }
+    const words = uniqueLines.flatMap((l) => l.tokens.filter((t) => t.info && !t.adlib).map((t) => t.info));
+    if (words.length < 2) return 0;
+
+    const vowels = [];
+    const vowelWordIdx = [];
+    const ends = [];
+    words.forEach((w, wi) => {
+        for (const s of w.syllables) {
+            vowels.push(RAPLYZER_VOWEL_GROUP[s.vowel] || s.vowel);
+            vowelWordIdx.push(wi);
+        }
+        ends.push(vowels.length - 1);
+    });
+
+    const rls = [];
+    for (let wi = 1; wi < words.length; wi++) {
+        let best = 0;
+        const e = ends[wi];
+        for (let wj = Math.max(0, wi - lookback); wj < wi; wj++) {
+            if (words[wj].word === words[wi].word) continue;
+            const f = ends[wj];
+            let l = 0;
+            while (f - l >= 0 && f < e - l && vowels[e - l] === vowels[f - l]) {
+                // Ensure identical intermediate words do not extend the chain
+                if (words[vowelWordIdx[e - l]].word === words[vowelWordIdx[f - l]].word) break;
+                l++;
+            }
+            if (l === 1) l = 0;
+            if (l > best) best = l;
+        }
+        rls.push(best);
+    }
+    return round(mean(rls), 3);
+}
+
+/**
+ * Analyze lyrics across all six computational linguistics layers.
  * @param {string} text   lyrics, optionally with [Section] markers
  * @param {object} [opts]
- * @param {string} [opts.genre]    profile key or free text ("dreamy indie pop")
+ * @param {string} [opts.genre]          profile key or free text
  * @param {string} [opts.title]
- * @param {object} [opts.targets]  requested form: { scheme: 'AABB' | { verse: 'AABB', chorus: 'ABAB' }, syllables: 10 | [8, 12] }
+ * @param {string[]} [opts.structure]    requested section sequence (e.g. ['Verse 1', 'Chorus', 'Bridge'])
+ * @param {object} [opts.targets]        requested form: { scheme, syllables, exactSyllables }
+ * @param {'learned'|'heuristic'} [opts.rhymeModel]
  */
 export function analyze(text, opts = {}) {
+    const rhymeModel = opts.rhymeModel || 'learned';
     const genre = opts.genre && !/\s/.test(opts.genre) && profileFor(opts.genre).label !== 'General' ? opts.genre : detectGenre(opts.genre || '');
     const profile = profileFor(genre);
     const sections = parseSections(text);
@@ -133,11 +195,11 @@ export function analyze(text, opts = {}) {
         }
     }
 
-    // ---- Layer 2a: end-rhyme scheme per section ----
+    // ---- Layer 2a: end-rhyme scheme per section (full-section lookback, up to 8 lines) ----
     const rhymeCache = new Map();
     const rhymeOf = (a, b) => {
         const k = a.word < b.word ? `${a.word}|${b.word}` : `${b.word}|${a.word}`;
-        if (!rhymeCache.has(k)) rhymeCache.set(k, wordRhyme(a, b));
+        if (!rhymeCache.has(k)) rhymeCache.set(k, wordRhyme(a, b, { model: rhymeModel }));
         return rhymeCache.get(k);
     };
     for (const [si, sec] of sections.entries()) {
@@ -148,7 +210,7 @@ export function analyze(text, opts = {}) {
             l.end_rhyme_partner = null;
             let bestJ = -1;
             let best = { score: 0 };
-            for (let j = i - 1; j >= 0 && j >= i - 4; j--) {
+            for (let j = i - 1; j >= 0 && j >= i - 8; j--) {
                 const o = ls[j];
                 if (!l.end || !o.end) continue;
                 const r = l.end.info.word === o.end.info.word ? { score: 1, kind: 'repetition' } : rhymeOf(l.end.info, o.end.info);
@@ -162,11 +224,9 @@ export function analyze(text, opts = {}) {
                 if (!ls[bestJ].rhymed) { ls[bestJ].rhymed = true; ls[bestJ].end_rhyme_kind = best.kind; }
                 if (best.kind === 'repetition') l.devices.add('epistrophe');
             } else {
-                letters[i] = null;
+                letters[i] = Symbol('new');
             }
-            if (letters[i] === null) letters[i] = Symbol('new');
         });
-        // Relabel A, B, C… in order of first appearance.
         const map = new Map();
         ls.forEach((l, i) => {
             if (!map.has(letters[i])) map.set(letters[i], label(map.size));
@@ -175,7 +235,7 @@ export function analyze(text, opts = {}) {
         sec.scheme = ls.map((l) => l.end_rhyme).join('');
     }
 
-    // ---- Layer 2b: rhyme families (clusters of rhyming words across the song) ----
+    // ---- Layer 2b: rhyme families across the song (window = 8 lines for long-range chains) ----
     const candidates = [];
     for (const l of lines) {
         l.tokens.forEach((t, ti) => {
@@ -190,9 +250,9 @@ export function analyze(text, opts = {}) {
     for (const c of candidates) {
         let best = null;
         for (const f of families) {
-            if (c.line - f.lastLine > 4) continue;
+            if (c.line - f.lastLine > 8) continue;
             let score = 0;
-            for (const m of f.members.slice(-4)) {
+            for (const m of f.members.slice(-6)) {
                 if (m.t.info.word === c.t.info.word) { score = Math.max(score, f.distinct.size > 1 ? 0.99 : 0); continue; }
                 score = Math.max(score, rhymeOf(m.t.info, c.t.info).score);
             }
@@ -215,7 +275,7 @@ export function analyze(text, opts = {}) {
         rhyme_families[key] = {
             words: [...f.distinct],
             sound: rhymeTail(first).map((u) => [u.vowel, ...u.tail].join(' ')).join(' · '),
-            occurrences: f.members.map((m) => ({ line: m.line, word: m.t.text })),
+            occurrences: f.members.map((m) => ({ line: m.line, token: m.ti, word: m.t.text, id: `w:${m.line}:${m.ti}` })),
         };
         for (const m of f.members) {
             m.t.family = key;
@@ -223,7 +283,10 @@ export function analyze(text, opts = {}) {
         }
     });
 
-    // ---- Layer 2c: internal rhymes (family members within a line, or across adjacent lines off the line end) ----
+    // ---- Layer 5: Build the 6-Scale Multi-Scale Lyrical Graph ----
+    const graph = buildLyricalGraph(sections, lines, { model: rhymeModel });
+
+    // ---- Layer 2c: internal rhymes ----
     let internalPairs = 0;
     for (const f of kept) {
         const occ = f.members;
@@ -239,77 +302,30 @@ export function analyze(text, opts = {}) {
         }
     }
 
-    // ---- Layer 2d: multisyllabic rhymes (runs of 2+ rhyming syllables ending at word ends) ----
-    const units = lines.map((l) => {
-        const out = [];
-        l.tokens.forEach((t, ti) => {
-            if (!t.info || t.adlib) return;
-            const last = t.info.syllables.length - 1;
-            // A run may only end on a content word: "built a" / "vision" is vowel noise, not a rhyme.
-            t.info.syllables.forEach((s, si) => out.push({ ...s, ti, wordEnd: si === last && !t.info.isFunction, word: t.info.word }));
-        });
-        return out;
+    // ---- Layer 2d: multisyllabic & mosaic cross-word rhymes (sourced directly from graph compound edges) ----
+    const compoundEdges = graph.edges.filter((e) => e.type === 'compound_rhyme');
+    const multisyllabic = compoundEdges.map((e) => {
+        const lineA = Number(e.fromLine.slice(2));
+        const lineB = Number(e.toLine.slice(2));
+        lines[lineB].devices.add('multisyllabic_rhyme');
+        return {
+            length: e.length,
+            score: e.score,
+            cross_word: e.crossWord,
+            a: { line: lineA, text: e.fromText, syllables: e.fromSpan },
+            b: { line: lineB, text: e.toText, syllables: e.toSpan },
+        };
     });
-    const multis = [];
-    for (let i = 0; i < lines.length; i++) {
-        for (let j = i; j <= Math.min(lines.length - 1, i + 2); j++) {
-            if (lines[j].section !== lines[i].section) continue;
-            const U = units[i];
-            const V = units[j];
-            for (let p = 0; p < U.length; p++) {
-                if (!U[p].wordEnd) continue;
-                let bestRun = null;
-                for (let q = (i === j ? p + 1 : 0); q < V.length; q++) {
-                    if (!V[q].wordEnd || U[p].word === V[q].word) continue;
-                    if (unitScore(U[p], V[q], { final: true }) < THRESHOLDS.rhyme) continue;
-                    let k = 1;
-                    let stressed = U[p].stress > 0 || V[q].stress > 0;
-                    while (p - k >= 0 && q - k >= 0 && (i !== j || p < q - k)
-                        && unitScore(U[p - k], V[q - k], { final: false }) >= THRESHOLDS.multiUnit) {
-                        stressed = stressed || U[p - k].stress > 0;
-                        k++;
-                    }
-                    if (k < 2 || !stressed) continue;
-                    const spanA = spanText(lines[i], U, p - k + 1, p);
-                    const spanB = spanText(lines[j], V, q - k + 1, q);
-                    if (normLine(spanA) === normLine(spanB)) continue;
-                    if (!bestRun || k > bestRun.length) bestRun = { length: k, a: { line: i, text: spanA }, b: { line: j, text: spanB } };
-                }
-                if (bestRun) multis.push(bestRun);
-            }
-        }
-    }
-    // Keep the longest match per line pair and drop spans contained in longer ones.
-    multis.sort((x, y) => y.length - x.length);
-    const multisyllabic = [];
-    for (const m of multis) {
-        if (multisyllabic.some((o) => o.a.line === m.a.line && o.b.line === m.b.line && (o.a.text.endsWith(m.a.text) || o.b.text.endsWith(m.b.text)))) continue;
-        multisyllabic.push(m);
-        lines[m.b.line].devices.add('multisyllabic_rhyme');
-    }
 
-    // ---- Raplyzer-style rhyme density ----
-    const words = lines.flatMap((l) => l.tokens.filter((t) => t.info && !t.adlib).map((t) => t.info));
-    const vowels = [];
-    const ends = [];
-    for (const w of words) {
-        for (const s of w.syllables) vowels.push(s.vowel);
-        ends.push(vowels.length - 1);
+    // ---- Layer 2e: Exact Malmi et al. (2016) Raplyzer rhyme density + graded graph rhyme density ----
+    const rhyme_density = computeRaplyzerDensity(lines);
+    const totalContentSyls = Math.max(1, graph.nodes.syllables.filter((s) => s.isContent).length);
+    const rhymedSylIds = new Set();
+    for (const e of graph.edges) {
+        if (e.type === 'phonetic_rhyme') { rhymedSylIds.add(e.from); rhymedSylIds.add(e.to); }
+        else if (e.type === 'compound_rhyme') { e.fromSpan.forEach((id) => rhymedSylIds.add(id)); e.toSpan.forEach((id) => rhymedSylIds.add(id)); }
     }
-    const longest = words.map((w, wi) => {
-        let best = 0;
-        const e = ends[wi];
-        for (let wj = Math.max(0, wi - 15); wj < wi; wj++) {
-            if (words[wj].word === w.word) continue;
-            const f = ends[wj];
-            let l = 0;
-            // The earlier match must end before the current one starts (no overlap).
-            while (l < 8 && f - l >= 0 && f < e - l && vowels[e - l] === vowels[f - l]) l++;
-            best = Math.max(best, l);
-        }
-        return best;
-    });
-    const rhyme_density = round(mean(longest), 3);
+    const graded_rhyme_density = round(rhymedSylIds.size / totalContentSyls, 3);
 
     // ---- Layer 4: symbolic devices ----
     lines.forEach((l, i) => {
@@ -334,6 +350,12 @@ export function analyze(text, opts = {}) {
             prev.devices.add('anaphora');
         }
     });
+    for (const e of graph.edges) {
+        if (e.type === 'assonance') {
+            const sb = graph.nodes.syllables[Number(e.to.slice(2))];
+            lines[sb.lineIndex].devices.add('assonance');
+        }
+    }
 
     // ---- Layer 6: composition ----
     const counts = new Map();
@@ -346,7 +368,6 @@ export function analyze(text, opts = {}) {
     const chorusSections = sections.filter((s) => s.kind === 'chorus');
     const verseTexts = sections.filter((s) => s.kind === 'verse').map((s) => s.lines.map(normLine).join('\n'));
     const titleNorm = opts.title ? normLine(opts.title) : '';
-    // Repeated lines outside choruses/hooks that aren't deliberate refrains (filler)
     const chorusLineSet = new Set(chorusSections.flatMap((s) => s.lines.map(normLine)));
     const nonChorus = lines.filter((l) => !['chorus', 'post-chorus', 'pre-chorus', 'outro', 'intro'].includes(sections[l.section].kind));
     const filler = nonChorus.filter((l) => (counts.get(normLine(l.text)) || 0) >= 2 && !chorusLineSet.has(normLine(l.text)));
@@ -369,33 +390,70 @@ export function analyze(text, opts = {}) {
     const pairs = lines.filter((l) => l.end_rhyme_partner !== null).map((l) => [l.syllables, lines[l.end_rhyme_partner].syllables]);
     const balance = pairs.length ? mean(pairs.map(([a, b]) => 1 - Math.abs(a - b) / Math.max(a, b, 1))) : 0.5;
 
-    // ---- Requested patterns ----
-    const pattern = patternAccuracy(sections, lines, opts.targets, rhymeOf);
+    // ---- Requested patterns (corrected for identical-word rhymes, long-range schemes, missing sections & exact syllables) ----
+    const pattern = patternAccuracy(sections, lines, opts.targets, rhymeOf, opts.structure);
+
+    // Map graph word & phrase details onto per-line output so full phonological state is preserved
+    const graphWordsByLine = new Map();
+    for (const gw of graph.nodes.words) {
+        if (!graphWordsByLine.has(gw.lineIndex)) graphWordsByLine.set(gw.lineIndex, []);
+        graphWordsByLine.get(gw.lineIndex).push(gw);
+    }
+    const graphPhrasesByLine = new Map();
+    for (const gp of graph.nodes.phrases) {
+        if (!graphPhrasesByLine.has(gp.lineIndex)) graphPhrasesByLine.set(gp.lineIndex, []);
+        graphPhrasesByLine.get(gp.lineIndex).push(gp);
+    }
 
     const sectionsOut = sections.map((s, si) => ({
         name: s.name,
         kind: s.kind,
         rhyme_scheme: s.scheme,
-        lines: lines.filter((l) => l.section === si).map((l) => ({
-            index: l.index,
-            text: l.text,
-            syllables: l.syllables,
-            stress: l.stress,
-            beats: l.beats,
-            end_word: l.end?.text || null,
-            end_rhyme: l.end_rhyme,
-            rhymed: l.rhymed,
-            rhyme_families: [...l.families],
-            devices: [...l.devices],
-            cliches: l.cliches,
-            tokens: l.tokens.map((t) => ({
-                text: t.text, start: t.start, end: t.end,
-                syllables: t.info ? t.info.syllables.length : 0,
-                ...(t.family && { family: t.family }),
-                ...(t.adlib && { adlib: true }),
-                ...(t.info && t.info.source !== 'cmu' && { source: t.info.source }),
-            })),
-        })),
+        lines: lines.filter((l) => l.section === si).map((l) => {
+            const gWords = graphWordsByLine.get(l.index) || [];
+            const gPhrases = graphPhrasesByLine.get(l.index) || [];
+            return {
+                id: `l:${l.index}`,
+                index: l.index,
+                text: l.text,
+                syllables: l.syllables,
+                stress: l.stress,
+                beats: l.beats,
+                end_word: l.end?.text || null,
+                end_rhyme: l.end_rhyme,
+                rhymed: l.rhymed,
+                rhyme_families: [...l.families],
+                devices: [...l.devices],
+                cliches: l.cliches,
+                phrases: gPhrases.map((p) => ({
+                    id: p.id,
+                    text: p.text,
+                    syllables: p.syllables,
+                    beats: p.beats,
+                    stress_contour: p.stressContour,
+                    anchor_syllable: p.anchorSyllableId,
+                    end_syllable: p.endSyllableId,
+                })),
+                tokens: l.tokens.map((t, ti) => {
+                    const gw = gWords[ti];
+                    return {
+                        id: gw?.id || `w:${l.index}:${ti}`,
+                        text: t.text,
+                        norm: t.info?.word || t.text.toLowerCase(),
+                        start: t.start,
+                        end: t.end,
+                        syllables: t.info ? t.info.syllables.length : 0,
+                        phones: t.info ? t.info.phones : [],
+                        syllable_ids: gw?.syllableIds || [],
+                        stress: t.info ? stressPattern(t.info) : '',
+                        ...(t.info?.isFunction && { is_function: true }),
+                        ...(t.family && { family: t.family }),
+                        ...(t.adlib && { adlib: true }),
+                        ...(t.info && t.info.source !== 'cmu' && { source: t.info.source }),
+                    };
+                }),
+            };
+        }),
     }));
 
     const allTokens = lines.flatMap((l) => l.tokens.filter((t) => t.info && !t.adlib));
@@ -407,11 +465,15 @@ export function analyze(text, opts = {}) {
 
     const result = {
         version: ANALYZER_VERSION,
+        rhyme_model: rhymeModel,
         genre,
         summary: {
             lines: lines.length,
+            phrases: graph.metrics.phrase_count,
+            phrases_per_line: graph.metrics.phrases_per_line,
             words: allTokens.length,
             syllables: sylls.reduce((a, b) => a + b, 0),
+            phonemes: graph.metrics.phoneme_count,
             sections: sections.length,
             syllables_per_line: round(mean(sylls), 1),
             syllables_sd: round(Math.sqrt(mean(sylls.map((x) => (x - mean(sylls)) ** 2))), 2),
@@ -422,12 +484,16 @@ export function analyze(text, opts = {}) {
             perfect_end_rhymes: lines.filter((l) => l.end_rhyme_kind === 'perfect').length,
             slant_end_rhymes: lines.filter((l) => ['near', 'slant'].includes(l.end_rhyme_kind)).length,
             rhyme_density,
+            graded_rhyme_density,
             rhyme_families: kept.length,
             internal_rhymes: internalPairs,
             internal_rhymes_per_line: round(lines.length ? internalPairs / lines.length : 0),
+            caesura_rhymes: graph.metrics.caesura_rhyme_edges,
             multisyllabic_rhymes: multisyllabic.length,
+            mosaic_crossword_rhymes: graph.metrics.mosaic_crossword_rhymes,
             multisyllabic_per_line: round(lines.length ? multisyllabic.length / lines.length : 0),
             longest_multisyllabic: multisyllabic[0]?.length || 0,
+            metrical_parallel_phrases: graph.metrics.metrical_parallel_edges,
             cliche_count: lines.reduce((n, l) => n + l.cliches.length, 0),
             filler_repeat_rate: round(nonChorus.length ? filler.length / nonChorus.length : 0),
             devices: countDevices(lines),
@@ -439,15 +505,10 @@ export function analyze(text, opts = {}) {
         multisyllabic: multisyllabic.slice(0, 40),
         composition,
         pattern,
+        graph,
     };
     result.score = scoreAnalysis(result, profile);
     return result;
-}
-
-function spanText(line, U, from, to) {
-    const t0 = line.tokens[U[from].ti];
-    const t1 = line.tokens[U[to].ti];
-    return line.text.slice(t0.start, t1.end);
 }
 
 function countDevices(lines) {
@@ -456,9 +517,10 @@ function countDevices(lines) {
     return out;
 }
 
-/** Expand a target scheme like "AABB" over n lines (repeating it). X = unconstrained. */
+/** Expand a target scheme like "AABB" or "ABACABA" over n lines (repeating blocks of scheme.length). X = unconstrained. */
 export function expandScheme(scheme, n) {
     const s = scheme.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!s.length) return new Array(n).fill(null);
     return Array.from({ length: n }, (_, i) => {
         const block = Math.floor(i / s.length);
         const ch = s[i % s.length];
@@ -473,56 +535,137 @@ export function targetFor(targets, kind, key) {
     return v;
 }
 
-function patternAccuracy(sections, lines, targets, rhymeOf) {
-    if (!targets || (!targets.scheme && !targets.syllables)) return null;
+/**
+ * Evaluate adherence to requested form constraints:
+ *  - Identical repeated end-words (`home`/`home`) do NOT count as satisfying a rhyme scheme.
+ *  - Long-range rhyme relationships within a scheme block (e.g. `ABACABA`, `ABBA`, `ABCABC`)
+ *    are evaluated across all pairs in the block rather than truncated at 4 lines.
+ *  - Requested sections omitted from the output (from `requestedStructure` or per-kind `targets`)
+ *    are recorded in `missing_sections` and penalized directly with 0 accuracy.
+ *  - Numeric syllable targets distinguish exact accuracy (`=== N`) from tight `±1` tolerance
+ *    (and honor `targets.exactSyllables = true` when exact counts are mandated).
+ */
+export function patternAccuracy(sections, lines, targets, rhymeOf, requestedStructure = null) {
+    const hasTargets = Boolean(targets && (targets.scheme || targets.syllables != null));
+    const hasStruct = Array.isArray(requestedStructure) && requestedStructure.length > 0;
+    if (!hasTargets && !hasStruct) return null;
+
     const perSection = [];
-    let schemeScores = [];
+    const schemeScores = [];
     let syllableHits = 0;
+    let syllableExactHits = 0;
     let syllableTotal = 0;
+    const exactMode = Boolean(targets?.exactSyllables);
+
     sections.forEach((s, si) => {
         const ls = lines.filter((l) => l.section === si);
-        const out = { name: s.name };
+        const out = { name: s.name, kind: s.kind };
         const scheme = targetFor(targets, s.kind, 'scheme');
-        if (scheme && ls.length > 1) {
-            const want = expandScheme(scheme, ls.length);
-            let tp = 0;
-            let fn = 0;
-            let fp = 0;
-            for (let i = 0; i < ls.length; i++) {
-                for (let j = i + 1; j < ls.length && j < i + 4; j++) {
-                    if (want[i] === null || want[j] === null) continue;
-                    if (Math.floor(i / 4) !== Math.floor(j / 4) && want[i].split(':')[0] !== want[j].split(':')[0]) continue;
-                    const a = ls[i].end?.info;
-                    const b = ls[j].end?.info;
-                    const rhymes = Boolean(a && b && (a.word === b.word || rhymeOf(a, b).score >= THRESHOLDS.rhyme));
-                    const same = want[i] === want[j];
-                    if (same && rhymes) tp++;
-                    else if (same) fn++;
-                    else if (rhymes) fp++;
+        if (scheme) {
+            if (ls.length <= 1) {
+                const needMulti = scheme.replace(/X/gi, '').length > 1;
+                const acc = needMulti ? 0 : 1;
+                out.scheme = { target: scheme, actual: s.scheme, accuracy: acc };
+                schemeScores.push(acc);
+            } else {
+                const cleanLen = Math.max(1, scheme.toUpperCase().replace(/[^A-Z]/g, '').length);
+                const want = expandScheme(scheme, ls.length);
+                let tp = 0;
+                let fn = 0;
+                let fp = 0;
+                for (let i = 0; i < ls.length; i++) {
+                    for (let j = i + 1; j < ls.length; j++) {
+                        if (want[i] === null || want[j] === null) continue;
+                        // Compare pairs within the same scheme repetition block (full block width, supporting long-range schemes)
+                        if (Math.floor(i / cleanLen) !== Math.floor(j / cleanLen)) continue;
+                        const a = ls[i].end?.info;
+                        const b = ls[j].end?.info;
+                        // Identical words are lexical repetition, NOT phonetic rhyme
+                        const rhymes = Boolean(a && b && a.word !== b.word && rhymeOf(a, b).score >= THRESHOLDS.rhyme);
+                        const same = want[i] === want[j];
+                        if (same && rhymes) tp++;
+                        else if (same) fn++;
+                        else if (rhymes) fp++;
+                    }
                 }
+                const acc = tp + fn + fp ? tp / (tp + fn + 0.5 * fp) : 1;
+                out.scheme = { target: scheme, actual: s.scheme, accuracy: round(acc) };
+                schemeScores.push(acc);
             }
-            const acc = tp + fn + fp ? tp / (tp + fn + 0.5 * fp) : 1;
-            out.scheme = { target: scheme, actual: s.scheme, accuracy: round(acc) };
-            schemeScores.push(acc);
         }
         const syl = targetFor(targets, s.kind, 'syllables');
-        if (syl != null) {
-            const [lo, hi] = Array.isArray(syl) ? syl : [syl - 2, syl + 2];
+        if (syl != null && ls.length > 0) {
+            const isRange = Array.isArray(syl);
+            const [lo, hi] = isRange ? syl : (exactMode ? [syl, syl] : [syl - 1, syl + 1]);
             const hits = ls.filter((l) => l.syllables >= lo && l.syllables <= hi).length;
+            const exactHits = isRange
+                ? hits
+                : ls.filter((l) => l.syllables === syl).length;
             syllableHits += hits;
+            syllableExactHits += exactHits;
             syllableTotal += ls.length;
-            out.syllables = { target: Array.isArray(syl) ? syl : syl, accuracy: round(hits / ls.length) };
+            out.syllables = {
+                target: syl,
+                tolerance: isRange ? 'range' : (exactMode ? 0 : 1),
+                accuracy: round(hits / ls.length),
+                exact_accuracy: round(exactHits / ls.length),
+            };
         }
         perSection.push(out);
     });
+
+    // Penalize omitted requested sections directly instead of silently dropping them from the denominator
+    const presentKinds = sections.map((s) => s.kind);
+    const presentKindCounts = {};
+    for (const k of presentKinds) presentKindCounts[k] = (presentKindCounts[k] || 0) + 1;
+
+    const missingSections = [];
+    if (hasStruct) {
+        const expectedKindCounts = {};
+        for (const name of requestedStructure) {
+            const k = sectionKind(name);
+            expectedKindCounts[k] = (expectedKindCounts[k] || 0) + 1;
+        }
+        for (const [k, wantCount] of Object.entries(expectedKindCounts)) {
+            const haveCount = presentKindCounts[k] || 0;
+            for (let m = haveCount; m < wantCount; m++) missingSections.push(k);
+        }
+    }
+    if (targets) {
+        for (const field of ['scheme', 'syllables']) {
+            const spec = targets[field];
+            if (spec && typeof spec === 'object' && !Array.isArray(spec)) {
+                for (const k of Object.keys(spec)) {
+                    if (k !== 'default' && !presentKindCounts[k] && !missingSections.includes(k)) {
+                        missingSections.push(k);
+                    }
+                }
+            }
+        }
+    }
+
+    for (const missingKind of missingSections) {
+        if (targets?.scheme && targetFor(targets, missingKind, 'scheme')) schemeScores.push(0);
+        if (targets?.syllables != null && targetFor(targets, missingKind, 'syllables') != null) {
+            // Penalize 4 missing lines per omitted targeted section
+            syllableTotal += 4;
+        }
+    }
+
     const parts = [];
     if (schemeScores.length) parts.push(mean(schemeScores));
     if (syllableTotal) parts.push(syllableHits / syllableTotal);
-    schemeScores = schemeScores.map((x) => round(x));
+    if (hasStruct) {
+        const structAcc = Math.max(0, 1 - missingSections.length / requestedStructure.length);
+        parts.push(structAcc);
+    }
+
     return {
-        total: round(mean(parts)),
+        total: round(parts.length ? mean(parts) : 1),
         scheme: schemeScores.length ? round(mean(schemeScores)) : null,
         syllables: syllableTotal ? round(syllableHits / syllableTotal) : null,
+        syllables_exact: syllableTotal ? round(syllableExactHits / syllableTotal) : null,
+        missing_sections: missingSections,
         sections: perSection,
     };
 }

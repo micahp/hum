@@ -1,6 +1,6 @@
 # hum
 
-Make a song from a sentence. Describe it (or bring your own lyrics), and hum writes the title, style and lyrics with Claude, then records two takes with Stable Audio 3, or with ElevenLabs Music when you want sung vocals.
+Make a song from a sentence. Describe it (or bring your own lyrics), and hum composes structured lyrics locally with its computational sub-line phonological engine (zero external LLM dependency), then records two takes with Stable Audio 3, or with ElevenLabs Music when you want sung vocals.
 
 The look is borrowed from [gppls daily](https://micahp.github.io/gppls-daily/): white canvas, grey chrome, heavy black type, black pill buttons, rounded artwork, a floating mini player and a full-screen Now Playing sheet.
 
@@ -50,7 +50,7 @@ It runs with **no keys at all**: a built-in demo synth makes placeholder audio a
 POST /api/songs ──► credits deducted, 2 takes inserted (status: queued)
                     │
                     ▼  background queue (3 batches at a time)
-              writing     Claude (or a template) → title, style tags, lyrics, sound prompt
+              writing     computational sub-line composer (or template) → title, style tags, lyrics, sound prompt
                     │     one plan is shared by both takes, like two takes of one song
                     ▼
               generating  provider per take, each with its own seed
@@ -73,21 +73,24 @@ Stable Audio 3 doesn't sing. That's why there's a separate vocals provider: with
 
 - **Stable Audio 3**: `POST /v2beta/audio/stable-audio/text-to-audio` (or `audio-to-audio`) as multipart, then poll `GET /v2beta/audio/results/{id}` until it returns 200. Moderation (403) and copyright (422) rejections turn into friendly messages. 8 Stability credits per generation; failures aren't charged.
 - **ElevenLabs Music**: `POST /v1/music` with a `composition_plan`. Lyrics are split on `[Section]` markers into sections, each sized by its line count, within the API limits (3–120s per section, 30 lines, 200 characters per line).
-- **Claude** (`server/writer.js`): `claude-opus-5-5`, structured output (Zod schema), with server-side refusal fallbacks (`fallbacks: "default"`). By default the **lyrics engine** writes the words (`LYRICS_SYSTEM=v2`: 3 drafts from different angles, reranked by the lyric analyzer) while a parallel `effort: low` call names the song and writes the style tags and sound prompt. User-supplied lyrics skip the engine. The prompts ask for original lyrics and no real artist names, which also keeps Stable Audio's copyright filter happy. Any API error falls back to the one-shot writer, then to the template.
+- **Computational Songwriter** (`server/writer.js`): Runs 100% locally using the sub-line prosodic & phonological graph composer (`LYRICS_SYSTEM=subline`, or `deepbeat` / `template`) with zero external LLM API keys, recording full generation provenance (`writerMeta`) on every song record.
 
-## Lyrics engine
+## Lyrics engine & Computational Linguistics Research
 
-`lyrics/` is a lyric analyzer and a set of writing systems, the first step toward a lyrics model of our own. See [`lyrics/README.md`](lyrics/README.md) for the analyzer, the systems, the benchmark and the training-data path.
+`lyrics/` is a standalone, zero-LLM computational linguistics and phonology engine (see [`lyrics/README.md`](lyrics/README.md) and [`docs/RESEARCH-SPEC.md`](docs/RESEARCH-SPEC.md)).
 
-- **Analyzer**: phonetics, graded rhyme (perfect/near/slant), rhyme families, internal and multisyllabic rhyme, rhyme density, syllables and stress, devices, sections, hooks and clichés, scored 0–100 against a genre profile. No LLM, about 5 ms a song.
-- **Systems v0–v3**: plain prompt → craft prompt → K candidates reranked by the analyzer → plan, draft, critique and targeted line revision.
-- **Benchmark** (`bench/`): 100 prompts × systems, symbolic + critic scores, pattern accuracy, cost and latency; a blind pairwise page for human raters.
-- **In the app**: Custom mode shows a live form check under the lyrics (score, rhyme scheme per section, rhyme families, cliché tips) and offers rhymes for the line you're answering; the song page has a **Rhymes** toggle that colors rhyme families.
+- **Phonology & Empirical Rhyme Model**: CMUdict + slang/morphology/G2P + Hirjee & Brown (2009, 2010) symmetric phoneme $\log_2$-odds matrices fitted on **MCFlow** (Condit-Schultz 2016; 95 train songs / 36 artists, validated on 29 held-out songs across 9 unseen artists).
+- **6-Scale Sub-Line Lyrical Graph**: Represents phonemes, syllables, words, sub-line prosodic phrases (caesurae), lines, and sections with typed phonetic, cross-word mosaic compound rhyme, alliteration, and metrical parallelism edges.
+- **Composition & Structural Transfer**: Compares `line-random`, `deepbeat` (Malmi et al. 2016 line-level baseline), `subline` (sub-line prosodic-phrase graph composition), and `structural-transfer` (0% content-word overlap skeleton transfer).
+- **Benchmark** (`bench/`): Immutable SHA-256 configuration manifests, paired nonparametric bootstrap 95% confidence intervals, and cluster-robust human preference tallying.
+- **In the app**: Custom mode shows a live structural conformance check under the lyrics and offers phonological rhymes; the song page has a **Rhymes** toggle that colors rhyme families.
 
 ```
-npm run lyrics -- analyze song.txt --genre country
+npm run lyrics -- analyze song.txt --genre hip-hop
+npm run lyrics -- graph song.txt --genre hip-hop
 npm run lyrics -- rhymes decision
-npm run bench -- --mock --limit 10
+npm run lyrics -- eval-mcflow data/mcflow/Humdrum
+npm run bench -- --limit 30 --k 24
 ```
 
 ## Project layout
@@ -97,7 +100,7 @@ server/
   index.js          boot, refunds interrupted takes
   app.js            Express routes, anonymous cookie identity, writer rate limit
   songs.js          users, credits, songs, likes, explore ranking, the job queue
-  writer.js         Claude songwriter + offline template
+  writer.js         computational sub-line songwriter + offline template
   db.js             SQLite schema (node:sqlite, no native deps)
   providers/
     stability.js    Stable Audio 3
@@ -108,7 +111,7 @@ public/
   index.html        shell, icon sprite, mini player, Now Playing, sheet, dialog
   app.css           gppls daily styles + hum components
   app.js            router, views, polling, player
-lyrics/             lyric analyzer, rhyme engine, writing systems v0–v3, critic, CLI
+lyrics/             6-scale phonological/prosodic lyric graph, MCFlow ingest, sub-line composer, CLI
 bench/              benchmark prompts, runner, blind comparison page, vote tally
 test/               node:test — API flows, provider request shapes, writer, lyrics engine
 ```

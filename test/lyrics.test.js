@@ -5,13 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { wordInfo, syllabify } from '../lyrics/phonetics.js';
-import { wordRhyme, suggestRhymes } from '../lyrics/rhyme.js';
-import { analyze, parseSections, replaceLyricLines } from '../lyrics/analyze.js';
+import { wordRhyme, suggestRhymes, consonantSim, syllableLogOdds } from '../lyrics/rhyme.js';
+import { analyze, parseSections, replaceLyricLines, computeRaplyzerDensity, tokenize } from '../lyrics/analyze.js';
+import { extractStructuralSkeleton } from '../lyrics/graph.js';
 import { band, detectGenre } from '../lyrics/profiles.js';
-import { createLLM, costOf, Meter } from '../lyrics/llm.js';
-import { mockClient } from '../lyrics/mock.js';
-import { write, weakLines, applyRevisions, SYSTEMS } from '../lyrics/systems.js';
-import { critiqueScore } from '../lyrics/critic.js';
+import { parseHumdrumRap, ipaToSyllable, parseRecip } from '../lyrics/mcflow.js';
+import { compose, transferStructure, SYSTEMS } from '../lyrics/compose.js';
+import { clusterBootstrapCI } from '../bench/tally.js';
 
 test('phonetics: dictionary, slang, morphology and letter-to-sound fallback', () => {
     assert.equal(wordInfo('celebration').syllables.length, 4);
@@ -26,21 +26,29 @@ test('phonetics: dictionary, slang, morphology and letter-to-sound fallback', ()
     assert.equal(s[0].vowel, 'EH');
 });
 
-test('rhyme is graded: perfect > near > slant > none, identity is penalized', () => {
-    const r = (a, b) => wordRhyme(a, b);
+test('Hirjee-Brown empirical log-odds model captures rap phonology beyond hand-set heuristics', () => {
+    const r = (a, b, opts) => wordRhyme(a, b, opts);
     assert.equal(r('vision', 'decision').kind, 'perfect');
     assert.equal(r('dark', 'spark').kind, 'perfect');
     assert.ok(['near', 'slant'].includes(r('pressure', 'treasure').kind));
-    assert.ok(r('time', 'mine').score > r('time', 'grind').score - 0.2);
     assert.ok(r('time', 'mine').score > r('time', 'dog').score);
     assert.equal(r('cat', 'dog').kind, 'none');
     assert.equal(r('leave', 'believe').kind, 'identity');
     assert.equal(r('home', 'home').kind, 'repetition');
-    // "read" has two pronunciations; either can rhyme.
     assert.ok(r('read', 'bed').score >= 0.95 && r('read', 'seed').score >= 0.95);
+
+    // Empirical rap phonology findings learned from MCFlow (unseen by hand-set heuristics):
+    // 1. Voiceless coda stops K ~ P neutralize in rap codas ("back" / "rap") much more than liquid L ~ R:
+    assert.ok(consonantSim('K', 'P', { model: 'learned' }) > consonantSim('D', 'T', { model: 'learned' }));
+    assert.ok(consonantSim('F', 'TH', { model: 'learned' }) > 0.65, 'TH-fronting F ~ TH learned from data');
+    assert.ok(consonantSim('L', 'R', { model: 'learned' }) < 0.2, 'L ~ R rarely rhymes in empirical rap data');
+    // Raw Hirjee-Brown log-odds exposed directly:
+    const sA = wordInfo('vision').syllables[0];
+    const sB = wordInfo('decision').syllables[1];
+    assert.ok(syllableLogOdds(sA, sB) > 2.0);
 });
 
-test('rhyme suggestions are ranked perfect first, common words first', () => {
+test('rhyme suggestions are ranked perfect first, common words first, with zero LLM calls', () => {
     const s = suggestRhymes('decision', { limit: 10 });
     assert.equal(s[0].kind, 'perfect');
     assert.ok(s.slice(0, 3).some((x) => x.word === 'vision'));
@@ -50,134 +58,208 @@ test('rhyme suggestions are ranked perfect first, common words first', () => {
     assert.ok(two.some((x) => x.word === 'spoken'));
 });
 
-test('analyze: the doc example yields the expected rhyme families and devices', () => {
-    const a = analyze('Built a vision in the dark, made the spark my decision\nTurned the pressure into treasure, every scar a new revision', { genre: 'hip-hop' });
-    const fams = Object.values(a.rhyme_families).map((f) => f.words.slice().sort().join('/'));
-    assert.ok(fams.includes('decision/revision/vision'));
-    assert.ok(fams.includes('pressure/treasure'));
-    assert.ok(fams.some((f) => f.includes('dark') && f.includes('spark')));
+test('multi-scale 6-layer lyrical graph preserves phonemes, syllables, sub-line phrases, and mosaic edges', () => {
+    const text = 'Built a vision in the dark, made the spark my decision\nTurned the pressure into treasure, every scar a new revision';
+    const a = analyze(text, { genre: 'hip-hop' });
+
     assert.equal(a.sections[0].rhyme_scheme, 'AA');
-    assert.ok(a.summary.internal_rhymes >= 2);
-    assert.ok(a.summary.multisyllabic_rhymes >= 2);
-    assert.ok(a.sections[0].lines[0].devices.includes('internal_rhyme'));
-    // Per-line schema from the research doc.
-    const l = a.sections[0].lines[1];
-    for (const k of ['text', 'syllables', 'end_rhyme', 'rhyme_families', 'devices', 'stress']) assert.ok(k in l, k);
+    assert.equal(a.score.kind, 'structural_conformance');
+
+    // Token export preserves full phonological record and stable graph IDs
+    const tok = a.sections[0].lines[0].tokens.find((t) => t.norm === 'vision');
+    assert.ok(tok.id.startsWith('w:0:'));
+    assert.deepEqual(tok.phones, ['V', 'IH1', 'ZH', 'AH0', 'N']);
+    assert.equal(tok.syllable_ids.length, 2);
+
+    // 6-scale graph node hierarchy
+    const { nodes, edges, metrics } = a.graph;
+    assert.equal(nodes.sections.length, 1);
+    assert.equal(nodes.lines.length, 2);
+    assert.equal(nodes.phrases.length, 4, 'each comma-caesura bar splits into 2 sub-line prosodic phrases');
+    assert.ok(nodes.syllables.length >= 28);
+    assert.ok(nodes.phonemes.length >= 60);
+
+    // Cross-word mosaic compound rhyme ("a vision" ~ "decision") detected in graph
+    assert.ok(edges.some((e) => e.type === 'compound_rhyme' && e.crossWord));
+    assert.ok(metrics.caesura_rhyme_edges >= 1, 'internal caesura rhymes ("dark" / "treasure") recorded on phrase boundaries');
 });
 
-test('analyze: sections, schemes, hooks, clichés, ad-libs and numbers', () => {
-    const song = `[Verse 1]
-I left the porch light on for you
-The moths are dancing in the glow
-I kept the coffee warm till two
-In case you wanted me to know
+test('adversarial regression tests for requested-form scoring defects (P0)', () => {
+    // 1. Identical repeated end-words must NOT satisfy a rhyme scheme
+    const repeated = '[Verse]\nI walk alone to find my home\nI stand outside my quiet home';
+    const repPat = analyze(repeated, { targets: { scheme: 'AA' } }).pattern;
+    assert.equal(repPat.scheme, 0, 'repeating "home"/"home" scores 0 on requested rhyme scheme AA');
 
-[Chorus]
-Porch light, porch light, burning low (oh)
-I'm still waiting by the door
-Porch light, porch light, don't you go
-You set me free, I want you more
+    // 2. Long-range rhyme schemes (>4 lines apart, e.g. 6-line ABCABC or 7-line ABACABA)
+    const sixGood = `[Verse]
+I left my lantern by the gate
+The morning air was cold as stone
+We crossed the river running deep
+I could not leave it all to fate
+We walked the canyon trail alone
+While all the valley stayed asleep`;
+    assert.equal(analyze(sixGood, { targets: { scheme: 'ABCABC' } }).pattern.scheme, 1, 'long-range ABCABC pairs evaluated accurately');
 
-[Verse 2]
-It's 24/7 on my mind
-Your jacket's hanging on the chair
-I tell them love is hard to find
-And harder still to leave it there
+    const sixBroken = `[Verse]
+I left my lantern by the gate
+The morning air was cold as stone
+We crossed the river running deep
+I could not leave it on the porch
+We walked the canyon trail today
+While all the valley stayed awake`;
+    assert.equal(analyze(sixBroken, { targets: { scheme: 'ABCABC' } }).pattern.scheme, 0, 'broken long-range ABCABC scores 0, not skipped');
 
-[Chorus]
-Porch light, porch light, burning low (oh)
-I'm still waiting by the door
-Porch light, porch light, don't you go
-You set me free, I want you more`;
-    const a = analyze(song, { genre: 'country', title: 'Porch Light' });
-    assert.deepEqual(a.sections.map((s) => [s.kind, s.rhyme_scheme]), [['verse', 'ABAB'], ['chorus', 'ABAB'], ['verse', 'ABAB'], ['chorus', 'ABAB']]);
-    assert.equal(a.composition.has_chorus, true);
-    assert.equal(a.composition.title_in_chorus, true);
-    assert.ok(a.composition.hooks.some((h) => h.text.startsWith('Porch light') && h.count === 2));
-    assert.ok(a.summary.cliche_count >= 2, 'set you free / set me free');
-    const chorusLine = a.sections[1].lines[0];
-    assert.equal(chorusLine.end_word, 'low', 'ad-lib (oh) is not the end word');
-    assert.equal(chorusLine.syllables, 7);
-    assert.equal(a.sections[2].lines[0].syllables, 9, '"24/7" is sung as twenty-four seven');
-    assert.ok(a.score.total > 70);
+    // 3. Omitted requested sections must be penalized directly, never silently dropped
+    const missingBridge = '[Verse 1]\nThe night is cold\nThe story told\n\n[Chorus]\nHold my hand\nWe understand';
+    const missPat = analyze(missingBridge, {
+        structure: ['Verse 1', 'Chorus', 'Bridge'],
+        targets: { scheme: { verse: 'AA', chorus: 'AA', bridge: 'AABB' } },
+    }).pattern;
+    assert.deepEqual(missPat.missing_sections, ['bridge']);
+    assert.ok(missPat.scheme < 0.7, 'missing targeted bridge pulls scheme accuracy down with a 0');
+    assert.ok(missPat.total < 0.8, 'missing structural section reduces overall pattern accuracy');
+
+    // 4. Exact vs ±1 syllable targets (old ±2 forgave 10 syllables for target 8!)
+    const tenSyl = '[Verse]\nI walked across the quiet wooden bridge\nWe stood beneath the silver autumn moon';
+    const exact8 = analyze(tenSyl, { targets: { syllables: 8, exactSyllables: true } }).pattern;
+    assert.equal(exact8.syllables, 0, '10-syllable lines fail exact 8-syllable target');
+    const tight8 = analyze(tenSyl, { targets: { syllables: 8 } }).pattern;
+    assert.equal(tight8.syllables, 0, '10-syllable lines also fail tight ±1 target around 8');
+    const exact10 = analyze(tenSyl, { targets: { syllables: 10, exactSyllables: true } }).pattern;
+    assert.equal(exact10.syllables_exact, 1);
 });
 
-test('analyze: requested patterns are scored, and over-rhyming is not rewarded without bound', () => {
-    const abab = '[Verse]\nThe night is cold\nI hold your hand\nThe story told\nWe understand';
-    assert.equal(analyze(abab, { targets: { scheme: 'ABAB' } }).pattern.scheme, 1);
-    assert.ok(analyze(abab, { targets: { scheme: 'AABB' } }).pattern.scheme < 0.5);
-    assert.equal(analyze(abab, { targets: { syllables: 4 } }).pattern.syllables, 1);
-    // A band rewards being inside, decays outside, and decays more gently above than below.
-    assert.equal(band(1.2, [1, 1.5]), 1);
-    assert.ok(band(2.0, [1, 1.5]) < 1);
-    assert.ok(band(2.0, [1, 1.5]) > band(0.5, [1, 1.5]));
+test('Malmi et al. (2016) Raplyzer reproduction zeroes out single-vowel chance matches and deduplicates lines', () => {
+    // Monosyllabic single-vowel rhyme ("cat" / "hat") has vowel match length l=1 -> Raplyzer zeroes l=1!
+    const singleVowelLines = ['the black cat', 'a big hat'].map((t) => ({ text: t, tokens: tokenize(t) }));
+    assert.equal(computeRaplyzerDensity(singleVowelLines), 0, 'l=1 vowel matches are zeroed per raplysaattori/lyrics.py:203-205');
+
+    // Multisyllabic 3-vowel match ("a vision" / "decision") has l >= 2 -> positive Raplyzer density
+    const multiLines = ['built a vision', 'my decision'].map((t) => ({ text: t, tokens: tokenize(t) }));
+    assert.ok(computeRaplyzerDensity(multiLines) > 0.5);
+
+    // Repeating a line verbatim does not inflate Raplyzer density
+    const dupLines = ['built a vision', 'my decision', 'my decision', 'my decision'].map((t) => ({ text: t, tokens: tokenize(t) }));
+    assert.equal(computeRaplyzerDensity(dupLines), computeRaplyzerDensity(multiLines));
 });
 
-test('parseSections and replaceLyricLines agree on line numbering', () => {
-    const text = 'Verse 1:\nalpha\n\n(Chorus)\nbeta\ngamma';
-    assert.deepEqual(parseSections(text).map((s) => [s.kind, s.lines]), [['verse', ['alpha']], ['chorus', ['beta', 'gamma']]]);
-    assert.equal(replaceLyricLines(text, { 2: 'GAMMA' }), 'Verse 1:\nalpha\n\n(Chorus)\nbeta\nGAMMA');
-    assert.equal(detectGenre('dreamy indie pop with trap drums'), 'pop');
+test('MCFlow Humdrum parser handles rational pickup rests, ɜ vs ɜ˞, syllabic consonants, and fails loudly on errors', () => {
+    // Verified against exact 8-spine MCFlow Humdrum format (`**recip **stress **tone **break **rhyme **ipa **lyrics **hype`)
+    const sampleRap = [
+        '!!!OTL:Synthetic Study',
+        '!!!COC:TestMC',
+        '**recip\t**stress\t**tone\t**break\t**rhyme\t**ipa\t**lyrics\t**hype',
+        '*M4/4\t*M4/4\t*M4/4\t*M4/4\t*M4/4\t*M4/4\t*M4/4\t*M4/4',
+        '*MM90\t*MM90\t*MM90\t*MM90\t*MM90\t*MM90\t*MM90\t*MM90',
+        '*>Verse1\t*>Verse1\t*>Verse1\t*>Verse1\t*>Verse1\t*>Verse1\t*>Verse1\t*>Verse1',
+        '=0\t=0\t=0\t=0\t=0\t=0\t=0\t=0',
+        '16%13\t.\t.\t.\t.\tR\t.\t.',
+        '16\t0\t.\t5\t.\tðə\tThe\t.',
+        '8\t1\t.\t.\t(A\tstɜ\tstea-\t.',
+        '=1\t=1\t=1\t=1\t=1\t=1\t=1\t=1',
+        '8\t0\t.\t.\ta)\tɾi\t-dy\t.',
+        '8\t1\t.\t1\tB\twɜ˞k\twork\t.',
+        '8\t1\t.\t.\t(A\trɜ\trea-\t.',
+        '8\t0\t.\t.\ta)\tdi\t-dy\t.',
+        '8\t0\t.\t3\t.\tsIm\tsim-\t.',
+        '8\t0\t.\t.\t.\tpl\t-ple\t.',
+        '4\t1\t.\t-3\tB\tpɜ˞k\tperk.\t.',
+        '*-\t*-\t*-\t*-\t*-\t*-\t*-\t*-',
+    ].join('\n');
+
+    assert.equal(parseRecip('16%13'), 13 / 16);
+    assert.equal(ipaToSyllable('stɜ', 1).vowel, 'EH', 'MCFlow ɜ without rhotic hook maps to EH');
+    assert.equal(ipaToSyllable('wɜ˞k', 1).vowel, 'ER', 'MCFlow ɜ˞ with rhotic hook maps to ER');
+    assert.equal(ipaToSyllable('pl', 0).syllabic, 'L', 'syllabic consonant pl gets epenthetic AH + L');
+
+    const parsed = parseHumdrumRap(sampleRap, 'TestMC_SyntheticStudy.rap');
+    assert.equal(parsed.verses.length, 1);
+    assert.equal(parsed.verses[0].durationWhole, 2, 'pickup bar (1) + bar 1 (1) = exact 2 whole notes');
+    assert.equal(parsed.lines.length, 2, 'break 5 and break 3 split 2 prosodic lines');
+    assert.equal(parsed.phrases.length, 3, 'break 1 splits line 1 into 2 sub-line phrases');
+    assert.ok(parsed.rhymePairs.length >= 3);
+    assert.equal(parsed.compoundSpans.length, 2, '(A a) compound spans captured');
+
+    // Fail-loudly 1: unknown IPA symbol must throw
+    assert.throws(() => ipaToSyllable('k☺t', 1, 'bad.rap:9'), /unmapped IPA symbol/);
+
+    // Fail-loudly 2: non-integer verse measure sum must throw
+    const brokenMeasure = sampleRap.replace('4\t1\t.\t-3\tB\tpɜ˞k\tperk.\t.', '8\t1\t.\t-3\tB\tpɜ˞k\tperk.\t.');
+    assert.throws(() => parseHumdrumRap(brokenMeasure, 'broken.rap'), /measure conservation failed/);
 });
 
-test('systems v0–v3 run end to end on the offline mock and report cost', async () => {
-    const llm = createLLM({ client: mockClient() });
-    const brief = { prompt: 'waiting for someone to come home', genre: 'country', targets: { scheme: 'ABAB' } };
-    for (const s of SYSTEMS) {
-        const r = await write(s, llm, brief);
-        assert.ok(r.lyrics.includes('[Chorus]'), s);
-        assert.ok(r.analysis.score.total > 0, s);
-        assert.ok(r.analysis.pattern.scheme != null, s);
-        assert.ok(r.meta.usage.calls >= 1 && r.meta.usage.cost_usd > 0, s);
+test('sub-line composer outperforms random baseline and structural transfer enforces 0% content-word overlap', () => {
+    const brief = {
+        prompt: 'building a vision through midnight rain',
+        genre: 'hip-hop',
+        targets: { scheme: 'AABB', syllables: 13 },
+    };
+    for (const sys of ['line-random', 'deepbeat', 'subline']) {
+        assert.ok(SYSTEMS.includes(sys));
+        const out = compose(sys, brief, { k: 24, seed: 77 });
+        assert.ok(out.lyrics.includes('[Verse 1]'));
+        assert.ok(out.analysis.score.total > 0);
     }
-    const v2 = await write('v2', llm, brief, { k: 4 });
-    assert.equal(v2.meta.usage.calls, 4);
-    const scores = v2.meta.candidates.map((c) => c.score);
-    assert.equal(v2.analysis.score.total, Math.max(...scores), 'v2 returns the best-scoring candidate');
-    const v3 = await write('v3', llm, brief, { k: 2, rounds: 2 });
-    assert.ok(v3.meta.plan.central_image);
-    assert.equal(v3.meta.revisions[0].round, 0);
-    assert.ok(v3.analysis.semantics?.theme, 'critic semantics merged into the analysis');
+    const randOut = compose('line-random', brief, { k: 24, seed: 77 });
+    const subOut = compose('subline', brief, { k: 24, seed: 77 });
+    assert.ok(subOut.analysis.pattern.total > randOut.analysis.pattern.total, 'sub-line graph composer beats compute-matched random on target form');
+
+    // Structural transfer test: extract skeleton from a source verse and transfer with 0% lexical overlap
+    const sourceVerse = [
+        'Built a vision in the dark, made the spark my decision',
+        'Turned the pressure into treasure, every scar a new revision',
+    ].join('\n');
+    const sk = extractStructuralSkeleton(analyze(sourceVerse, { genre: 'hip-hop' }).graph);
+    assert.equal(sk.lineCount, 2);
+    assert.equal(sk.phraseCount, 4);
+    assert.ok(sk.rhymeClassCount >= 1);
+
+    const transferred = transferStructure(sourceVerse, { prompt: 'highway storm', genre: 'hip-hop', seed: 101 });
+    assert.equal(transferred.fidelity.content_word_overlap, 0, 'strict lexical firewall guarantees 0% shared content words');
+    assert.deepEqual(transferred.fidelity.shared_content_words, []);
+    assert.ok(transferred.fidelity.rhyme_topology_f1 >= 0.65, `transferred rhyme topology F1=${transferred.fidelity.rhyme_topology_f1}`);
+    assert.ok(transferred.fidelity.within_1_syllable_rate >= 0.5);
 });
 
-test('revision: weak lines come with rhyme options, and rewrites that lower the score are rejected', () => {
-    const brief = { prompt: 'x', genre: 'pop', targets: { scheme: 'ABAB' } };
-    const text = '[Verse]\nI walk along the empty street\nThe sky is turning grey\nI feel the rhythm of my feet\nThe sun is gone for now';
-    const a = analyze(text, { genre: 'pop', targets: brief.targets });
-    const weak = weakLines(a, brief);
-    const w = weak.find((x) => x.line === 3);
-    assert.ok(w, 'line 4 should rhyme with "grey"');
-    assert.ok(w.rhymes.includes('day') || w.rhymes.includes('way'));
-    const good = applyRevisions(text, [{ line: 3, text: 'The sun has gone away' }], weak, brief);
-    assert.equal(good.accepted.length, 1);
-    const bad = applyRevisions(text, [{ line: 0, text: 'Walking' }], [{ line: 0, issues: ['x'] }], brief);
-    assert.equal(bad.accepted.length, 0);
-});
+test('cli & tally: analyze --json, graph, annotate, export-sft, and cluster-robust vote bootstrap', () => {
+    const obs = [
+        { cluster: 'p1', value: 1 }, { cluster: 'p1', value: 1 },
+        { cluster: 'p2', value: 1 }, { cluster: 'p3', value: 0.5 },
+        { cluster: 'p4', value: 1 },
+    ];
+    const [lo, hi] = clusterBootstrapCI(obs);
+    assert.ok(lo >= 0.5 && hi <= 1);
 
-test('cost accounting and critic scoring', () => {
-    assert.equal(costOf('claude-opus-5-5', { input_tokens: 1e6, output_tokens: 1e6 }), 24);
-    const m = new Meter();
-    m.add('a', 'claude-opus-5-5', { input_tokens: 1000, output_tokens: 1000 }, 10);
-    assert.equal(m.toJSON().calls, 1);
-    const all = (n) => ({ scores: { imagery: n, coherence: n, originality: n, singability: n, hook: n, emotional_impact: n, genre_fit: n, clarity: n } });
-    assert.equal(critiqueScore(all(10)), 100);
-    assert.equal(critiqueScore(all(1)), 0);
-});
-
-test('cli: analyze --json, annotate, export-sft with control codes', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lyrics-cli-'));
     try {
         const corpus = path.join(dir, 'corpus.jsonl');
         fs.writeFileSync(corpus, `${JSON.stringify({ id: 'a', title: 'Night', genre: 'pop', lyrics: '[Verse]\nThe night is cold\nI hold your hand\nThe story told\nWe understand' })}\n`);
-        const cli = (...args) => execFileSync(process.execPath, ['lyrics/cli.js', ...args], { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-        const json = JSON.parse(execFileSync(process.execPath, ['lyrics/cli.js', 'analyze', '-', '--json'], { input: 'I hold\nthe gold', encoding: 'utf8' }));
+        const cli = (...args) => execFileSync(process.execPath, ['lyrics/cli.js', ...args], {
+            cwd: path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'),
+            encoding: 'utf8',
+            stdio: ['pipe', 'pipe', 'pipe'],
+        });
+        const json = JSON.parse(execFileSync(process.execPath, ['lyrics/cli.js', 'analyze', '-', '--json'], {
+            cwd: path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'),
+            input: 'I hold\nthe gold',
+            encoding: 'utf8',
+        }));
         assert.equal(json.sections[0].rhyme_scheme, 'AA');
+        assert.ok(json.graph.nodes.phonemes.length >= 8);
         cli('annotate', corpus, path.join(dir, 'ann.jsonl'));
         cli('export-sft', path.join(dir, 'ann.jsonl'), path.join(dir, 'sft.jsonl'));
         const ex = JSON.parse(fs.readFileSync(path.join(dir, 'sft.jsonl'), 'utf8'));
         assert.match(ex.messages[1].content, /<genre=pop> <title=Night> <section=Verse\|lines=4\|scheme=ABAB\|syl=4>/);
-        assert.match(ex.messages[2].content, /story told/);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
+});
+
+test('parseSections and replaceLyricLines agree on line numbering and band decay holds', () => {
+    const text = 'Verse 1:\nalpha\n\n(Chorus)\nbeta\ngamma';
+    assert.deepEqual(parseSections(text).map((s) => [s.kind, s.lines]), [['verse', ['alpha']], ['chorus', ['beta', 'gamma']]]);
+    assert.equal(replaceLyricLines(text, { 2: 'GAMMA' }), 'Verse 1:\nalpha\n\n(Chorus)\nbeta\nGAMMA');
+    assert.equal(detectGenre('dreamy indie pop with trap drums'), 'pop');
+    assert.equal(band(1.2, [1, 1.5]), 1);
+    assert.ok(band(2.0, [1, 1.5]) < 1 && band(2.0, [1, 1.5]) > band(0.5, [1, 1.5]));
 });

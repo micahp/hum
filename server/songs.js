@@ -83,6 +83,7 @@ export function toClient(row, viewerId) {
         liked: Boolean(row.liked),
         author: row.author || null,
         mine: row.user_id === viewerId,
+        writerMeta: row.writer_meta ? JSON.parse(row.writer_meta) : null,
         createdAt: row.created_at,
     };
 }
@@ -305,8 +306,17 @@ async function runBatch(batchId, job) {
         });
     }
     const instrumental = parent ? Boolean(parent.instrumental) : job.instrumental;
+    const writerMeta = plan.lyrics_info
+        ? JSON.stringify({ source: plan.source, ...plan.lyrics_info })
+        : JSON.stringify({ source: plan.source || (parent ? 'remix' : job.lyrics ? 'user' : 'template') });
     for (const t of takes) {
-        setStatus(t.id, 'generating', { title: plan.title, style: plan.style, lyrics: plan.lyrics, hue: (hashHue(plan.title) + t.take * 37) % 360 });
+        setStatus(t.id, 'generating', {
+            title: plan.title,
+            style: plan.style,
+            lyrics: plan.lyrics,
+            writer_meta: writerMeta,
+            hue: (hashHue(plan.title) + t.take * 37) % 360,
+        });
     }
 
     // 2. Render each take.

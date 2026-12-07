@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS songs (
     plays         INTEGER NOT NULL DEFAULT 0,
     likes         INTEGER NOT NULL DEFAULT 0,
     cost          INTEGER NOT NULL DEFAULT 0,
+    writer_meta   TEXT,
     created_at    INTEGER NOT NULL,
     published_at  INTEGER
 );
@@ -60,6 +61,12 @@ CREATE TABLE IF NOT EXISTS likes (
     PRIMARY KEY (user_id, song_id)
 );
 `);
+
+// Safe migration for pre-existing databases lacking writer_meta
+const songCols = db.prepare(`PRAGMA table_info(songs)`).all().map((c) => c.name);
+if (!songCols.includes('writer_meta')) {
+    db.exec(`ALTER TABLE songs ADD COLUMN writer_meta TEXT`);
+}
 
 // Anything left mid-generation by a restart can't resume; mark it failed so credits get refunded.
 export function failInterrupted() {
