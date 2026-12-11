@@ -1,0 +1,2255 @@
+{
+ "_about": "Hand-made gold for the referential components. Author: one annotator (the Workstream C agent), written 2026-12-10 BEFORE lyrics/referential.js existed. It is a claim by its author, not ground truth. Conventions are in docs/REFERENTIAL-SPEC.md section 6.2. Split: dev = the 30 form prompts used by bench runs E0-E2 (seen while building the baselines), test = the 20 meaning prompts (scored once, at the end).",
+ "_conventions": {
+  "lemma": "lowercase; nouns singular, verbs base form, adverbs in -ly reduced to the adjective, superlatives to the base; hyphenated compounds stay one token; possessive 's removed; an -ing word used as a noun (the feeling, the closing) keeps its -ing form",
+  "themes": "lemmas of nouns, verbs, predicative adjectives and adverbs in the brief; NOT attributive adjectives or participles (those are attributes), NOT function words, quantifiers, pronouns, the light verbs be/have/do/get/make, or brief boilerplate (song, verse, about, start/end when they describe song structure)",
+  "named_entities": "proper names (PLACE, PERSON, ORG) and DATE expressions (named days and months, years, ages, numeric durations such as 'forty years'); plain cardinals are not entities",
+  "referents": "head lemma of each noun phrase that denotes something a lyric can point at: PERSON, PLACE, OBJECT, EVENT (incl. sounds), TIME. Abstract nouns (feelings, ideas, states) are not referents. Named entities are listed separately and not repeated here",
+  "attributes": "[entity head, attribute lemma]: prenominal modifiers; the predicate noun/adjective/participle of a copula (X is Y, X is tied); a verbless small-clause predicate (the windows down); the main verb of a relative clause on the entity, including reduced relatives (the future you planned). Participial modifiers (a rapper arguing) and main-clause verbs are relations, not attributes",
+  "relations": "[head, pred, arg]: pred is a preposition, 'dobj', 'subj', 'poss' (arg owns head) or 'coref'; arg is a noun or name lemma, never a pronoun; particles ('up', 'out', 'on') are dropped",
+  "figurative": "[anchor lemma, kind, source concept or null]: the word used non-literally (MIPVU-style: its basic physical/human sense differs from the sense in context). Conventional metaphors count. kinds: metaphor, personification, metonymy, simile"
+ },
+ "items": [
+  {
+   "id": "hip-hop-03",
+   "split": "dev",
+   "themes": [
+    "night",
+    "block",
+    "party",
+    "rain",
+    "leave"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "night",
+     "TIME"
+    ],
+    [
+     "party",
+     "EVENT"
+    ]
+   ],
+   "attributes": [
+    [
+     "party",
+     "block"
+    ]
+   ],
+   "relations": [
+    [
+     "rain",
+     "subj",
+     "party"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "rnb-03",
+   "split": "dev",
+   "themes": [
+    "fall",
+    "friend",
+    "cousin",
+    "wedding"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "friend",
+     "PERSON"
+    ],
+    [
+     "cousin",
+     "PERSON"
+    ],
+    [
+     "wedding",
+     "EVENT"
+    ]
+   ],
+   "attributes": [
+    [
+     "friend",
+     "best"
+    ]
+   ],
+   "relations": [
+    [
+     "fall",
+     "for",
+     "cousin"
+    ],
+    [
+     "cousin",
+     "poss",
+     "friend"
+    ],
+    [
+     "fall",
+     "at",
+     "wedding"
+    ]
+   ],
+   "figurative": [
+    [
+     "fall",
+     "metaphor",
+     "DOWNWARD_MOVEMENT"
+    ]
+   ]
+  },
+  {
+   "id": "pop-03",
+   "split": "dev",
+   "themes": [
+    "crush",
+    "see",
+    "morning",
+    "train"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "train",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "train",
+     "morning"
+    ]
+   ],
+   "relations": [
+    [
+     "see",
+     "on",
+     "train"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "country-03",
+   "split": "dev",
+   "themes": [
+    "waitress",
+    "highway",
+    "diner",
+    "know",
+    "trucker",
+    "order"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "waitress",
+     "PERSON"
+    ],
+    [
+     "diner",
+     "PLACE"
+    ],
+    [
+     "trucker",
+     "PERSON"
+    ],
+    [
+     "order",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "diner",
+     "highway"
+    ],
+    [
+     "waitress",
+     "know"
+    ]
+   ],
+   "relations": [
+    [
+     "waitress",
+     "at",
+     "diner"
+    ],
+    [
+     "know",
+     "subj",
+     "waitress"
+    ],
+    [
+     "know",
+     "dobj",
+     "order"
+    ],
+    [
+     "order",
+     "poss",
+     "trucker"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "rock-03",
+   "split": "dev",
+   "themes": [
+    "drive",
+    "fast",
+    "night",
+    "outrun",
+    "memory"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "night",
+     "TIME"
+    ]
+   ],
+   "attributes": [
+    [
+     "memory",
+     "bad"
+    ]
+   ],
+   "relations": [
+    [
+     "drive",
+     "at",
+     "night"
+    ],
+    [
+     "outrun",
+     "dobj",
+     "memory"
+    ]
+   ],
+   "figurative": [
+    [
+     "outrun",
+     "metaphor",
+     "MOVEMENT"
+    ]
+   ]
+  },
+  {
+   "id": "soul-03",
+   "split": "dev",
+   "themes": [
+    "pride",
+    "father",
+    "watch",
+    "son",
+    "graduate"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "father",
+     "PERSON"
+    ],
+    [
+     "son",
+     "PERSON"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "pride",
+     "of",
+     "father"
+    ],
+    [
+     "watch",
+     "subj",
+     "father"
+    ],
+    [
+     "watch",
+     "dobj",
+     "son"
+    ],
+    [
+     "graduate",
+     "subj",
+     "son"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "gospel-03",
+   "split": "dev",
+   "themes": [
+    "hold",
+    "faith",
+    "hospital"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "one",
+     "PERSON"
+    ],
+    [
+     "hospital",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "one",
+     "love"
+    ]
+   ],
+   "relations": [
+    [
+     "hold",
+     "to",
+     "faith"
+    ],
+    [
+     "one",
+     "in",
+     "hospital"
+    ]
+   ],
+   "figurative": [
+    [
+     "hold",
+     "metaphor",
+     "OBJECT_HANDLING"
+    ]
+   ]
+  },
+  {
+   "id": "folk-03",
+   "split": "dev",
+   "themes": [
+    "letter",
+    "soldier",
+    "arrive",
+    "year",
+    "late"
+   ],
+   "named_entities": [
+    [
+     "forty years",
+     "DATE"
+    ]
+   ],
+   "referents": [
+    [
+     "letter",
+     "OBJECT"
+    ],
+    [
+     "soldier",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "letter",
+     "arrive"
+    ]
+   ],
+   "relations": [
+    [
+     "letter",
+     "from",
+     "soldier"
+    ],
+    [
+     "arrive",
+     "subj",
+     "letter"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "electronic-03",
+   "split": "dev",
+   "themes": [
+    "pulse",
+    "heartbeat",
+    "crowd"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "pulse",
+     "EVENT"
+    ],
+    [
+     "heartbeat",
+     "EVENT"
+    ],
+    [
+     "crowd",
+     "PERSON"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "pulse",
+     "of",
+     "heartbeat"
+    ],
+    [
+     "heartbeat",
+     "in",
+     "crowd"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "punk-03",
+   "split": "dev",
+   "themes": [
+    "kick",
+    "show",
+    "loud"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "show",
+     "EVENT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "kick",
+     "of",
+     "show"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "hip-hop-06",
+   "split": "dev",
+   "themes": [
+    "corner",
+    "store",
+    "owner",
+    "see",
+    "neighborhood",
+    "grow"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "store",
+     "PLACE"
+    ],
+    [
+     "owner",
+     "PERSON"
+    ],
+    [
+     "neighborhood",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "store",
+     "corner"
+    ],
+    [
+     "owner",
+     "store"
+    ],
+    [
+     "owner",
+     "see"
+    ]
+   ],
+   "relations": [
+    [
+     "see",
+     "subj",
+     "owner"
+    ],
+    [
+     "see",
+     "dobj",
+     "neighborhood"
+    ],
+    [
+     "grow",
+     "subj",
+     "neighborhood"
+    ]
+   ],
+   "figurative": [
+    [
+     "grow",
+     "personification",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "rnb-06",
+   "split": "dev",
+   "themes": [
+    "night",
+    "apartment",
+    "together"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "night",
+     "TIME"
+    ],
+    [
+     "apartment",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "night",
+     "first"
+    ],
+    [
+     "apartment",
+     "new"
+    ]
+   ],
+   "relations": [
+    [
+     "night",
+     "in",
+     "apartment"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "pop-06",
+   "split": "dev",
+   "themes": [
+    "road",
+    "trip",
+    "window",
+    "destination"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "trip",
+     "EVENT"
+    ],
+    [
+     "window",
+     "OBJECT"
+    ],
+    [
+     "destination",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "trip",
+     "road"
+    ],
+    [
+     "window",
+     "down"
+    ]
+   ],
+   "relations": [
+    [
+     "trip",
+     "with",
+     "window"
+    ],
+    [
+     "trip",
+     "with",
+     "destination"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "country-06",
+   "split": "dev",
+   "themes": [
+    "bury",
+    "grandfather",
+    "pocketknife"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "grandfather",
+     "PERSON"
+    ],
+    [
+     "pocketknife",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "bury",
+     "dobj",
+     "pocketknife"
+    ],
+    [
+     "pocketknife",
+     "poss",
+     "grandfather"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "rock-06",
+   "split": "dev",
+   "themes": [
+    "moment",
+    "stop",
+    "afraid",
+    "father"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "moment",
+     "TIME"
+    ],
+    [
+     "father",
+     "PERSON"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "afraid",
+     "of",
+     "father"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "soul-06",
+   "split": "dev",
+   "themes": [
+    "joy",
+    "payday",
+    "friday"
+   ],
+   "named_entities": [
+    [
+     "Friday",
+     "DATE"
+    ]
+   ],
+   "referents": [
+    [
+     "payday",
+     "TIME"
+    ]
+   ],
+   "attributes": [
+    [
+     "friday",
+     "payday"
+    ]
+   ],
+   "relations": [
+    [
+     "joy",
+     "of",
+     "friday"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "gospel-06",
+   "split": "dev",
+   "themes": [
+    "mother",
+    "prayer",
+    "carry",
+    "child"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "mother",
+     "PERSON"
+    ],
+    [
+     "prayer",
+     "EVENT"
+    ],
+    [
+     "child",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "prayer",
+     "carry"
+    ]
+   ],
+   "relations": [
+    [
+     "prayer",
+     "poss",
+     "mother"
+    ],
+    [
+     "carry",
+     "subj",
+     "prayer"
+    ],
+    [
+     "carry",
+     "dobj",
+     "child"
+    ]
+   ],
+   "figurative": [
+    [
+     "carry",
+     "metaphor",
+     "PHYSICAL_BURDEN"
+    ]
+   ]
+  },
+  {
+   "id": "folk-06",
+   "split": "dev",
+   "themes": [
+    "woman",
+    "remember",
+    "love",
+    "train",
+    "station"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "woman",
+     "PERSON"
+    ],
+    [
+     "love",
+     "PERSON"
+    ],
+    [
+     "station",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "woman",
+     "old"
+    ],
+    [
+     "love",
+     "first"
+    ],
+    [
+     "station",
+     "train"
+    ]
+   ],
+   "relations": [
+    [
+     "remember",
+     "subj",
+     "woman"
+    ],
+    [
+     "remember",
+     "dobj",
+     "love"
+    ],
+    [
+     "remember",
+     "at",
+     "station"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "electronic-06",
+   "split": "dev",
+   "themes": [
+    "countdown",
+    "drop",
+    "festival"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "countdown",
+     "EVENT"
+    ],
+    [
+     "drop",
+     "EVENT"
+    ],
+    [
+     "festival",
+     "EVENT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "countdown",
+     "before",
+     "drop"
+    ],
+    [
+     "drop",
+     "at",
+     "festival"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "punk-06",
+   "split": "dev",
+   "themes": [
+    "band",
+    "van",
+    "break",
+    "tour"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "van",
+     "OBJECT"
+    ],
+    [
+     "tour",
+     "EVENT"
+    ]
+   ],
+   "attributes": [
+    [
+     "van",
+     "band"
+    ]
+   ],
+   "relations": [
+    [
+     "break",
+     "subj",
+     "van"
+    ],
+    [
+     "break",
+     "on",
+     "tour"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "hip-hop-09",
+   "split": "dev",
+   "themes": [
+    "learn",
+    "cook",
+    "voice",
+    "note",
+    "father",
+    "leave"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "note",
+     "OBJECT"
+    ],
+    [
+     "father",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "note",
+     "voice"
+    ],
+    [
+     "father",
+     "late"
+    ]
+   ],
+   "relations": [
+    [
+     "learn",
+     "from",
+     "note"
+    ],
+    [
+     "leave",
+     "subj",
+     "father"
+    ],
+    [
+     "leave",
+     "dobj",
+     "note"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "rnb-09",
+   "split": "dev",
+   "themes": [
+    "rediscover",
+    "intimacy",
+    "baby"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "baby",
+     "PERSON"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "rediscover",
+     "dobj",
+     "intimacy"
+    ],
+    [
+     "have",
+     "dobj",
+     "baby"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "pop-09",
+   "split": "dev",
+   "themes": [
+    "together",
+    "warn"
+   ],
+   "named_entities": [],
+   "referents": [],
+   "attributes": [],
+   "relations": [],
+   "figurative": []
+  },
+  {
+   "id": "country-09",
+   "split": "dev",
+   "themes": [
+    "leave",
+    "home",
+    "own",
+    "pickup",
+    "bed"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "home",
+     "PLACE"
+    ],
+    [
+     "bed",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "bed",
+     "pickup"
+    ]
+   ],
+   "relations": [
+    [
+     "leave",
+     "dobj",
+     "home"
+    ],
+    [
+     "leave",
+     "in",
+     "bed"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "rock-09",
+   "split": "dev",
+   "themes": [
+    "relationship",
+    "fire",
+    "forgiveness"
+   ],
+   "named_entities": [],
+   "referents": [],
+   "attributes": [
+    [
+     "relationship",
+     "fire"
+    ],
+    [
+     "relationship",
+     "forgiveness"
+    ]
+   ],
+   "relations": [],
+   "figurative": [
+    [
+     "fire",
+     "metaphor",
+     "FIRE"
+    ]
+   ]
+  },
+  {
+   "id": "soul-09",
+   "split": "dev",
+   "themes": [
+    "power",
+    "record"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "record",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "power",
+     "heal"
+    ],
+    [
+     "record",
+     "old"
+    ]
+   ],
+   "relations": [
+    [
+     "power",
+     "of",
+     "record"
+    ]
+   ],
+   "figurative": [
+    [
+     "heal",
+     "metaphor",
+     "MEDICINE"
+    ]
+   ]
+  },
+  {
+   "id": "gospel-09",
+   "split": "dev",
+   "themes": [
+    "faith",
+    "janitor",
+    "sing",
+    "work"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "janitor",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "faith",
+     "quiet"
+    ],
+    [
+     "janitor",
+     "sing"
+    ]
+   ],
+   "relations": [
+    [
+     "faith",
+     "of",
+     "janitor"
+    ],
+    [
+     "sing",
+     "subj",
+     "janitor"
+    ]
+   ],
+   "figurative": [
+    [
+     "quiet",
+     "metaphor",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "folk-09",
+   "split": "dev",
+   "themes": [
+    "song",
+    "closing",
+    "village",
+    "school"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "song",
+     "OBJECT"
+    ],
+    [
+     "closing",
+     "EVENT"
+    ],
+    [
+     "school",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "school",
+     "village"
+    ]
+   ],
+   "relations": [
+    [
+     "song",
+     "for",
+     "closing"
+    ],
+    [
+     "closing",
+     "of",
+     "school"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "electronic-09",
+   "split": "dev",
+   "themes": [
+    "feeling",
+    "bassline",
+    "chest"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "bassline",
+     "EVENT"
+    ],
+    [
+     "chest",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "feeling",
+     "of",
+     "bassline"
+    ],
+    [
+     "bassline",
+     "in",
+     "chest"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "punk-09",
+   "split": "dev",
+   "themes": [
+    "absurdity",
+    "stick",
+    "traffic"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "traffic",
+     "EVENT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "stick",
+     "in",
+     "traffic"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-01",
+   "split": "test",
+   "themes": [
+    "grow",
+    "alief",
+    "leave",
+    "houston",
+    "realize",
+    "identity",
+    "tie",
+    "city"
+   ],
+   "named_entities": [
+    [
+     "Alief",
+     "PLACE"
+    ],
+    [
+     "Houston",
+     "PLACE"
+    ]
+   ],
+   "referents": [
+    [
+     "city",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "identity",
+     "tie"
+    ]
+   ],
+   "relations": [
+    [
+     "grow",
+     "in",
+     "alief"
+    ],
+    [
+     "leave",
+     "dobj",
+     "houston"
+    ],
+    [
+     "tie",
+     "subj",
+     "identity"
+    ],
+    [
+     "tie",
+     "to",
+     "city"
+    ],
+    [
+     "city",
+     "coref",
+     "houston"
+    ]
+   ],
+   "figurative": [
+    [
+     "tie",
+     "metaphor",
+     "CONFINEMENT"
+    ]
+   ]
+  },
+  {
+   "id": "meaning-02",
+   "split": "test",
+   "themes": [
+    "bus",
+    "dawn",
+    "promotion",
+    "block",
+    "believe"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "bus",
+     "OBJECT"
+    ],
+    [
+     "dawn",
+     "TIME"
+    ],
+    [
+     "promotion",
+     "EVENT"
+    ],
+    [
+     "block",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "bus",
+     "miss"
+    ]
+   ],
+   "relations": [
+    [
+     "bus",
+     "at",
+     "dawn"
+    ],
+    [
+     "believe",
+     "in",
+     "promotion"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-03",
+   "split": "test",
+   "themes": [
+    "teach",
+    "brother",
+    "ride",
+    "bike",
+    "street",
+    "friend",
+    "lose"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "brother",
+     "PERSON"
+    ],
+    [
+     "bike",
+     "OBJECT"
+    ],
+    [
+     "street",
+     "PLACE"
+    ],
+    [
+     "friend",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "brother",
+     "little"
+    ],
+    [
+     "friend",
+     "lose"
+    ]
+   ],
+   "relations": [
+    [
+     "teach",
+     "dobj",
+     "brother"
+    ],
+    [
+     "ride",
+     "dobj",
+     "bike"
+    ],
+    [
+     "ride",
+     "on",
+     "street"
+    ],
+    [
+     "lose",
+     "subj",
+     "friend"
+    ]
+   ],
+   "figurative": [
+    [
+     "lose",
+     "metaphor",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "meaning-04",
+   "split": "test",
+   "themes": [
+    "time",
+    "hear",
+    "voice",
+    "radio",
+    "recognize"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "time",
+     "TIME"
+    ],
+    [
+     "voice",
+     "EVENT"
+    ],
+    [
+     "radio",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "time",
+     "first"
+    ]
+   ],
+   "relations": [
+    [
+     "hear",
+     "dobj",
+     "voice"
+    ],
+    [
+     "voice",
+     "on",
+     "radio"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-05",
+   "split": "test",
+   "themes": [
+    "landlord",
+    "ceiling",
+    "mother",
+    "complain"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "landlord",
+     "PERSON"
+    ],
+    [
+     "ceiling",
+     "OBJECT"
+    ],
+    [
+     "mother",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "ceiling",
+     "leak"
+    ],
+    [
+     "mother",
+     "complain"
+    ]
+   ],
+   "relations": [
+    [
+     "complain",
+     "subj",
+     "mother"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-06",
+   "split": "test",
+   "themes": [
+    "neighborhood",
+    "discover",
+    "carry"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "neighborhood",
+     "PLACE"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "get",
+     "of",
+     "neighborhood"
+    ]
+   ],
+   "figurative": [
+    [
+     "carry",
+     "metaphor",
+     "PHYSICAL_BURDEN"
+    ]
+   ]
+  },
+  {
+   "id": "meaning-07",
+   "split": "test",
+   "themes": [
+    "barbershop",
+    "saturday",
+    "church",
+    "afford"
+   ],
+   "named_entities": [
+    [
+     "Saturday",
+     "DATE"
+    ]
+   ],
+   "referents": [
+    [
+     "barbershop",
+     "PLACE"
+    ],
+    [
+     "church",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "barbershop",
+     "church"
+    ]
+   ],
+   "relations": [
+    [
+     "barbershop",
+     "on",
+     "saturday"
+    ],
+    [
+     "afford",
+     "dobj",
+     "church"
+    ]
+   ],
+   "figurative": [
+    [
+     "church",
+     "metaphor",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "meaning-08",
+   "split": "test",
+   "themes": [
+    "rapper",
+    "argue",
+    "reflection",
+    "sell"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "rapper",
+     "PERSON"
+    ],
+    [
+     "reflection",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "argue",
+     "subj",
+     "rapper"
+    ],
+    [
+     "argue",
+     "with",
+     "reflection"
+    ]
+   ],
+   "figurative": [
+    [
+     "reflection",
+     "personification",
+     null
+    ],
+    [
+     "sell",
+     "metaphor",
+     "BUSINESS"
+    ]
+   ]
+  },
+  {
+   "id": "meaning-09",
+   "split": "test",
+   "themes": [
+    "inventory",
+    "grandmother",
+    "kitchen",
+    "smell",
+    "remember"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "grandmother",
+     "PERSON"
+    ],
+    [
+     "kitchen",
+     "PLACE"
+    ],
+    [
+     "smell",
+     "EVENT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "kitchen",
+     "poss",
+     "grandmother"
+    ],
+    [
+     "remember",
+     "subj",
+     "smell"
+    ],
+    [
+     "everything",
+     "in",
+     "kitchen"
+    ]
+   ],
+   "figurative": [
+    [
+     "remember",
+     "personification",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "meaning-10",
+   "split": "test",
+   "themes": [
+    "write",
+    "rhyme",
+    "back",
+    "bill"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "rhyme",
+     "OBJECT"
+    ],
+    [
+     "back",
+     "OBJECT"
+    ],
+    [
+     "bill",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "bill",
+     "overdue"
+    ]
+   ],
+   "relations": [
+    [
+     "write",
+     "dobj",
+     "rhyme"
+    ],
+    [
+     "write",
+     "on",
+     "back"
+    ],
+    [
+     "back",
+     "of",
+     "bill"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-11",
+   "split": "test",
+   "themes": [
+    "send",
+    "text",
+    "immediate",
+    "regret",
+    "wait",
+    "dot",
+    "come"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "text",
+     "OBJECT"
+    ],
+    [
+     "dot",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "text",
+     "regret"
+    ],
+    [
+     "dot",
+     "come"
+    ]
+   ],
+   "relations": [
+    [
+     "send",
+     "dobj",
+     "text"
+    ],
+    [
+     "regret",
+     "dobj",
+     "text"
+    ],
+    [
+     "wait",
+     "for",
+     "dot"
+    ],
+    [
+     "come",
+     "subj",
+     "dot"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-12",
+   "split": "test",
+   "themes": [
+    "people",
+    "love",
+    "loud",
+    "end",
+    "quiet"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "people",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "people",
+     "love"
+    ],
+    [
+     "people",
+     "end"
+    ]
+   ],
+   "relations": [
+    [
+     "love",
+     "subj",
+     "people"
+    ],
+    [
+     "end",
+     "subj",
+     "people"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-13",
+   "split": "test",
+   "themes": [
+    "apartment",
+    "shampoo"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "apartment",
+     "PLACE"
+    ],
+    [
+     "shampoo",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "have",
+     "subj",
+     "apartment"
+    ],
+    [
+     "have",
+     "dobj",
+     "shampoo"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-14",
+   "split": "test",
+   "themes": [
+    "farmer",
+    "sell",
+    "field",
+    "keep",
+    "dirt",
+    "jar"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "farmer",
+     "PERSON"
+    ],
+    [
+     "field",
+     "PLACE"
+    ],
+    [
+     "dirt",
+     "OBJECT"
+    ],
+    [
+     "jar",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "field",
+     "last"
+    ]
+   ],
+   "relations": [
+    [
+     "sell",
+     "subj",
+     "farmer"
+    ],
+    [
+     "sell",
+     "dobj",
+     "field"
+    ],
+    [
+     "keep",
+     "subj",
+     "farmer"
+    ],
+    [
+     "keep",
+     "dobj",
+     "dirt"
+    ],
+    [
+     "keep",
+     "in",
+     "jar"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-15",
+   "split": "test",
+   "themes": [
+    "drive",
+    "church",
+    "marry",
+    "man",
+    "know"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "church",
+     "PLACE"
+    ],
+    [
+     "man",
+     "PERSON"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "drive",
+     "past",
+     "church"
+    ],
+    [
+     "marry",
+     "to",
+     "man"
+    ],
+    [
+     "know",
+     "dobj",
+     "man"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-16",
+   "split": "test",
+   "themes": [
+    "realize",
+    "future",
+    "plan",
+    "happen",
+    "notice"
+   ],
+   "named_entities": [
+    [
+     "twenty-nine",
+     "DATE"
+    ]
+   ],
+   "referents": [],
+   "attributes": [
+    [
+     "future",
+     "plan"
+    ]
+   ],
+   "relations": [
+    [
+     "realize",
+     "at",
+     "twenty-nine"
+    ],
+    [
+     "plan",
+     "dobj",
+     "future"
+    ],
+    [
+     "happen",
+     "subj",
+     "future"
+    ]
+   ],
+   "figurative": [
+    [
+     "happen",
+     "metaphor",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "meaning-17",
+   "split": "test",
+   "themes": [
+    "lighthouse",
+    "keeper",
+    "fall",
+    "love",
+    "ship",
+    "sailor"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "keeper",
+     "PERSON"
+    ],
+    [
+     "ship",
+     "OBJECT"
+    ],
+    [
+     "sailor",
+     "PERSON"
+    ]
+   ],
+   "attributes": [
+    [
+     "keeper",
+     "lighthouse"
+    ],
+    [
+     "keeper",
+     "fall"
+    ]
+   ],
+   "relations": [
+    [
+     "fall",
+     "subj",
+     "keeper"
+    ],
+    [
+     "fall",
+     "in",
+     "love"
+    ],
+    [
+     "fall",
+     "with",
+     "ship"
+    ],
+    [
+     "fall",
+     "with",
+     "sailor"
+    ]
+   ],
+   "figurative": [
+    [
+     "fall",
+     "metaphor",
+     "DOWNWARD_MOVEMENT"
+    ]
+   ]
+  },
+  {
+   "id": "meaning-18",
+   "split": "test",
+   "themes": [
+    "guitar",
+    "pawn",
+    "shop",
+    "remember",
+    "hand",
+    "play"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "guitar",
+     "OBJECT"
+    ],
+    [
+     "shop",
+     "PLACE"
+    ],
+    [
+     "hand",
+     "OBJECT"
+    ]
+   ],
+   "attributes": [
+    [
+     "guitar",
+     "old"
+    ],
+    [
+     "shop",
+     "pawn"
+    ],
+    [
+     "hand",
+     "play"
+    ]
+   ],
+   "relations": [
+    [
+     "guitar",
+     "in",
+     "shop"
+    ],
+    [
+     "remember",
+     "subj",
+     "guitar"
+    ],
+    [
+     "remember",
+     "dobj",
+     "hand"
+    ],
+    [
+     "play",
+     "subj",
+     "hand"
+    ]
+   ],
+   "figurative": [
+    [
+     "remember",
+     "personification",
+     null
+    ],
+    [
+     "hand",
+     "metonymy",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "meaning-19",
+   "split": "test",
+   "themes": [
+    "night",
+    "factory",
+    "close",
+    "want",
+    "leave"
+   ],
+   "named_entities": [],
+   "referents": [
+    [
+     "night",
+     "TIME"
+    ],
+    [
+     "factory",
+     "PLACE"
+    ]
+   ],
+   "attributes": [
+    [
+     "night",
+     "last"
+    ]
+   ],
+   "relations": [
+    [
+     "close",
+     "subj",
+     "factory"
+    ]
+   ],
+   "figurative": []
+  },
+  {
+   "id": "meaning-20",
+   "split": "test",
+   "themes": [
+    "forgive",
+    "father",
+    "bedside",
+    "year",
+    "silence"
+   ],
+   "named_entities": [
+    [
+     "thirty years",
+     "DATE"
+    ]
+   ],
+   "referents": [
+    [
+     "father",
+     "PERSON"
+    ],
+    [
+     "bedside",
+     "PLACE"
+    ]
+   ],
+   "attributes": [],
+   "relations": [
+    [
+     "forgive",
+     "dobj",
+     "father"
+    ],
+    [
+     "forgive",
+     "at",
+     "bedside"
+    ],
+    [
+     "forgive",
+     "after",
+     "year"
+    ],
+    [
+     "year",
+     "of",
+     "silence"
+    ]
+   ],
+   "figurative": []
+  }
+ ]
+}

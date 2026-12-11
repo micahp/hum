@@ -1,0 +1,2169 @@
+{
+ "created_at": "2026-12-11T02:56:56.432Z",
+ "note": "gold.json is hand-made by one annotator; external sets are by their publishers.",
+ "gold": {
+  "items": 50,
+  "counts": {
+   "dev": {
+    "themes": 117,
+    "named": 2,
+    "named_typed": 2,
+    "referents": 58,
+    "referents_typed": 58,
+    "attributes": 31,
+    "relations": 57,
+    "relations_loose": 57,
+    "figurative": 8,
+    "figurative_kind": 8
+   },
+   "test": {
+    "themes": 101,
+    "named": 5,
+    "named_typed": 5,
+    "referents": 47,
+    "referents_typed": 47,
+    "attributes": 21,
+    "relations": 57,
+    "relations_loose": 57,
+    "figurative": 11,
+    "figurative_kind": 11
+   }
+  }
+ },
+ "hand_gold": {
+  "hand": {
+   "dev": {
+    "themes": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 117,
+     "fp": 0,
+     "fn": 0
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.965,
+     "r": 0.948,
+     "f1": 0.957,
+     "tp": 55,
+     "fp": 2,
+     "fn": 3
+    },
+    "referents_typed": {
+     "p": 0.947,
+     "r": 0.931,
+     "f1": 0.939,
+     "tp": 54,
+     "fp": 3,
+     "fn": 4
+    },
+    "attributes": {
+     "p": 0.969,
+     "r": 1,
+     "f1": 0.984,
+     "tp": 31,
+     "fp": 1,
+     "fn": 0
+    },
+    "relations": {
+     "p": 0.927,
+     "r": 0.895,
+     "f1": 0.911,
+     "tp": 51,
+     "fp": 4,
+     "fn": 6
+    },
+    "relations_loose": {
+     "p": 1,
+     "r": 0.965,
+     "f1": 0.982,
+     "tp": 55,
+     "fp": 0,
+     "fn": 2
+    },
+    "figurative": {
+     "p": 1,
+     "r": 0.625,
+     "f1": 0.769,
+     "tp": 5,
+     "fp": 0,
+     "fn": 3
+    },
+    "figurative_kind": {
+     "p": 1,
+     "r": 0.625,
+     "f1": 0.769,
+     "tp": 5,
+     "fp": 0,
+     "fn": 3
+    }
+   },
+   "test": {
+    "themes": {
+     "p": 0.952,
+     "r": 0.99,
+     "f1": 0.971,
+     "tp": 100,
+     "fp": 5,
+     "fn": 1
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.922,
+     "r": 1,
+     "f1": 0.959,
+     "tp": 47,
+     "fp": 4,
+     "fn": 0
+    },
+    "referents_typed": {
+     "p": 0.922,
+     "r": 1,
+     "f1": 0.959,
+     "tp": 47,
+     "fp": 4,
+     "fn": 0
+    },
+    "attributes": {
+     "p": 0.905,
+     "r": 0.905,
+     "f1": 0.905,
+     "tp": 19,
+     "fp": 2,
+     "fn": 2
+    },
+    "relations": {
+     "p": 0.778,
+     "r": 0.737,
+     "f1": 0.757,
+     "tp": 42,
+     "fp": 12,
+     "fn": 15
+    },
+    "relations_loose": {
+     "p": 0.885,
+     "r": 0.852,
+     "f1": 0.868,
+     "tp": 46,
+     "fp": 6,
+     "fn": 8
+    },
+    "figurative": {
+     "p": 1,
+     "r": 0.364,
+     "f1": 0.533,
+     "tp": 4,
+     "fp": 0,
+     "fn": 7
+    },
+    "figurative_kind": {
+     "p": 1,
+     "r": 0.364,
+     "f1": 0.533,
+     "tp": 4,
+     "fp": 0,
+     "fn": 7
+    }
+   },
+   "all": {
+    "themes": {
+     "p": 0.977,
+     "r": 0.995,
+     "f1": 0.986,
+     "tp": 217,
+     "fp": 5,
+     "fn": 1
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.944,
+     "r": 0.971,
+     "f1": 0.958,
+     "tp": 102,
+     "fp": 6,
+     "fn": 3
+    },
+    "referents_typed": {
+     "p": 0.935,
+     "r": 0.962,
+     "f1": 0.948,
+     "tp": 101,
+     "fp": 7,
+     "fn": 4
+    },
+    "attributes": {
+     "p": 0.943,
+     "r": 0.962,
+     "f1": 0.952,
+     "tp": 50,
+     "fp": 3,
+     "fn": 2
+    },
+    "relations": {
+     "p": 0.853,
+     "r": 0.816,
+     "f1": 0.834,
+     "tp": 93,
+     "fp": 16,
+     "fn": 21
+    },
+    "relations_loose": {
+     "p": 0.944,
+     "r": 0.91,
+     "f1": 0.927,
+     "tp": 101,
+     "fp": 6,
+     "fn": 10
+    },
+    "figurative": {
+     "p": 1,
+     "r": 0.474,
+     "f1": 0.643,
+     "tp": 9,
+     "fp": 0,
+     "fn": 10
+    },
+    "figurative_kind": {
+     "p": 1,
+     "r": 0.474,
+     "f1": 0.643,
+     "tp": 9,
+     "fp": 0,
+     "fn": 10
+    }
+   }
+  },
+  "external": {
+   "dev": {
+    "themes": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 117,
+     "fp": 0,
+     "fn": 0
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.907,
+     "r": 0.845,
+     "f1": 0.875,
+     "tp": 49,
+     "fp": 5,
+     "fn": 9
+    },
+    "referents_typed": {
+     "p": 0.722,
+     "r": 0.672,
+     "f1": 0.696,
+     "tp": 39,
+     "fp": 15,
+     "fn": 19
+    },
+    "attributes": {
+     "p": 0.939,
+     "r": 1,
+     "f1": 0.969,
+     "tp": 31,
+     "fp": 2,
+     "fn": 0
+    },
+    "relations": {
+     "p": 0.873,
+     "r": 0.842,
+     "f1": 0.857,
+     "tp": 48,
+     "fp": 7,
+     "fn": 9
+    },
+    "relations_loose": {
+     "p": 0.964,
+     "r": 0.93,
+     "f1": 0.946,
+     "tp": 53,
+     "fp": 2,
+     "fn": 4
+    },
+    "figurative": {
+     "p": 0.6,
+     "r": 0.375,
+     "f1": 0.462,
+     "tp": 3,
+     "fp": 2,
+     "fn": 5
+    },
+    "figurative_kind": {
+     "p": 0.6,
+     "r": 0.375,
+     "f1": 0.462,
+     "tp": 3,
+     "fp": 2,
+     "fn": 5
+    }
+   },
+   "test": {
+    "themes": {
+     "p": 0.943,
+     "r": 0.98,
+     "f1": 0.961,
+     "tp": 99,
+     "fp": 6,
+     "fn": 2
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.827,
+     "r": 0.915,
+     "f1": 0.869,
+     "tp": 43,
+     "fp": 9,
+     "fn": 4
+    },
+    "referents_typed": {
+     "p": 0.615,
+     "r": 0.681,
+     "f1": 0.646,
+     "tp": 32,
+     "fp": 20,
+     "fn": 15
+    },
+    "attributes": {
+     "p": 0.773,
+     "r": 0.81,
+     "f1": 0.791,
+     "tp": 17,
+     "fp": 5,
+     "fn": 4
+    },
+    "relations": {
+     "p": 0.735,
+     "r": 0.632,
+     "f1": 0.679,
+     "tp": 36,
+     "fp": 13,
+     "fn": 21
+    },
+    "relations_loose": {
+     "p": 0.875,
+     "r": 0.778,
+     "f1": 0.824,
+     "tp": 42,
+     "fp": 6,
+     "fn": 12
+    },
+    "figurative": {
+     "p": 0.667,
+     "r": 0.182,
+     "f1": 0.286,
+     "tp": 2,
+     "fp": 1,
+     "fn": 9
+    },
+    "figurative_kind": {
+     "p": 0.667,
+     "r": 0.182,
+     "f1": 0.286,
+     "tp": 2,
+     "fp": 1,
+     "fn": 9
+    }
+   },
+   "all": {
+    "themes": {
+     "p": 0.973,
+     "r": 0.991,
+     "f1": 0.982,
+     "tp": 216,
+     "fp": 6,
+     "fn": 2
+    },
+    "named": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "named_typed": {
+     "p": 1,
+     "r": 1,
+     "f1": 1,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "referents": {
+     "p": 0.868,
+     "r": 0.876,
+     "f1": 0.872,
+     "tp": 92,
+     "fp": 14,
+     "fn": 13
+    },
+    "referents_typed": {
+     "p": 0.67,
+     "r": 0.676,
+     "f1": 0.673,
+     "tp": 71,
+     "fp": 35,
+     "fn": 34
+    },
+    "attributes": {
+     "p": 0.873,
+     "r": 0.923,
+     "f1": 0.897,
+     "tp": 48,
+     "fp": 7,
+     "fn": 4
+    },
+    "relations": {
+     "p": 0.808,
+     "r": 0.737,
+     "f1": 0.771,
+     "tp": 84,
+     "fp": 20,
+     "fn": 30
+    },
+    "relations_loose": {
+     "p": 0.922,
+     "r": 0.856,
+     "f1": 0.888,
+     "tp": 95,
+     "fp": 8,
+     "fn": 16
+    },
+    "figurative": {
+     "p": 0.625,
+     "r": 0.263,
+     "f1": 0.37,
+     "tp": 5,
+     "fp": 3,
+     "fn": 14
+    },
+    "figurative_kind": {
+     "p": 0.625,
+     "r": 0.263,
+     "f1": 0.37,
+     "tp": 5,
+     "fp": 3,
+     "fn": 14
+    }
+   }
+  },
+  "compose_extractKeywords": {
+   "dev": {
+    "themes": {
+     "p": 0.404,
+     "r": 0.735,
+     "f1": 0.521,
+     "tp": 86,
+     "fp": 127,
+     "fn": 31
+    },
+    "themes_lemmatized": {
+     "p": 0.54,
+     "r": 0.983,
+     "f1": 0.697,
+     "tp": 115,
+     "fp": 98,
+     "fn": 2
+    }
+   },
+   "test": {
+    "themes": {
+     "p": 0.411,
+     "r": 0.574,
+     "f1": 0.479,
+     "tp": 58,
+     "fp": 83,
+     "fn": 43
+    },
+    "themes_lemmatized": {
+     "p": 0.709,
+     "r": 0.99,
+     "f1": 0.826,
+     "tp": 100,
+     "fp": 41,
+     "fn": 1
+    }
+   },
+   "all": {
+    "themes": {
+     "p": 0.407,
+     "r": 0.661,
+     "f1": 0.503,
+     "tp": 144,
+     "fp": 210,
+     "fn": 74
+    },
+    "themes_lemmatized": {
+     "p": 0.607,
+     "r": 0.986,
+     "f1": 0.752,
+     "tp": 215,
+     "fp": 139,
+     "fn": 3
+    }
+   }
+  }
+ },
+ "external": {
+  "tsvetkov2014_an": {
+   "hand": {
+    "p": 1,
+    "r": 0.05,
+    "f1": 0.095,
+    "tp": 5,
+    "fp": 0,
+    "fn": 95,
+    "tn": 100,
+    "n": 200,
+    "positives": 100,
+    "always_metaphor_f1": 0.667,
+    "accuracy": 0.525
+   },
+   "external": {
+    "p": 0.837,
+    "r": 0.41,
+    "f1": 0.55,
+    "tp": 41,
+    "fp": 8,
+    "fn": 59,
+    "tn": 92,
+    "n": 200,
+    "positives": 100,
+    "always_metaphor_f1": 0.667,
+    "accuracy": 0.665
+   }
+  },
+  "tsvetkov2014_svo": {
+   "hand": {
+    "p": 1,
+    "r": 0.036,
+    "f1": 0.07,
+    "tp": 4,
+    "fp": 0,
+    "fn": 107,
+    "tn": 111,
+    "n": 222,
+    "positives": 111,
+    "always_metaphor_f1": 0.667,
+    "accuracy": 0.518
+   },
+   "external": {
+    "p": 0.877,
+    "r": 0.514,
+    "f1": 0.648,
+    "tp": 57,
+    "fp": 8,
+    "fn": 54,
+    "tn": 103,
+    "n": 222,
+    "positives": 111,
+    "always_metaphor_f1": 0.667,
+    "accuracy": 0.721
+   }
+  },
+  "moh2016": {
+   "hand": {
+    "p": 0.75,
+    "r": 0.007,
+    "f1": 0.014,
+    "tp": 3,
+    "fp": 1,
+    "fn": 407,
+    "tn": 1228,
+    "n": 1639,
+    "positives": 410,
+    "always_metaphor_f1": 0.4,
+    "accuracy": 0.751
+   },
+   "external": {
+    "p": 0.465,
+    "r": 0.18,
+    "f1": 0.26,
+    "tp": 74,
+    "fp": 85,
+    "fn": 336,
+    "tn": 1144,
+    "n": 1639,
+    "positives": 410,
+    "always_metaphor_f1": 0.4,
+    "accuracy": 0.743
+   }
+  },
+  "lcc_en_small": {
+   "hand": {
+    "pair": {
+     "p": 0.835,
+     "r": 0.027,
+     "f1": 0.053,
+     "tp": 86,
+     "fp": 17,
+     "fn": 3052,
+     "tn": 4290,
+     "n": 7445,
+     "positives": 3138,
+     "always_metaphor_f1": 0.593,
+     "accuracy": 0.588
+    },
+    "end_to_end": {
+     "p": 0.666,
+     "r": 0.07,
+     "f1": 0.126,
+     "tp": 219,
+     "fp": 110,
+     "fn": 2919,
+     "tn": 4197,
+     "n": 7445,
+     "positives": 3138,
+     "always_metaphor_f1": 0.593,
+     "accuracy": 0.593
+    }
+   },
+   "external": {
+    "pair": {
+     "p": 0.619,
+     "r": 0.326,
+     "f1": 0.427,
+     "tp": 1024,
+     "fp": 630,
+     "fn": 2114,
+     "tn": 3677,
+     "n": 7445,
+     "positives": 3138,
+     "always_metaphor_f1": 0.593,
+     "accuracy": 0.631
+    },
+    "end_to_end": {
+     "p": 0.704,
+     "r": 0.21,
+     "f1": 0.324,
+     "tp": 659,
+     "fp": 277,
+     "fn": 2479,
+     "tn": 4030,
+     "n": 7445,
+     "positives": 3138,
+     "always_metaphor_f1": 0.593,
+     "accuracy": 0.63
+    }
+   },
+   "source_concept": {
+    "metaphors_with_cm_label": 2523,
+    "covered_by_table": 342,
+    "correct": 223,
+    "accuracy_when_covered": 0.652,
+    "coverage": 0.136
+   }
+  }
+ },
+ "r0": {
+  "E0-builtin": {
+   "line-random|dev": {
+    "runs": 300,
+    "themes": 0.054,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.062
+   },
+   "deepbeat|dev": {
+    "runs": 300,
+    "themes": 0.133,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.19
+   },
+   "subline|dev": {
+    "runs": 300,
+    "themes": 0.099,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.13
+   },
+   "template|dev": {
+    "runs": 300,
+    "themes": 0.447,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.342
+   },
+   "line-random|test": {
+    "runs": 200,
+    "themes": 0.053,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.043
+   },
+   "deepbeat|test": {
+    "runs": 200,
+    "themes": 0.075,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.092
+   },
+   "subline|test": {
+    "runs": 200,
+    "themes": 0.068,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.092
+   },
+   "template|test": {
+    "runs": 200,
+    "themes": 0.32,
+    "named": 0.375,
+    "named_n": 40,
+    "referents": 0.342
+   }
+  },
+  "E1-mcflow-train": {
+   "line-random|dev": {
+    "runs": 300,
+    "themes": 0.036,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.033
+   },
+   "deepbeat|dev": {
+    "runs": 300,
+    "themes": 0.157,
+    "named": 0.1,
+    "named_n": 20,
+    "referents": 0.204
+   },
+   "subline|dev": {
+    "runs": 300,
+    "themes": 0.05,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.073
+   },
+   "template|dev": {
+    "runs": 300,
+    "themes": 0.447,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.342
+   },
+   "line-random|test": {
+    "runs": 200,
+    "themes": 0.026,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.018
+   },
+   "deepbeat|test": {
+    "runs": 200,
+    "themes": 0.175,
+    "named": 0.025,
+    "named_n": 40,
+    "referents": 0.228
+   },
+   "subline|test": {
+    "runs": 200,
+    "themes": 0.067,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.061
+   },
+   "template|test": {
+    "runs": 200,
+    "themes": 0.32,
+    "named": 0.375,
+    "named_n": 40,
+    "referents": 0.342
+   }
+  },
+  "E2-mcflow-all": {
+   "line-random|dev": {
+    "runs": 300,
+    "themes": 0.024,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.018
+   },
+   "deepbeat|dev": {
+    "runs": 300,
+    "themes": 0.161,
+    "named": 0.05,
+    "named_n": 20,
+    "referents": 0.234
+   },
+   "subline|dev": {
+    "runs": 300,
+    "themes": 0.055,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.061
+   },
+   "template|dev": {
+    "runs": 300,
+    "themes": 0.447,
+    "named": 0,
+    "named_n": 20,
+    "referents": 0.342
+   },
+   "line-random|test": {
+    "runs": 200,
+    "themes": 0.035,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.032
+   },
+   "deepbeat|test": {
+    "runs": 200,
+    "themes": 0.171,
+    "named": 0,
+    "named_n": 40,
+    "referents": 0.231
+   },
+   "subline|test": {
+    "runs": 200,
+    "themes": 0.088,
+    "named": 0.013,
+    "named_n": 40,
+    "referents": 0.086
+   },
+   "template|test": {
+    "runs": 200,
+    "themes": 0.32,
+    "named": 0.375,
+    "named_n": 40,
+    "referents": 0.342
+   }
+  }
+ },
+ "corpus_ceiling": {
+  "corpus": "mcflow-train",
+  "lines": 5227,
+  "dev": {
+   "themes": "96/117",
+   "named": "1/2",
+   "referents": "47/58",
+   "absent_themes": [
+    "diner",
+    "trucker",
+    "outrun",
+    "graduate",
+    "faith",
+    "destination",
+    "grandfather",
+    "pocketknife",
+    "joy",
+    "payday",
+    "countdown",
+    "festival",
+    "rediscover",
+    "intimacy",
+    "pickup",
+    "janitor",
+    "closing",
+    "village",
+    "bassline",
+    "absurdity"
+   ]
+  },
+  "test": {
+   "themes": "77/101",
+   "named": "2/5",
+   "referents": "33/47",
+   "absent_themes": [
+    "alief",
+    "identity",
+    "promotion",
+    "recognize",
+    "landlord",
+    "discover",
+    "barbershop",
+    "afford",
+    "reflection",
+    "inventory",
+    "grandmother",
+    "immediate",
+    "dot",
+    "shampoo",
+    "farmer",
+    "field",
+    "jar",
+    "lighthouse",
+    "keeper",
+    "sailor",
+    "guitar",
+    "forgive",
+    "bedside",
+    "silence"
+   ]
+  }
+ },
+ "pool_reachability": {
+  "pool_phrases": 14200,
+  "slotK": 8,
+  "dev": {
+   "mean_share_of_phrases_with_a_theme": 0.007,
+   "mean_p_hit_in_8": 0.052
+  },
+  "test": {
+   "mean_share_of_phrases_with_a_theme": 0.01,
+   "mean_p_hit_in_8": 0.076
+  }
+ },
+ "errors": {
+  "hand": [
+   {
+    "id": "hip-hop-03",
+    "split": "dev"
+   },
+   {
+    "id": "rnb-03",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "fall|at|wedding"
+     ],
+     "fp": [
+      "cousin|at|wedding"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "fall"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "pop-03",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "crush"
+     ]
+    }
+   },
+   {
+    "id": "country-03",
+    "split": "dev"
+   },
+   {
+    "id": "rock-03",
+    "split": "dev"
+   },
+   {
+    "id": "soul-03",
+    "split": "dev"
+   },
+   {
+    "id": "gospel-03",
+    "split": "dev"
+   },
+   {
+    "id": "folk-03",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "year"
+     ]
+    }
+   },
+   {
+    "id": "electronic-03",
+    "split": "dev"
+   },
+   {
+    "id": "punk-03",
+    "split": "dev"
+   },
+   {
+    "id": "hip-hop-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "store"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "grow"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "rnb-06",
+    "split": "dev"
+   },
+   {
+    "id": "pop-06",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "trip|with|destination"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "country-06",
+    "split": "dev"
+   },
+   {
+    "id": "rock-06",
+    "split": "dev",
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "moment|stop"
+     ]
+    }
+   },
+   {
+    "id": "soul-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "payday"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "gospel-06",
+    "split": "dev",
+    "figurative": {
+     "fn": [
+      "carry"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "folk-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "love"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [
+      "remember|at|station"
+     ],
+     "fp": [
+      "love|at|station"
+     ]
+    }
+   },
+   {
+    "id": "electronic-06",
+    "split": "dev"
+   },
+   {
+    "id": "punk-06",
+    "split": "dev"
+   },
+   {
+    "id": "hip-hop-09",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "learn|from|note",
+      "leave|dobj|note"
+     ],
+     "fp": [
+      "cook|from|note"
+     ]
+    }
+   },
+   {
+    "id": "rnb-09",
+    "split": "dev"
+   },
+   {
+    "id": "pop-09",
+    "split": "dev"
+   },
+   {
+    "id": "country-09",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "leave|in|bed"
+     ],
+     "fp": [
+      "own|in|bed"
+     ]
+    }
+   },
+   {
+    "id": "rock-09",
+    "split": "dev"
+   },
+   {
+    "id": "soul-09",
+    "split": "dev"
+   },
+   {
+    "id": "gospel-09",
+    "split": "dev"
+   },
+   {
+    "id": "folk-09",
+    "split": "dev"
+   },
+   {
+    "id": "electronic-09",
+    "split": "dev"
+   },
+   {
+    "id": "punk-09",
+    "split": "dev"
+   },
+   {
+    "id": "meaning-01",
+    "split": "test"
+   },
+   {
+    "id": "meaning-02",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "start",
+      "end"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "believe|in|promotion"
+     ],
+     "fp": [
+      "start|with|bus",
+      "end|with|promotion",
+      "nobody|on|block"
+     ]
+    }
+   },
+   {
+    "id": "meaning-03",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "ride|on|street"
+     ],
+     "fp": [
+      "bike|on|street"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "lose"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-04",
+    "split": "test",
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "time|hear"
+     ]
+    }
+   },
+   {
+    "id": "meaning-05",
+    "split": "test"
+   },
+   {
+    "id": "meaning-06",
+    "split": "test",
+    "figurative": {
+     "fn": [
+      "carry"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-07",
+    "split": "test"
+   },
+   {
+    "id": "meaning-08",
+    "split": "test",
+    "figurative": {
+     "fn": [
+      "reflection",
+      "sell"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-09",
+    "split": "test",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "inventory"
+     ]
+    }
+   },
+   {
+    "id": "meaning-10",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "write|on|back"
+     ],
+     "fp": [
+      "rhyme|on|back"
+     ]
+    }
+   },
+   {
+    "id": "meaning-11",
+    "split": "test",
+    "themes": {
+     "fn": [
+      "immediate"
+     ],
+     "fp": [
+      "immediately"
+     ]
+    },
+    "attributes": {
+     "fn": [
+      "text|regret"
+     ],
+     "fp": [
+      "regret|immediately"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "regret|dobj|text",
+      "come|subj|dot"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-12",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "other"
+     ]
+    },
+    "referents": {
+     "fn": [],
+     "fp": [
+      "other"
+     ]
+    },
+    "attributes": {
+     "fn": [
+      "people|end"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [],
+     "fp": [
+      "love|dobj|other"
+     ]
+    }
+   },
+   {
+    "id": "meaning-13",
+    "split": "test"
+   },
+   {
+    "id": "meaning-14",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "keep|in|jar"
+     ],
+     "fp": [
+      "dirt|in|jar"
+     ]
+    }
+   },
+   {
+    "id": "meaning-15",
+    "split": "test",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "know"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "know|dobj|man"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-16",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "realize|at|twenty-nine",
+      "plan|dobj|future",
+      "happen|subj|future"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "happen"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-17",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "fall|with|ship",
+      "fall|with|sailor"
+     ],
+     "fp": [
+      "love|with|ship"
+     ]
+    }
+   },
+   {
+    "id": "meaning-18",
+    "split": "test",
+    "figurative": {
+     "fn": [
+      "remember",
+      "hand"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-19",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "first"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "close|subj|factory"
+     ],
+     "fp": [
+      "night|before|factory",
+      "close|subj|night"
+     ]
+    }
+   },
+   {
+    "id": "meaning-20",
+    "split": "test",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "year"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "forgive|at|bedside",
+      "forgive|after|year"
+     ],
+     "fp": [
+      "father|at|bedside",
+      "bedside|after|year"
+     ]
+    }
+   }
+  ],
+  "external": [
+   {
+    "id": "hip-hop-03",
+    "split": "dev"
+   },
+   {
+    "id": "rnb-03",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "fall|at|wedding"
+     ],
+     "fp": [
+      "cousin|at|wedding"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "fall"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "pop-03",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "crush"
+     ]
+    }
+   },
+   {
+    "id": "country-03",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "order"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "rock-03",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "fast"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "drive|at|night"
+     ],
+     "fp": [
+      "drive|dobj|fast",
+      "fast|at|night"
+     ]
+    },
+    "figurative": {
+     "fn": [],
+     "fp": [
+      "drive"
+     ]
+    }
+   },
+   {
+    "id": "soul-03",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "son"
+     ],
+     "fp": [
+      "graduate"
+     ]
+    },
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "graduate|son"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "watch|dobj|son",
+      "graduate|subj|son"
+     ],
+     "fp": [
+      "watch|dobj|graduate"
+     ]
+    }
+   },
+   {
+    "id": "gospel-03",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "one"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "hold"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "folk-03",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "year"
+     ]
+    }
+   },
+   {
+    "id": "electronic-03",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "heartbeat"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [],
+     "fp": [
+      "pulse"
+     ]
+    }
+   },
+   {
+    "id": "punk-03",
+    "split": "dev"
+   },
+   {
+    "id": "hip-hop-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "store"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "grow"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "rnb-06",
+    "split": "dev"
+   },
+   {
+    "id": "pop-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "destination"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [
+      "trip|with|destination"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "country-06",
+    "split": "dev"
+   },
+   {
+    "id": "rock-06",
+    "split": "dev",
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "moment|stop"
+     ]
+    }
+   },
+   {
+    "id": "soul-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "payday"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "gospel-06",
+    "split": "dev",
+    "figurative": {
+     "fn": [
+      "carry"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "folk-06",
+    "split": "dev",
+    "referents": {
+     "fn": [
+      "love",
+      "station"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [
+      "remember|at|station"
+     ],
+     "fp": [
+      "love|at|station"
+     ]
+    }
+   },
+   {
+    "id": "electronic-06",
+    "split": "dev"
+   },
+   {
+    "id": "punk-06",
+    "split": "dev"
+   },
+   {
+    "id": "hip-hop-09",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "learn|from|note",
+      "leave|dobj|note"
+     ],
+     "fp": [
+      "cook|from|note"
+     ]
+    }
+   },
+   {
+    "id": "rnb-09",
+    "split": "dev"
+   },
+   {
+    "id": "pop-09",
+    "split": "dev"
+   },
+   {
+    "id": "country-09",
+    "split": "dev",
+    "relations": {
+     "fn": [
+      "leave|in|bed"
+     ],
+     "fp": [
+      "own|in|bed"
+     ]
+    }
+   },
+   {
+    "id": "rock-09",
+    "split": "dev",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "forgiveness"
+     ]
+    }
+   },
+   {
+    "id": "soul-09",
+    "split": "dev"
+   },
+   {
+    "id": "gospel-09",
+    "split": "dev",
+    "figurative": {
+     "fn": [
+      "quiet"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "folk-09",
+    "split": "dev"
+   },
+   {
+    "id": "electronic-09",
+    "split": "dev"
+   },
+   {
+    "id": "punk-09",
+    "split": "dev"
+   },
+   {
+    "id": "meaning-01",
+    "split": "test",
+    "themes": {
+     "fn": [
+      "tie"
+     ],
+     "fp": [
+      "tied"
+     ]
+    },
+    "attributes": {
+     "fn": [
+      "identity|tie"
+     ],
+     "fp": [
+      "identity|tied"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "tie|subj|identity",
+      "tie|to|city"
+     ],
+     "fp": [
+      "tied|to|city"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "tie"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-02",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "start",
+      "end"
+     ]
+    },
+    "referents": {
+     "fn": [],
+     "fp": [
+      "start",
+      "end"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "believe|in|promotion"
+     ],
+     "fp": [
+      "start|with|bus",
+      "end|with|promotion",
+      "nobody|on|block"
+     ]
+    }
+   },
+   {
+    "id": "meaning-03",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "ride|on|street"
+     ],
+     "fp": [
+      "bike|on|street"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "lose"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-04",
+    "split": "test",
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "time|hear"
+     ]
+    }
+   },
+   {
+    "id": "meaning-05",
+    "split": "test"
+   },
+   {
+    "id": "meaning-06",
+    "split": "test",
+    "figurative": {
+     "fn": [
+      "carry"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-07",
+    "split": "test",
+    "attributes": {
+     "fn": [
+      "barbershop|church"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [],
+     "fp": [
+      "church|subj|barbershop"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "church"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-08",
+    "split": "test",
+    "referents": {
+     "fn": [
+      "reflection"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "sell"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-09",
+    "split": "test",
+    "referents": {
+     "fn": [
+      "smell"
+     ],
+     "fp": [
+      "inventory"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "remember"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-10",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "write|on|back"
+     ],
+     "fp": [
+      "rhyme|on|back"
+     ]
+    },
+    "figurative": {
+     "fn": [],
+     "fp": [
+      "write"
+     ]
+    }
+   },
+   {
+    "id": "meaning-11",
+    "split": "test",
+    "themes": {
+     "fn": [
+      "immediate"
+     ],
+     "fp": [
+      "immediately"
+     ]
+    },
+    "attributes": {
+     "fn": [
+      "text|regret"
+     ],
+     "fp": [
+      "regret|immediately"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "regret|dobj|text",
+      "come|subj|dot"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-12",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "other"
+     ]
+    },
+    "referents": {
+     "fn": [],
+     "fp": [
+      "other"
+     ]
+    },
+    "attributes": {
+     "fn": [
+      "people|end"
+     ],
+     "fp": []
+    },
+    "relations": {
+     "fn": [],
+     "fp": [
+      "love|dobj|other"
+     ]
+    }
+   },
+   {
+    "id": "meaning-13",
+    "split": "test"
+   },
+   {
+    "id": "meaning-14",
+    "split": "test",
+    "referents": {
+     "fn": [
+      "farmer"
+     ],
+     "fp": [
+      "sell",
+      "keep"
+     ]
+    },
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "sell|farmer"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "sell|subj|farmer",
+      "sell|dobj|field",
+      "keep|subj|farmer",
+      "keep|dobj|dirt",
+      "keep|in|jar"
+     ],
+     "fp": [
+      "dirt|in|jar"
+     ]
+    }
+   },
+   {
+    "id": "meaning-15",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "know|dobj|man"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-16",
+    "split": "test",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "future"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "realize|at|twenty-nine",
+      "plan|dobj|future",
+      "happen|subj|future"
+     ],
+     "fp": []
+    },
+    "figurative": {
+     "fn": [
+      "happen"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-17",
+    "split": "test",
+    "relations": {
+     "fn": [
+      "fall|with|ship",
+      "fall|with|sailor"
+     ],
+     "fp": [
+      "love|with|ship"
+     ]
+    },
+    "figurative": {
+     "fn": [
+      "fall"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-18",
+    "split": "test",
+    "figurative": {
+     "fn": [
+      "hand"
+     ],
+     "fp": []
+    }
+   },
+   {
+    "id": "meaning-19",
+    "split": "test",
+    "themes": {
+     "fn": [],
+     "fp": [
+      "first"
+     ]
+    },
+    "referents": {
+     "fn": [
+      "factory"
+     ],
+     "fp": [
+      "close"
+     ]
+    },
+    "attributes": {
+     "fn": [],
+     "fp": [
+      "close|factory"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "close|subj|factory"
+     ],
+     "fp": [
+      "night|before|close"
+     ]
+    }
+   },
+   {
+    "id": "meaning-20",
+    "split": "test",
+    "referents": {
+     "fn": [],
+     "fp": [
+      "year"
+     ]
+    },
+    "relations": {
+     "fn": [
+      "forgive|at|bedside",
+      "forgive|after|year"
+     ],
+     "fp": [
+      "father|at|bedside",
+      "bedside|after|year"
+     ]
+    }
+   }
+  ]
+ }
+}
