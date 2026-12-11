@@ -1,0 +1,32 @@
+:root{--ink:#16130f;--paper:#f6f1e7;--accent:#c2410c;--line:#d9cfbd;--muted:#6b6255}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header,main{max-width:760px;margin:0 auto;padding:12px 16px}
+h1{margin:8px 0 0;font:800 34px/1 Georgia,serif;letter-spacing:-.5px;color:var(--accent)}
+section{border-top:1px solid var(--line);padding:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:8px 12px;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer;min-height:40px}
+button:disabled{opacity:.45;cursor:default}
+button.primary,#micBtn.on{background:var(--ink);color:#fff}
+input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;min-height:40px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.state{font-size:14px;padding:2px 8px;border-radius:10px;background:#eee}
+.state.listening{background:#fde2d3;color:var(--accent)}.state.error{background:#fbd5d5}
+.transcript{min-height:1.5em;font-size:18px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 10px;min-height:34px;font-size:16px}
+.chip small{color:var(--muted);margin-left:4px}
+#lines{padding-left:28px;margin:0 0 8px}
+#lines li{margin:4px 0}
+#lines li.active input{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#lines .ln{display:flex;gap:6px}
+#lines .ln input{flex:1;min-width:0}
+#lines .ln button{min-height:40px;padding:4px 10px}
+.anchor{font-size:14px}.anchor input{width:120px}
+#cands ul{list-style:none;padding:0;margin:8px 0}
+#cands li{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px;margin:6px 0;cursor:pointer}
+#cands li:hover,#cands li:focus{border-color:var(--accent);outline:none}
+#cands .why{font-size:12px;color:var(--muted)}
+.status{min-height:1.4em;font-size:14px}
+.status.err{color:#b91c1c}
+@media (max-width:520px){h1{font-size:28px}.anchor{width:100%}.anchor input{width:60%}}

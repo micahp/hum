@@ -43,6 +43,8 @@ export const config = {
     // publishable only when this matches. Unset = no territory-limited source is publishable.
     publicationTerritory: env.PUBLICATION_TERRITORY || null,
     rightsRegistry: env.RIGHTS_REGISTRY || null,
+    spitfireCorpus: env.SPITFIRE_CORPUS || 'builtin',
+    spitfireResearchLocal: env.SPITFIRE_RESEARCH_LOCAL === '1',
     mcflowDir: path.resolve(root, env.MCFLOW_DIR || path.join('data', 'mcflow', 'Humdrum')),
 
     // Demo synth output is capped so local dev stays snappy.

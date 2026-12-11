@@ -5,6 +5,7 @@ import { capabilities } from './providers/index.js';
 import { planSong, writerEnabled } from './writer.js';
 import { analyze } from '../lyrics/analyze.js';
 import { suggestRhymes } from '../lyrics/rhyme.js';
+import { spitfireRouter } from './spitfire.js';
 import {
     UserError, getOrCreateUser, setHandle, getSong, listSongs, explore, createBatch,
     updateSong, deleteSong, toggleLike, countPlay, audioFor,
@@ -154,6 +155,7 @@ export function createApp() {
         res.sendFile(audio.file, { acceptRanges: true, maxAge: '7d' });
     });
 
+    api.use('/spitfire', spitfireRouter());
     app.use('/api', api);
     app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
