@@ -1,5 +1,32 @@
 # hum
 
+**A computational linguistic creativity research engine, using rap as its primary benchmark.**
+
+Rap is the experimental environment. Computational linguistic creativity is the research subject. Hum is the research engine. [Spitfire](docs/SPITFIRE-ROADMAP.md) is the practical application.
+
+Hum investigates whether explicitly modeling sound, rhythm, meaning and conceptual relationships can produce original, controllable creative language. The goal is not simply to generate songs, but to understand and test the mechanisms that make linguistic expression creative.
+
+## Research and product documentation
+
+| Document | Purpose |
+|---|---|
+| [Computational Linguistic Creativity Benchmark](docs/CREATIVITY-BENCHMARK.md) | Overarching research direction, eight benchmark dimensions, escalating creative constraints, competitive baselines and evaluation protocol |
+| [Research Specification](docs/RESEARCH-SPEC.md) | Research mission, phonological modeling, sub-line composition, empirical results and reproducible experiments |
+| [Referential Grounding Specification](docs/REFERENTIAL-SPEC.md) | Subjects, entities, attributes, conceptual relationships, metaphor/simile mappings and concept-first generation experiments |
+| [Corpus Acquisition](docs/CORPUS-ACQUISITION.md) | Data provenance, usage rights, corpus construction and scaling experiments |
+| [Spitfire 2.0 Roadmap](docs/SPITFIRE-ROADMAP.md) | Initial Spitfire + DeepBeat PoC requirements and subsequent artist-facing capabilities |
+| [Lyrics Engine](lyrics/README.md) | Engine modules, CLI and technical documentation |
+
+## Research direction
+
+The standalone engine is non-LLM. DeepBeat-inspired retrieval and Hum's sub-line composer are preserved as baselines; concept-first generation is an experimental alternative, not an established replacement. Contemporary LLMs and human lyricists provide competitive references, with hybrid constraint experiments also in scope. The benchmark distinguishes phonological, prosodic, analogical, lexical, cultural, extended-metaphor, discourse and joint creativity. Structural performance alone is not evidence of originality or good songwriting; human evaluation and architectural comparisons remain necessary.
+
+Spitfire's initial PoC is deliberately narrow: microphone-driven rhyme suggestions plus an editable DeepBeat-style lyric workspace. The broader writing studio and semantic features are roadmap items, not prerequisites for the PoC.
+
+## Existing demo application
+
+The repository also contains an existing prompt-to-song demo, described below. This is distinct from the planned Spitfire PoC.
+
 Make a song from a sentence. Describe it (or bring your own lyrics), and hum composes structured lyrics locally with its computational sub-line phonological engine (zero external LLM dependency), then records two takes with Stable Audio 3, or with ElevenLabs Music when you want sung vocals.
 
 The look is borrowed from [gppls daily](https://micahp.github.io/gppls-daily/): white canvas, grey chrome, heavy black type, black pill buttons, rounded artwork, a floating mini player and a full-screen Now Playing sheet.
@@ -137,7 +164,9 @@ test/               node:test — API flows, provider request shapes, writer, ly
 
 It's one Node process with a SQLite file and an audio folder under `DATA_DIR`. Any host with a persistent disk works (Fly.io volume, Railway, Render disk, a VPS). Requires Node 22.13+.
 
-## What's next
+## Existing demo application backlog
+
+These are historical demo-app enhancement ideas, not Spitfire PoC requirements or the research roadmap. See [Spitfire roadmap](docs/SPITFIRE-ROADMAP.md) and [creativity benchmark](docs/CREATIVITY-BENCHMARK.md) for current direction.
 
 - Real accounts (email magic link or OAuth) so libraries survive cleared cookies and work across devices, plus abuse limits per IP.
 - Buying credits (Stripe), since each take costs real money upstream.
