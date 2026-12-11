@@ -171,11 +171,39 @@ substantial spans. The template control is weak (about 12 distinct lines).
   `bench/tally.js` reports by code unless `--unblind`.
 - `bench/tally.js` reports per dimension: head-to-head and overall win rates (ties = 1/2), naive Wilson
   intervals and prompt-cluster bootstrap intervals, and each rater's flipped-repeat consistency.
+- Audit fixes (2026-12-11):
+  - A repeat is always shown at least 5 items AFTER its original, with left and right swapped. The
+    builder checks this for every repeat and stops if it fails. Originals get random sides.
+  - Repeats are used ONLY for the consistency check. They are excluded from every win rate and
+    interval (`repeat_votes` reports how many were left out).
+  - Each round has a `round_id`, written into the page and the key. Each downloaded ballot carries
+    `round_id`, a random `ballot_id` and the rater name (required). `tally.js` refuses the whole set
+    if a ballot has the wrong round, a missing or duplicate `ballot_id`, a missing or duplicate rater
+    (trimmed, case-insensitive), or one pair answered twice in a ballot.
+  - Tests: `test/blind.test.js`.
 - External reference: `bench/reference/llm-cohort.jsonl`, a fixed 50-song cohort from `claude-opus-5-5`
   with its protocol in `bench/reference/README.md`. It is static data. Hum has no LLM dependency.
-- Round 1 is built (not yet rated): `bench/runs/blind-round1/` (gitignored: MCFlow text), E2
-  deepbeat vs subline vs template vs LLM cohort, 60 pairs + 6 repeats.
-  `blind.html` sha256 `162c6618...`, `blind-key.json` sha256 `54a7dfe9...`.
+- Round 1 was REGENERATED after the fixes, before any vote: `bench/runs/blind-round1/` (gitignored:
+  MCFlow text), round id `round1-2026-12-11`, E2 deepbeat vs subline vs template vs LLM cohort, 60
+  pairs + 6 repeats. `blind.html` sha256 `c7ffacb8...`, `blind-key.json` sha256 `df65164d...`. The
+  earlier files (`162c6618...`, `54a7dfe9...`) are void; no votes were collected on them.
+
+### 7.4a Benchmark manifest (benchmark_version 4.0.0)
+
+`bench/run.js` now pins every input that can change an output, and all of them enter the config hash
+(a resume with any change is refused): sha of every `lyrics/*.js|json`, `server/writer.js`,
+`bench/run.js` and `package-lock.json`; Node version; full prompt-file shas and the prompt filter;
+reference-file shas; transfer count; content policy and how many pool lines it removed; metric
+versions; experiment inputs (comparison, concept and experiment versions, relevant share, noun
+supersense file sha). The git commit and dirty flag are recorded as provenance but kept OUT of the
+hash, so a docs-only commit does not void a run. Test: `test/experiments.test.js`.
+
+### 7.4b Keyword coverage v2
+
+`keyword_coverage` (v1) is kept unchanged so old runs stay comparable. `keyword_coverage_v2` drops
+brief boilerplate (`song, songs, about, track, tune, lyric, lyrics, verse, chorus, anthem, ballad`)
+before counting. Both are reported. Gold-based meaning metrics live in the referential report
+(`bench/experiments/report.js`).
 
 ### 7.5 MCFlow holdout
 
@@ -190,7 +218,7 @@ the MCFlow files or the fitted model's recorded split change, or if a held-out-o
   rare in MCFlow may be classed as distinctive.
 - The LLM cohort is one model, one date, one attempt per prompt, with an unknown sampling temperature.
   Raters may recognize its style, so it is a reference point, not a blind-matched baseline.
-- Rater pool, rater instructions and ethics review are not set up. No votes exist yet.
+- Rater pool, rater instructions and ethics review are not set up. No votes exist yet, for round 1 or round 2.
 
 ### 7.7 Acceptance criteria (Workstream A)
 
@@ -217,7 +245,20 @@ the MCFlow files or the fitted model's recorded split change, or if a held-out-o
   benchmarked on their own (`bench/referential/`). The gold set has one annotator, so it is a claim. The R0
   measurement: subline covers 0.067 of test-brief themes and no named entities. Keyword extraction is not
   the bottleneck; the corpus is (Alief and Houston are not in MCFlow, and about 1% of pool phrases hold any
-  brief theme). R1-R4 are designed, not built. The composer stays frozen.
+  brief theme). The composer stays frozen.
+- **2026-12-11 decisions and results** (details: `docs/REFERENTIAL-SPEC.md` sections 12-13):
+  - Comparisons are now represented with both operands (tenor, vehicle, ground, mapping) and scored on
+    an independently written and double-annotated set of 180 items. Test split: pair accuracy 0.57,
+    mapping 0.22, nonsense recall 0.15.
+  - R1-R4 run as isolated, switchable pool-view conditions on the frozen composer, plus two
+    concept-first conditions, all on the same corpus, briefs, seeds and candidate budget. Theme
+    retrieval raises gold theme coverage from 0.07 to 0.43 with structure and copying kept, but fails
+    the preset exact-syllable limit narrowly. Isolated figurative retrieval does nothing for meaning.
+  - Concept-first makes new comparisons about the brief and inserts names the corpus lacks; a blind
+    judge rated 35% of its comparisons apt and about half its lines readable. It is promising for one
+    more controlled step, not for replacing the composer. No knowledge graph was built.
+  - Structural scores, gold coverage and the judge's ratings are not evidence of good songwriting.
+    Human votes on rounds 1 and 2 do not exist yet.
 
 ---
 

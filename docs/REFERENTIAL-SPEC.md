@@ -294,7 +294,7 @@ That is why R1 below has a retrieval half.
 
 ---
 
-## 9. R0-R4 controlled ablations (design; nothing implemented in the composer)
+## 9. R0-R4 controlled ablations (design; see section 13 for what was built and run)
 
 ### 9.1 Conditions
 
@@ -417,3 +417,245 @@ matching stress and syllables), each with its own copy and structure guardrails.
    question, or does it break the "recombine real phrases" premise?
 7. For R4, is a figurative mapping in the output judged by humans only, or should a lyric-text figurative gold be
    built (with a second annotator) first?
+8. (2026-12-11) Who are the human raters for rounds 1 and 2, and is a focused round with at least 60 pairs per key
+   comparison acceptable in rater time?
+9. Should the R conditions also be run as the in-composer score-term design of 9.2? That needs the composer owner.
+10. Is a better realiser (a small grammar with agreement, tense and a noun-only rhyme lexicon) in scope for the next
+    concept-first step, given the rule not to replace the composer yet?
+11. What target-domain granularity should mappings use (PERSON vs FAMILY, CITY vs PLACE kinds)? The label grain decides
+    most mapping disagreements in 12.2 and 13.4.
+
+---
+
+## 12. Comparison frames: both operands, ground and mapping (2026-12-11)
+
+### 12.1 Representation
+
+`lyrics/comparison.js` (v1.1.0) returns, per comparison: `kind` (literal_comparison, simile, metaphor,
+extended_metaphor, cultural_reference, nonsensical), `tenor`, `vehicle`, `ground` (stated) or
+`ground_implied`, `target_domain`, `source_domain`, `mapping` ("IDENTITY IS BURDEN"), `conventional`,
+`cultural_referent`, `negated`, `construction` (like, as-as, than, copula, genitive, verbal) and `line`.
+Domains come from `lyrics/mappings.js`, a hand inventory written BEFORE the evaluation set was seen,
+with WordNet noun supersenses (Tsvetkov et al. 2014, ODbL, local file pinned by sha) as a fallback.
+The earlier anchor detector (`detectFigurative`) only named one metaphor word.
+
+### 12.2 Independently annotated comparison set
+
+- `bench/figurative/eval-annotator-a.jsonl`: 180 short original texts, written and labelled by an
+  independent annotator (a separate agent that saw only `GUIDELINE.md` and `domains.json`, not the
+  code or the inventory). Kinds: 27 literal, 36 simile, 41 metaphor, 15 extended metaphor, 26 cultural
+  (15 Houston/Texas), 20 nonsensical, 15 no comparison.
+- `eval-annotator-b.jsonl`: a second annotator labelled the same 180 texts blind to A's labels.
+- Split fixed by hash before scoring (`split.json`): dev 74, test 106. Fixes used dev only. The code was
+  frozen (comparison.js sha `2f137089...`, mappings.js sha `a928624c...`) and scored on test ONCE.
+
+Agreement A vs B (`bench/figurative/agreement.json`): kind kappa 0.987 (178/180), tenor+vehicle pair
+151/165, domain mapping 72/92 (0.78). Kind agreement is high because A wrote texts to be clear
+examples of each kind; real lyrics will be harder. The mapping labels are the least reliable part
+of the gold, so mapping accuracy below has a ceiling near 0.78.
+
+### 12.3 Results, test split (n = 106, scored once)
+
+| measure | comparison frames | anchor-only baseline |
+|---|---|---|
+| kind accuracy | 0.594 | 0.292 |
+| detection P / R | 1.000 / 0.800 | 1.000 / 0.620 |
+| tenor+vehicle pair (n = 100) | 0.570 | 0.170 |
+| tenor / vehicle | 0.590 / 0.750 | 0.230 / 0.510 |
+| stated ground (n = 33) | 0.545 | 0.000 |
+| mapping, right pair AND both domains (n = 55) | 0.218 | 0.000 |
+| target / source domain | 0.418 / 0.382 | 0 / 0 |
+| nonsensical P / R | 0.667 / 0.154 | n/a / 0 |
+| cultural P / R | 0.882 / 0.938 | n/a / 0 |
+| literal P / R | 0.600 / 0.563 | n/a / 0 |
+
+By kind: cultural 15/16, metaphor 17/24, simile 12/23, literal 9/16, extended 2/8, nonsensical 2/13,
+no comparison 6/6. Dev (after fixes) was kind 0.595, pair 0.646, mapping 0.297: test pair is 0.08
+lower, so some dev fitting happened.
+
+What it means:
+- Finding both operands works about 6 times in 10; the vehicle is easier than the tenor (the tenor
+  needs the clause subject, and there is no parser).
+- Mapping accuracy is low (0.22). The hand inventory and supersense fallback name the right domain
+  pair about 2 times in 10. Any generator or metric that relies on these mappings inherits this.
+- Nonsense detection fails (recall 0.15). The rule needs positive evidence of a clash; most nonsense
+  in the set uses ordinary concrete vehicles ("a stapler through the Wednesday") that read as
+  similes. Telling "fresh" from "nonsensical" needs world knowledge this baseline does not have.
+- Main misses: 7 similes and 6 metaphors not detected (appositives "the choir, a crane", verbal
+  metaphors with no noun vehicle), and extended metaphors read as single metaphors.
+
+---
+
+## 13. R1-R4 and concept-first experiments (2026-12-11)
+
+### 13.1 What was built, and how it differs from the section 9 design
+
+- `lyrics/compose.js` stays frozen. Section 9.2 needed a change inside the composer (score terms and
+  in-loop retrieval). That was not done. Instead each R condition is a **pool view**
+  (`lyrics/experiments.js`): the phrases one component marks relevant are repeated so that they make up
+  25% of uniform draws (close to the planned m = 2 of slotK = 8), and the frozen `composeSubLine` runs
+  on that view with the same k and seed. No score term was added (so R1a, the score-term-only variant,
+  was not run; what ran is closest to R1b retrieval without its score term).
+- Each component is a separate switch, and the conditions are **isolated**, not only cumulative:
+  `r1-theme`, `r2-entity`, `r3-relation`, `r4-figurative`, plus `r234-referential` (grounding without
+  theme retrieval) and `r1234-all`. R4 fires on its own: it selects corpus phrases whose comparison frame
+  (section 12) has a target domain or a conventional mapping that fits a brief domain. It does not need
+  any theme word to match.
+- Switch-off identity: with no relevant phrase the view IS the pool, and the output equals R0 exactly
+  (`test/experiments.test.js`).
+- **Concept-first baseline** (`lyrics/concept.js`, no corpus retrieval, no LLM): brief -> referential
+  extraction -> literal clauses from relations, attributes, places, people and themes (hand grammar,
+  first person, past and present tense) -> optional NEW comparisons from the conventional mapping
+  inventory (`concept-map`: tenor = a brief concept, vehicle and ground from a TARGET IS SOURCE mapping)
+  -> line assembly scored under the same constraints the sub-line composer uses (syllable target, rhyme
+  scheme, unwanted rhymes, internal rhyme), with up to k candidates per line. A rhyme tag ("in the X",
+  X a WordNet noun rhyming with the partner line) is added when the clause does not rhyme. Brief
+  entities are inserted as written, so names absent from every corpus ("Alief") appear.
+
+### 13.2 Run
+
+`bench/runs/X1-referential-concept/` (gitignored), config hash `28173bdf...`, benchmark_version 4.0.0.
+Corpus `mcflow-train` (95 songs, 5,227 lines; pool 14,200 phrases), 50 briefs (30 form + 20 meaning),
+10 seeds, k = 64, content policy off. Every condition shares corpus, briefs, seeds and k. 4,550 runs,
+0 errors. Reference: the fixed LLM cohort (`ref:llm-cohort`, one song per brief, static).
+
+Compute: candidate evaluations per song are matched (R0 751, R conditions 747-750, concept 753).
+Wall time per song: R0 107 ms, R conditions 109-132 ms, concept-first 303 ms (one core, Node 22). The
+LLM reference cost is not measured here (static file; its generation ran on a remote service).
+
+### 13.3 Automatic results
+
+Meaning metrics use the 20 meaning briefs (the test split of the hand gold) and the GOLD lists, not the
+extractor's output. Paired difference vs R0 (subline), 95% bootstrap interval over prompts.
+
+| system | gold theme cov | gold relation co-occ | kw cov v2 | structure score | exact syllables diff | end rhyme | distinctive 4-gram copy | substantial copy |
+|---|---|---|---|---|---|---|---|---|
+| R0 subline | 0.068 | 0.002 | 0.070 | 90.6 | | 0.681 | 0.249 | 0.012 |
+| r1-theme | 0.433 (+0.364 [0.312, 0.414]) | 0.062 | 0.316 | 90.5 (-0.03 [-0.87, 0.81]) | -0.035 [-0.057, -0.013] | 0.703 | 0.252 | 0.009 |
+| r2-entity | 0.327 (+0.259) | 0.040 | 0.302 | 90.5 | -0.016 [-0.034, 0.001] | 0.697 | 0.251 | 0.008 |
+| r3-relation | 0.161 (+0.093) | 0.055 | 0.100 | 90.5 | +0.004 | 0.691 | 0.248 | 0.010 |
+| r4-figurative | 0.069 (+0.001 [-0.017, 0.020]) | 0.000 | 0.076 | 90.5 | -0.018 | 0.689 | 0.258 (+0.009*) | 0.008 |
+| r234-referential | 0.259 (+0.190) | 0.022 | 0.241 | 90.2 | -0.026 [-0.048, -0.006] | 0.694 | 0.253 | 0.009 |
+| r1234-all | 0.326 (+0.258) | 0.030 | 0.280 | 90.3 | -0.027 [-0.049, -0.006] | 0.695 | 0.248 | 0.011 |
+| concept | 0.951 (+0.883) | 0.757 | 0.634 | 92.5 (+1.90 [0.56, 3.27]) | -0.204 [-0.270, -0.133] | 0.874 | 0.000 | 0.000 |
+| concept-map | 0.934 (+0.866) | 0.690 | 0.598 | 92.0 (+1.48 [0.08, 2.88]) | -0.124 [-0.194, -0.057] | 0.834 | 0.000 | 0.000 |
+| ref:llm-cohort | 0.525 | 0.103 | 0.394 | 94.0 | n/a | 0.805 | 0.003 | 0.000 |
+
+Retrieval firing (meaning briefs, rows where the view changed the pool): r1 200/200, r2 200/200, r3
+130/200 (median 1 relevant phrase: relations rarely co-occur in the corpus), r4 190/200 (median 62).
+
+Section 9.4 criteria for R1 vs R0: (1) meaning gain met; (2) structure score met, end rhyme met, exact
+syllable accuracy NOT met (point drop 0.035 > 0.03 limit); (3) copying met (verbatim 0, substantial and
+4-gram copy not up); (4) humans: no votes yet; (5) switch-off identity met. **R1 is not accepted** under
+the preset rules, by a narrow margin, and criterion 4 is open. R4 isolated gives no meaning gain.
+
+Why gold coverage is not enough: it rewards repeating the brief's words. Concept-first copies the brief
+into clauses and scores 0.95, above the LLM cohort (0.53), which tells the story with new specifics.
+The blind judgement below is the check on that.
+
+### 13.4 Blind judgement (one independent annotator)
+
+Sample: seed 0, briefs meaning-01 to meaning-10, six systems, 60 songs under random codes. The
+annotator (a separate agent) saw only the songs, the briefs and `bench/figurative/domains.json`, and
+found comparisons itself. Files: `bench/runs/judge1/` (gitignored: holds MCFlow fragments).
+Scored by `bench/experiments/judge-score.js`.
+
+| system | on brief (0-2) | readable lines | comparisons / song | apt / strained / nonsensical | about the brief |
+|---|---|---|---|---|---|
+| R0 subline | 0.2 | 0.23 | 0.5 | 1 / 2 / 2 | 0.00 |
+| r1-theme | 0.9 | 0.28 | 1.0 | 4 / 3 / 3 | 0.00 |
+| r234-referential | 1.0 | 0.32 | 1.7 | 3 / 11 / 3 | 0.00 |
+| concept | 1.0 | 0.48 | 0.0 | - | - |
+| concept-map | 1.0 | 0.49 | 6.9 | 24 / 40 / 5 | 0.91 |
+| ref:llm-cohort | 2.0 | 1.00 | 3.6 | 36 / 0 / 0 | 1.00 |
+
+Conceptual mapping accuracy of the comparisons concept-map DECLARED (66 distinct lines): the judge saw
+a comparison in 64; source domain agreed in 61; target domain in 29; both in 28 (0.42). Most target
+disagreements are label grain (generator PERSON vs judge FAMILY; generator CITY for "barbershop" and
+"church", which the judge labelled as their own kind). The mapping is applied to the wrong tenor kind
+in many lines ("the bedside raised me like a mother": a place mapping on a bed).
+
+The comparison extractor on generated lyrics (judge as gold, figurative lines): precision 0.57, recall
+0.48. Lower than on the clean comparison set (section 12), so any automatic figurative metric on
+lyric output is weak.
+
+### 13.5 Generated examples (seed 0, brief meaning-01: "Growing up in Alief, leaving Houston, and realizing how much of your identity is tied to the city.")
+
+R0 and R1-R4 output is recombined MCFlow text and is not reproduced in this committed file; it is in
+`bench/runs/X1-referential-concept/examples-meaning-01.txt`. In short: R0 has no brief word; r1-theme
+gets "grew up" and "grow"; r2-entity gets "Houston" twice and "city" (Houston occurs in MCFlow); no R
+condition produces "Alief" (absent from the corpus) or any comparison about the brief.
+
+concept (Verse 1):
+
+    And my identity is tied to the city
+    Yeah, tying to the city on the committee
+    Yeah, I'm still from Houston, I grew up in Alief
+    And I realized it late by the eve
+
+concept-map (Verse 1):
+
+    I can still hear Houston, Houston holds me like roots
+    My identity deep as a tree on the group
+    Alief is a mother, tying to the city
+    Now the city is in my voice with the mickey
+
+ref:llm-cohort (Verse 1, the fixed reference):
+
+    Grew up off Bellaire where the pho shop met the taqueria
+    Kids from Lagos, Saigon, Monterrey, all in one area
+    Metro bus to Hastings, came home smelling like the heat
+    Alief on my tongue before I knew it was a place
+
+Failed examples (concept-first, seed 0):
+
+- Rhyme tags that are nonsense or proper names: "tying to the city on the committee", "the city is in
+  my voice with the mickey", "Now I owe it all to my landlord with the free", "The year on my mind in
+  the arthur", "Forgiving my father on the sock".
+- Morphology: "my farmer selled" (meaning-14; `sell` missing from the irregular past table).
+- Wrong tenor kind for a mapping: "The bedside raised me like a mother", "the field is a teacher in the
+  route", "the church is a teacher".
+- Cliche and repetition: "my farmer solid as a rock", "my keeper steady as a rock", "my landlord
+  powerful as a hurricane" (meaning-05, where the landlord is the antagonist). Concept-map uses only 12
+  mappings across 20 briefs, 49 of 127 uses are CITY IS PERSON.
+- Dates are never entities: "twenty-nine" and "thirty years" are lost (gold named-entity coverage
+  0.50 on the 4 briefs that have one).
+- The extractor reads "all I know is X" as a copula comparison "I is X", so its "nonsense per song"
+  count for concept-first (0.36) is mostly extractor error.
+
+### 13.6 What this says (and does not)
+
+- Retrieval from a fixed corpus (R1-R4) moves brief words into the song at no cost to structure or
+  copying, but it cannot produce a name or a comparison the corpus does not hold, and the judge rated
+  its comparisons 0% about the brief. Isolated figurative retrieval (R4) does nothing for meaning.
+- Concept-first gets the brief's situation partly across (judge 1.0 of 2 vs 0.2 for R0), with no
+  corpus copying and higher readability than R0 (0.48 vs 0.23 of lines), and it makes NEW comparisons
+  about the brief (91% about the brief vs 0% for every R condition). Most are strained (58%), and only
+  0.42 carry the mapping the generator declared. It is far below the LLM reference on every human-read
+  measure.
+- So the alternative is **promising enough for one more controlled step**, not for replacing the
+  composer. The next step is the rhyme tag and morphology faults on dev briefs only, then a focused
+  blind round (section 13.7).
+
+### 13.7 Human preference
+
+Blind round 2 is built, not rated: `bench/runs/blind-round2/`, round id `round2-2026-12-11`, the six
+systems (subline, r1-theme, r234-referential, concept, concept-map, ref:llm-cohort), 90 pairs + 9
+flipped repeats, 6 pairs per system pair. `blind.html` sha256 `2f1570cb...`, `blind-key.json`
+`9bbb2143...`. Six pairs per comparison is a pilot; criterion 4 needs at least 60 pairs per key
+comparison (concept-map vs concept, concept-map vs R0, r1-theme vs R0), which is a separate round.
+
+### 13.8 Limitations of these results
+
+- **Circularity.** The gold lists, the referential extractor, the mapping inventory and the concept
+  generator come from the same author. Gold coverage therefore favours concept-first, which reads the
+  brief with that extractor. The blind judgement is the check, and it has one annotator.
+- **The judge is an LLM agent**, likely of the same family as the LLM reference, so its ratings of the
+  reference may be inflated (self-preference). Human raters are required before any claim about the
+  reference gap.
+- 10 briefs, seed 0 only, in the judged sample: wide uncertainty, no intervals given.
+- The hand grammar is English, first person, a fixed set of frames. Its fluency ceiling is low by
+  design; a fair concept-first system needs a better realiser before a strong conclusion either way.
+- R conditions are pool views, not the in-composer design of 9.2. A score-term variant may behave
+  differently.
+- The LLM reference has no matched compute or seeds; it is a reference point, not a matched baseline.
