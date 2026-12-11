@@ -1,0 +1,18 @@
+{
+  "contributor_id": "c-example-0001",
+  "grant": "contributor-grant-v1",
+  "grant_sha256": "FILL_FROM_GRANT_FILE",
+  "consent_date": "2026-12-11",
+  "attest": { "sole_author_or_coauthors_agreed": true, "no_copied_lyrics": true, "no_third_party_rights": true },
+  "publish_source": false,
+  "credit": "anonymous",
+  "songs": [
+    {
+      "title": "Example only",
+      "genre": "hip-hop",
+      "year": 2026,
+      "quotes": [],
+      "lyrics": "This file is an example of the format\nIt is never ingested\nEach line keeps its own break\nAnd a blank line ends a stanza\n\nThe validator refuses example files"
+    }
+  ]
+}
