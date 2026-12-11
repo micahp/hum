@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractComparisons } from '../../lyrics/comparison.js';
 import { loadNounSupersenses } from '../../lyrics/lexicon-files.js';
+import { validateRun } from './validate-run.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const [jFile, keyFile, runDir] = process.argv.slice(2);
@@ -19,8 +20,14 @@ if (!runDir) throw new Error('usage: judge-score.js <judgements.jsonl> <key.json
 const SS = loadNounSupersenses(root)?.map || null;
 const J = fs.readFileSync(jFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const key = new Map(JSON.parse(fs.readFileSync(keyFile, 'utf8')).map((k) => [k.code, k]));
-const rows = fs.readFileSync(path.join(runDir, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.seed_idx);
-const rowOf = (k) => rows.find((r) => r.id === k.prompt_id && r.system === k.system);
+const rows = validateRun(runDir).rows.filter((r) => !r.seed_idx);
+const rowOf = (k) => {
+    const r = rows.find((x) => x.id === k.prompt_id && x.system === k.system);
+    if (!r) throw new Error(`key ${k.code}: no seed-0 row for ${k.prompt_id} / ${k.system} in ${runDir}`);
+    return r;
+};
+const dupJ = J.map((j) => j.code).filter((c, i, a) => a.indexOf(c) !== i);
+if (dupJ.length) throw new Error(`duplicate judgements: ${dupJ.join(', ')}`);
 if (J.length !== key.size || new Set(J.map((j) => j.code)).size !== key.size) throw new Error(`judgements ${J.length} do not cover the ${key.size} coded songs`);
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -79,5 +86,7 @@ const res = {
     },
     mapping_rows: uniq,
 };
-fs.writeFileSync(path.join(path.dirname(jFile), 'judge-score.json'), `${JSON.stringify(res, null, 2)}\n`);
+const outDir = path.join(root, 'bench/runs/reports', `judge-${path.basename(path.dirname(path.resolve(jFile)))}`);
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'judge-score.json'), `${JSON.stringify(res, null, 2)}\n`);
 console.log(JSON.stringify({ ...res, mapping_rows: undefined }, null, 2));

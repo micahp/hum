@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { textLemmas, lemmatize } from '../../lyrics/referential.js';
 import { extractComparisons } from '../../lyrics/comparison.js';
 import { loadNounSupersenses } from '../../lyrics/lexicon-files.js';
+import { validateRun } from './validate-run.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const argv = process.argv.slice(2);
@@ -23,8 +24,9 @@ const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : nu
 if (!dir) throw new Error('usage: report.js <run dir> [--examples prompt-id]');
 const SS = loadNounSupersenses(root)?.map || null;
 const gold = new Map(JSON.parse(fs.readFileSync(path.join(root, 'bench/referential/gold.json'), 'utf8')).items.map((g) => [g.id, g]));
-const rows = fs.readFileSync(path.join(dir, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+const checked = validateRun(dir, { allowFailures: argv.includes('--allow-failures') });
+const { rows, manifest } = checked;
+if (checked.failures.length) console.log(`WARNING: ${checked.failures.length} failed rows excluded: ${[...new Set(checked.failures.map((r) => r.system))].join(', ')}`);
 
 const FIG = new Set(['simile', 'metaphor', 'extended_metaphor']);
 const body = (lyrics) => String(lyrics).split('\n').filter((l) => l.trim() && !/^\[.*\]$/.test(l.trim()));
@@ -133,9 +135,12 @@ for (const { r, mm } of perRow) {
     for (const c of mm.comparisons) compSample.push({ system: r.system, prompt: r.id, ...c });
 }
 
-const out = { run: dir, config_hash: manifest.config_hash, corpus: manifest.corpus?.id ?? manifest.corpus, base, summary, retrieval, comparisons_seed0: compSample.length };
-fs.writeFileSync(path.join(dir, 'report.json'), `${JSON.stringify(out, null, 2)}\n`);
-fs.writeFileSync(path.join(dir, 'generated-comparisons-seed0.jsonl'), compSample.map((c) => JSON.stringify(c)).join('\n') + '\n');
+const out = { run: dir, config_hash: manifest.config_hash, manifest_sha256: checked.manifest_sha256, failures: checked.failures.length, corpus: manifest.corpus?.id ?? manifest.corpus, base, summary, retrieval, comparisons_seed0: compSample.length };
+// Never write into the run directory (frozen runs are checksummed): reports go to bench/runs/reports/<run>/.
+const outDir = opt('--out') || path.join(root, 'bench/runs/reports', path.basename(path.resolve(dir)));
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'report.json'), `${JSON.stringify(out, null, 2)}\n`);
+fs.writeFileSync(path.join(outDir, 'generated-comparisons-seed0.jsonl'), compSample.map((c) => JSON.stringify(c)).join('\n') + '\n');
 
 const f = (x, d = 3) => (x == null ? 'n/a' : Number(x).toFixed(d));
 const show = ['gold_theme_cov', 'gold_named_cov', 'gold_relation_cooc', 'keyword_coverage_v2', 'on_brief_comparisons', 'nonsense_per_song', 'score', 'pattern', 'end_rhyme_rate', 'distinctive_ngram_copy_rate', 'substantial_copy_word_rate', 'ms', 'candidates_evaluated'];

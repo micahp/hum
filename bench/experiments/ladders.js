@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { textLemmas } from '../../lyrics/referential.js';
+import { validateRun } from './validate-run.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { values: args } = parseArgs({ options: { runs: { type: 'string', default: path.join(root, 'bench/runs') }, system: { type: 'string', default: 'subline' } } });
@@ -37,9 +38,8 @@ const METRICS = {
 function load(name) {
     const dir = path.join(args.runs, `L-${name}`);
     if (!fs.existsSync(path.join(dir, 'results.jsonl'))) return null;
-    const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
-    const rows = fs.readFileSync(path.join(dir, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l))
-        .filter((r) => r.system === args.system && !r.error && r.config_hash === m.config_hash);
+    const { manifest: m, rows: all } = validateRun(dir, { expected: { corpus: `jsonl:data/corpora/nested/${name}.jsonl`, systems: [args.system] } });
+    const rows = all.filter((r) => r.system === args.system);
     const per = {};
     for (const [k, f] of Object.entries(METRICS)) {
         per[k] = {};
