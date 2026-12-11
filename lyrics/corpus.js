@@ -22,6 +22,13 @@ const wordCount = (t) => t.split(/\s+/).filter(Boolean).length;
 
 export const CORPUS_IDS = ['builtin', 'mcflow-train', 'mcflow-all'];
 
+// Publication class of a corpus. ALLOW-LIST: a jsonl corpus is publishable only when EVERY row's
+// usage_rights starts with one of these. Anything else (including a typo) is research-only, so an
+// unknown licence fails closed. Research-only output must never be published or sent to an
+// external audio provider (server/songs.js, server/providers/index.js enforce this).
+export const PUBLISHABLE_RIGHTS = /^(public-domain|cc0|cc-by(-sa)?-\d|contributor-grant)/i;
+export const publicationFor = (rightsList) => (rightsList.length && rightsList.every((r) => PUBLISHABLE_RIGHTS.test(String(r).trim())) ? 'allowed' : 'research-only');
+
 function descriptor(id, label, songs, lines, extra = {}) {
     return {
         id,
@@ -52,6 +59,7 @@ export function loadCorpus(spec, { mcflowDir } = {}) {
     if (spec === 'builtin') {
         return descriptor('builtin', 'built-in 48 lines', 0, [...BUILT_IN_CORPUS], {
             heldout_valid: false,
+            publication: 'allowed',
             note: 'hand-written by the engine authors; not real song lyrics',
         });
     }
@@ -68,6 +76,7 @@ export function loadCorpus(spec, { mcflowDir } = {}) {
         return descriptor(spec, spec === 'mcflow-train' ? 'MCFlow 95 train-artist songs' : 'MCFlow all 124 songs', use.length, lines, {
             mcflow_sha256: manifest.sha256,
             heldout_valid: spec === 'mcflow-train',
+            publication: 'research-only',
             note: spec === 'mcflow-all' ? 'generation configuration: no held-out MCFlow songs' : 'artist-disjoint from the 9 held-out test artists',
         });
     }
@@ -103,6 +112,7 @@ export function loadCorpus(spec, { mcflowDir } = {}) {
         if (!lines.length) throw new Error(`corpus ${file} resolved 0 usable lines`);
         return descriptor(spec, `jsonl ${file}`, songs, lines, {
             heldout_valid: false,
+            publication: publicationFor([...rights]),
             duplicate_songs_dropped: dupes,
             usage_rights: [...rights].sort(),
             sources: [...sources].sort(),

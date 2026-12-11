@@ -20,10 +20,13 @@ export function capabilities() {
 }
 
 /**
- * @param {{ wantsVocals: boolean, remix: boolean }} job
+ * localOnly: research-only lyrics never leave the machine, so only the built-in demo synth may render
+ * them. It wins over AUDIO_PROVIDER and over any configured key.
+ * @param {{ wantsVocals: boolean, remix: boolean, localOnly?: boolean }} job
  * @returns {{ provider: object, vocals: boolean }}
  */
-export function chooseProvider({ wantsVocals, remix }) {
+export function chooseProvider({ wantsVocals, remix, localOnly = false }) {
+    if (localOnly) return { provider: demo, vocals: wantsVocals };
     if (config.forceProvider && all[config.forceProvider]) {
         const p = all[config.forceProvider];
         return { provider: p, vocals: wantsVocals && p !== stability };

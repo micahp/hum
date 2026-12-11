@@ -37,6 +37,8 @@ export const config = {
     // (see lyrics/corpus.js). A corpus that fails to load is an error, never a silent fallback.
     // MCFlow lyrics are copyrighted: use the MCFlow corpora for research runs, not public songs.
     lyricsCorpus: env.LYRICS_CORPUS || 'builtin',
+    // Generation-time content policy (lyrics/content.js): slurs | off. Corpora on disk stay unfiltered.
+    lyricsContentPolicy: env.LYRICS_CONTENT_POLICY || 'slurs',
     mcflowDir: path.resolve(root, env.MCFLOW_DIR || path.join('data', 'mcflow', 'Humdrum')),
 
     // Demo synth output is capped so local dev stays snappy.

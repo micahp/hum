@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { ANALYZER_VERSION, analyze } from '../lyrics/analyze.js';
 import { buildCompositionPool, compose, SYSTEMS } from '../lyrics/compose.js';
 import { loadCorpus } from '../lyrics/corpus.js';
+import { filterPool } from '../lyrics/content.js';
 
 export function writerEnabled() {
     return config.lyricsWriter;
@@ -16,11 +17,22 @@ export function writerEnabled() {
 let cached = null;
 export function generationCorpus() {
     const spec = config.lyricsCorpus;
-    if (cached?.spec !== spec) {
+    const policy = config.lyricsContentPolicy;
+    if (cached?.spec !== spec || cached?.policy !== policy) {
         const corpus = loadCorpus(spec, { mcflowDir: config.mcflowDir });
-        cached = { spec, corpus, pool: buildCompositionPool(corpus.rawLines) };
+        const base = cached?.spec === spec ? cached.basePool : buildCompositionPool(corpus.rawLines);
+        cached = { spec, policy, corpus, basePool: base, pool: filterPool(base, policy) };
     }
     return cached;
+}
+
+/**
+ * 'research-only' when the configured corpus may not be published (lyrics/corpus.js). Then the whole
+ * server is in research mode: every song it writes, including user-typed lyrics (they may have been
+ * copied from /api/write), is research-only, cannot be published and renders on the local synth only.
+ */
+export function corpusPublication() {
+    return generationCorpus().corpus.publication || 'research-only';
 }
 
 /** Sections sized to the song length (about 2 sections per minute). */
@@ -43,7 +55,7 @@ export async function planSong(input = {}) {
             ...base,
             lyrics: '',
             source: 'instrumental',
-            lyrics_info: { system: 'instrumental', analyzer_version: ANALYZER_VERSION },
+            lyrics_info: { system: 'instrumental', analyzer_version: ANALYZER_VERSION, publication: corpusPublication() },
         };
     }
 
@@ -55,6 +67,7 @@ export async function planSong(input = {}) {
             source: 'user',
             lyrics_info: {
                 system: 'user',
+                publication: corpusPublication(),
                 analyzer_version: ANALYZER_VERSION,
                 rhyme_model: a.rhyme_model,
                 score: a.score.total,
@@ -73,6 +86,7 @@ export async function planSong(input = {}) {
             source: 'template',
             lyrics_info: {
                 system: 'template',
+                publication: corpusPublication(),
                 analyzer_version: ANALYZER_VERSION,
                 rhyme_model: a.rhyme_model,
                 score: a.score.total,
@@ -104,6 +118,8 @@ export async function planSong(input = {}) {
             corpus: corpus.id,
             corpus_sha256: corpus.sha256,
             corpus_lines: corpus.lines,
+            publication: corpus.publication || 'research-only',
+            content_policy: config.lyricsContentPolicy,
         },
     };
 }

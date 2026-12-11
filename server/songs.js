@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from './db.js';
 import { config } from './config.js';
-import { planSong } from './writer.js';
+import { corpusPublication, planSong } from './writer.js';
 import { chooseProvider } from './providers/index.js';
 
 export const newId = (bytes = 9) => crypto.randomBytes(bytes).toString('base64url');
@@ -131,6 +131,15 @@ function ownSong(id, userId) {
     return row;
 }
 
+/** Research-only: the song's own provenance says so, or the server is in research mode now. */
+export function isResearchOnly(row) {
+    let meta = null;
+    try { meta = row.writer_meta ? JSON.parse(row.writer_meta) : null; } catch { meta = null; }
+    // Songs from before corpus provenance existed were all written from the built-in lines.
+    const own = meta?.publication ?? (meta?.corpus && meta.corpus !== 'builtin' ? 'research-only' : 'allowed');
+    return own !== 'allowed' || corpusPublication() !== 'allowed';
+}
+
 export function updateSong(id, userId, patch) {
     const row = ownSong(id, userId);
     if (typeof patch.title === 'string') {
@@ -143,6 +152,7 @@ export function updateSong(id, userId, patch) {
             if (row.status !== 'ready') throw new UserError('Only finished songs can be published.');
             const user = db.prepare('SELECT handle FROM users WHERE id = ?').get(userId);
             if (!user.handle) throw new UserError('Pick a handle before publishing.', 428);
+            if (isResearchOnly(row)) throw new UserError('This song was written from a research-only lyric corpus and can’t be published.', 403);
         }
         db.prepare('UPDATE songs SET is_public = ?, published_at = COALESCE(published_at, ?) WHERE id = ?')
             .run(patch.isPublic ? 1 : 0, patch.isPublic ? Date.now() : null, id);
@@ -306,9 +316,11 @@ async function runBatch(batchId, job) {
         });
     }
     const instrumental = parent ? Boolean(parent.instrumental) : job.instrumental;
+    // A remix inherits its parent's publication class; anything without a class is research-only.
+    const publication = parent ? (isResearchOnly(parent) ? 'research-only' : 'allowed') : (plan.lyrics_info?.publication || 'research-only');
     const writerMeta = plan.lyrics_info
-        ? JSON.stringify({ source: plan.source, ...plan.lyrics_info })
-        : JSON.stringify({ source: plan.source || (parent ? 'remix' : job.lyrics ? 'user' : 'template') });
+        ? JSON.stringify({ source: plan.source, ...plan.lyrics_info, publication })
+        : JSON.stringify({ source: plan.source || (parent ? 'remix' : job.lyrics ? 'user' : 'template'), publication });
     for (const t of takes) {
         setStatus(t.id, 'generating', {
             title: plan.title,
@@ -320,12 +332,13 @@ async function runBatch(batchId, job) {
     }
 
     // 2. Render each take.
-    await Promise.all(takes.map((t) => renderTake(t, plan, { instrumental, parent, remixStrength: job.remixStrength })));
+    const localOnly = publication !== 'allowed' || corpusPublication() !== 'allowed';
+    await Promise.all(takes.map((t) => renderTake(t, plan, { instrumental, parent, remixStrength: job.remixStrength, localOnly })));
 }
 
-async function renderTake(take, plan, { instrumental, parent, remixStrength }) {
+async function renderTake(take, plan, { instrumental, parent, remixStrength, localOnly }) {
     const wantsVocals = !instrumental && Boolean(plan.lyrics.trim());
-    const { provider, vocals } = chooseProvider({ wantsVocals, remix: Boolean(parent) });
+    const { provider, vocals } = chooseProvider({ wantsVocals, remix: Boolean(parent), localOnly });
     const prompt = vocals ? plan.sound_prompt : `${plan.sound_prompt.replace(/[.\s]+$/, '')}. Instrumental.`;
     let duration = take.duration;
     if (provider.name === 'demo') duration = Math.min(duration, config.demoMaxDuration);
