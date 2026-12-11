@@ -18,10 +18,11 @@ let cached = null;
 export function generationCorpus() {
     const spec = config.lyricsCorpus;
     const policy = config.lyricsContentPolicy;
-    if (cached?.spec !== spec || cached?.policy !== policy) {
-        const corpus = loadCorpus(spec, { mcflowDir: config.mcflowDir });
+    const rightsKey = `${config.publicationTerritory}|${config.rightsRegistry}`;
+    if (cached?.spec !== spec || cached?.policy !== policy || cached?.rightsKey !== rightsKey) {
+        const corpus = loadCorpus(spec, { mcflowDir: config.mcflowDir, territory: config.publicationTerritory, rightsRegistry: config.rightsRegistry || undefined });
         const base = cached?.spec === spec ? cached.basePool : buildCompositionPool(corpus.rawLines);
-        cached = { spec, policy, corpus, basePool: base, pool: filterPool(base, policy) };
+        cached = { spec, policy, rightsKey, corpus, basePool: base, pool: filterPool(base, policy) };
     }
     return cached;
 }
@@ -33,6 +34,12 @@ export function generationCorpus() {
  */
 export function corpusPublication() {
     return generationCorpus().corpus.publication || 'research-only';
+}
+
+/** The obligations a song inherits from its corpus: licence of the output and attribution list. */
+export function corpusRightsInfo(corpus = generationCorpus().corpus) {
+    const r = corpus.rights || {};
+    return { publication: r.publication || 'research-only', licenses: r.licenses || [], output_license: r.output_license || null, attribution: r.attribution || [], registry_sha256: r.registry_sha256 || null, territory: r.territory || null };
 }
 
 /** Sections sized to the song length (about 2 sections per minute). */
@@ -119,6 +126,7 @@ export async function planSong(input = {}) {
             corpus_sha256: corpus.sha256,
             corpus_lines: corpus.lines,
             publication: corpus.publication || 'research-only',
+            rights: corpusRightsInfo(corpus),
             content_policy: config.lyricsContentPolicy,
         },
     };

@@ -154,6 +154,13 @@ function cardHtml(s, { withAuthor = false } = {}) {
     </div>`;
 }
 
+// Licence obligations inherited from the generation corpus (server/songs.js toClient: credits).
+function creditsHtml(c) {
+    if (!c || (!c.attribution?.length && !c.output_license)) return '';
+    const items = (c.attribution || []).map((a) => `${a.url ? `<a href="${esc(a.url)}" rel="noopener" target="_blank">${esc(a.title)}</a>` : esc(a.title)} by ${esc(a.author)} (${esc(a.license)})`);
+    return `<p class="section-meta credits">Lyrics recombined from: ${items.join('; ') || 'see licence'}${c.output_license ? `. These lyrics are licensed ${esc(c.output_license.toUpperCase())}.` : ''}</p>`;
+}
+
 function lyricsHtml(text, analysis) {
     // Section markers become small headings; blank lines around them collapse into the heading's margin.
     // With an analysis, words in the same rhyme family share a highlight color.
@@ -756,7 +763,7 @@ async function renderSong(id) {
                 <section>
                     <div class="section-head lyrics-head"><h2 class="section-title">${s.instrumental ? 'Instrumental' : 'Lyrics'}</h2>
                         ${!s.instrumental && s.lyrics ? `<button class="pill pill-soft pill-sm" id="rhymeToggle" aria-pressed="${Boolean(state.showRhymes)}">Rhymes</button>` : ''}</div>
-                    ${s.instrumental || !s.lyrics ? `<p class="section-meta">${s.status === 'writing' ? 'Writing…' : 'No lyrics on this one.'}</p>` : `<div class="lyrics" id="songLyrics">${lyricsHtml(s.lyrics, state.showRhymes ? state.analyses.get(s.id) : null)}</div><p class="section-meta" id="rhymeLegend"></p>`}
+                    ${s.instrumental || !s.lyrics ? `<p class="section-meta">${s.status === 'writing' ? 'Writing…' : 'No lyrics on this one.'}</p>` : `<div class="lyrics" id="songLyrics">${lyricsHtml(s.lyrics, state.showRhymes ? state.analyses.get(s.id) : null)}</div><p class="section-meta" id="rhymeLegend"></p>${creditsHtml(s.credits)}`}
                 </section>
                 <aside>
                     ${siblings.length ? `<h2 class="section-title">Other take${siblings.length > 1 ? 's' : ''}</h2><div class="library list takes">${siblings.map((x) => cardHtml(x)).join('')}</div><div style="height:28px"></div>` : ''}

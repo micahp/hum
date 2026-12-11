@@ -39,6 +39,10 @@ export const config = {
     lyricsCorpus: env.LYRICS_CORPUS || 'builtin',
     // Generation-time content policy (lyrics/content.js): slurs | off. Corpora on disk stay unfiltered.
     lyricsContentPolicy: env.LYRICS_CONTENT_POLICY || 'slurs',
+    // Where published songs are offered (e.g. US). Territory-limited licences (public-domain-us) are
+    // publishable only when this matches. Unset = no territory-limited source is publishable.
+    publicationTerritory: env.PUBLICATION_TERRITORY || null,
+    rightsRegistry: env.RIGHTS_REGISTRY || null,
     mcflowDir: path.resolve(root, env.MCFLOW_DIR || path.join('data', 'mcflow', 'Humdrum')),
 
     // Demo synth output is capped so local dev stays snappy.

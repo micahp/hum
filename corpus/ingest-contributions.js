@@ -8,8 +8,8 @@
 // when any submission: names an unknown grant or licence; has a grant_sha256 that is not the sha of
 // the grant text; lacks any attestation; has lyrics without line breaks (fewer than 4 lines, or a
 // line over 40 words); duplicates another song's text; or is the example file.
-// Rights strings start with the grant id, so lyrics/corpus.js classes them: contributor-grant and
-// cc0 / cc-by are publishable; cc-by-nc and anything else stay research-only.
+// Each row records `license` (the grant or licence id). Publication is decided by lyrics/rights.js from
+// the reviewed registry entry for `contributor:*` (corpus/rights-review.json), never by this script.
 import fs from 'node:fs';
 import path from 'node:path';
 import { CORPORA, REPO, sha256, writeJsonl } from './lib.js';
@@ -49,7 +49,7 @@ export function buildRows(subs, { withdrawn = new Set() } = {}) {
             const id = `${sub.contributor_id}-${String(i + 1).padStart(3, '0')}`;
             seen.set(h, id);
             rows.push({
-                song_id: id, lyrics: text, source: `contributor:${sub.contributor_id}`,
+                song_id: id, lyrics: text, source: `contributor:${sub.contributor_id}`, license: sub.grant,
                 usage_rights: `${sub.grant}; consent ${sub.consent_date}; publish_source=${sub.publish_source === true}`,
                 title: s.title, artist: sub.credit || 'anonymous', genre: s.genre || null, year: s.year || null,
                 quotes: s.quotes || [], line_breaks: 'source', grant_sha256: sub.grant_sha256 || null, text_sha256: h,

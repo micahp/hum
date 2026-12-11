@@ -84,6 +84,7 @@ export function toClient(row, viewerId) {
         author: row.author || null,
         mine: row.user_id === viewerId,
         writerMeta: row.writer_meta ? JSON.parse(row.writer_meta) : null,
+        credits: creditsOf(row),
         createdAt: row.created_at,
     };
 }
@@ -131,13 +132,28 @@ function ownSong(id, userId) {
     return row;
 }
 
-/** Research-only: the song's own provenance says so, or the server is in research mode now. */
+const metaOf = (row) => { try { return row.writer_meta ? JSON.parse(row.writer_meta) : null; } catch { return null; } };
+
+/** Licence obligations a song carries (attribution, output licence); null when none. */
+export function creditsOf(row) {
+    const r = metaOf(row)?.rights;
+    if (!r || (!r.attribution?.length && !r.output_license)) return null;
+    return { attribution: r.attribution || [], output_license: r.output_license || null };
+}
+
+/**
+ * Research-only unless ALL hold: the song's own provenance says 'allowed'; a song composed from a
+ * non-builtin corpus carries reviewed rights metadata (rights.publication 'allowed', from
+ * lyrics/rights.js); and the server is not in research mode now. A song made before reviewed rights
+ * existed from a jsonl corpus has no rights block, so it fails closed.
+ */
 export function isResearchOnly(row) {
-    let meta = null;
-    try { meta = row.writer_meta ? JSON.parse(row.writer_meta) : null; } catch { meta = null; }
+    const meta = metaOf(row);
     // Songs from before corpus provenance existed were all written from the built-in lines.
     const own = meta?.publication ?? (meta?.corpus && meta.corpus !== 'builtin' ? 'research-only' : 'allowed');
-    return own !== 'allowed' || corpusPublication() !== 'allowed';
+    const fromCorpus = meta?.corpus && meta.corpus !== 'builtin';
+    const reviewed = !fromCorpus || meta?.rights?.publication === 'allowed';
+    return own !== 'allowed' || !reviewed || corpusPublication() !== 'allowed';
 }
 
 export function updateSong(id, userId, patch) {
@@ -318,9 +334,12 @@ async function runBatch(batchId, job) {
     const instrumental = parent ? Boolean(parent.instrumental) : job.instrumental;
     // A remix inherits its parent's publication class; anything without a class is research-only.
     const publication = parent ? (isResearchOnly(parent) ? 'research-only' : 'allowed') : (plan.lyrics_info?.publication || 'research-only');
+    // A remix keeps its parent's lyrics, so it keeps the parent's corpus provenance and obligations.
+    const parentMeta = parent ? metaOf(parent) : null;
+    const inherited = parentMeta ? { corpus: parentMeta.corpus, corpus_sha256: parentMeta.corpus_sha256, rights: parentMeta.rights } : {};
     const writerMeta = plan.lyrics_info
-        ? JSON.stringify({ source: plan.source, ...plan.lyrics_info, publication })
-        : JSON.stringify({ source: plan.source || (parent ? 'remix' : job.lyrics ? 'user' : 'template'), publication });
+        ? JSON.stringify({ source: plan.source, ...plan.lyrics_info, ...inherited, publication })
+        : JSON.stringify({ source: plan.source || (parent ? 'remix' : job.lyrics ? 'user' : 'template'), ...inherited, publication });
     for (const t of takes) {
         setStatus(t.id, 'generating', {
             title: plan.title,

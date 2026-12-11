@@ -1,0 +1,192 @@
+{
+  "_about": "Reviewed rights per corpus source (lyrics/rights.js). Only status approved with approved_by and approved_on makes a source publishable. Agent reviews are proposed. MCFlow is never listed: research-only.",
+  "reviews": [
+    {
+      "source": "gutenberg:16455",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/16455",
+        "book first published 1890 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:21300",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/21300",
+        "book first published 1916 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:21723",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/21723",
+        "book first published 1919 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:27195",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/27195",
+        "book first published 1922 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:35592",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/35592",
+        "book first published 1912 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:48494",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/48494",
+        "book first published 1866 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:49628",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/49628",
+        "book first published 1861 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:49629",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/49629",
+        "book first published 1860 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "gutenberg:50041",
+      "license": "public-domain-us",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent, 2026-12-10/11",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://www.gutenberg.org/ebooks/50041",
+        "book first published 1860 (US publication before 1931)",
+        "Project Gutenberg header, footer and trademark removed at ingest (corpus/ingest-gutenberg.js)"
+      ],
+      "notes": "US public domain only. Not cleared for other territories (author life+70 not checked)."
+    },
+    {
+      "source": "uva-pdsa",
+      "license": "cc0-1.0",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://doi.org/10.18130/V3/C4RD06 (Dataverse licence field CC0 1.0)"
+      ],
+      "notes": "Loader refuses this corpus anyway: no lyric line breaks."
+    },
+    {
+      "source": "jamendolyrics:*",
+      "license_from_row": true,
+      "allowed_row_licenses": [
+        "cc-by-3.0",
+        "cc-by-4.0",
+        "cc-by-sa-3.0",
+        "cc-by-sa-4.0"
+      ],
+      "status": "rejected",
+      "proposed_by": "claude-opus-5-5 agent",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "https://github.com/f90/jamendolyrics LICENSE: lyrics under per-song CC licences (LicenseType column)"
+      ],
+      "notes": "Rows carry no licence version; each needs its Jamendo track page read and a license field added before review."
+    },
+    {
+      "source": "contributor:*",
+      "license_from_row": true,
+      "allowed_row_licenses": [
+        "contributor-grant-v1",
+        "cc0-1.0",
+        "cc-by-4.0",
+        "cc-by-sa-4.0"
+      ],
+      "grant_sha256": "daa71714c8dc98deef92f396ac7fadec6653c0f81a79a1faa2ae60b6b17c7d41",
+      "status": "proposed",
+      "proposed_by": "claude-opus-5-5 agent",
+      "proposed_on": "2026-12-11",
+      "approved_by": null,
+      "approved_on": null,
+      "evidence": [
+        "corpus/contributions/GRANT-v1.md"
+      ],
+      "notes": "Grant text needs owner (and ideally legal) approval before any contribution is publishable."
+    }
+  ]
+}

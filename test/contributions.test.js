@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { validateSubmission, buildRows } from '../corpus/ingest-contributions.js';
-import { publicationFor } from '../lyrics/corpus.js';
+import { corpusRights } from '../lyrics/rights.js';
 import { sha256 } from '../corpus/lib.js';
 
 const grantSha = sha256(fs.readFileSync(new URL('../corpus/contributions/GRANT-v1.md', import.meta.url)));
@@ -28,7 +28,11 @@ test('contributor rows: withdrawal removes, duplicates refused, rights class fol
     assert.match(buildRows([a, b]).errs[0], /duplicates/);
     assert.equal(buildRows([a, b], { withdrawn: new Set(['c-test-0001']) }).rows.length, 1);
     const rows = buildRows([a]).rows;
-    assert.equal(publicationFor(rows.map((r) => r.usage_rights)), 'allowed');
+    const review = (status) => ({ reviews: [{ source: 'contributor:*', license_from_row: true, allowed_row_licenses: ['contributor-grant-v1', 'cc-by-4.0'], grant_sha256: grantSha, status, approved_by: status === 'approved' ? 'Owner' : null, approved_on: status === 'approved' ? '2026-12-11' : null }] });
+    assert.equal(corpusRights(rows, { registry: review('approved') }).publication, 'allowed');
+    assert.equal(corpusRights(rows, { registry: review('proposed') }).publication, 'research-only', 'grant not yet approved');
+    const forged = rows.map((r) => ({ ...r, grant_sha256: 'x' }));
+    assert.equal(corpusRights(forged, { registry: review('approved') }).publication, 'research-only');
     const nc = buildRows([{ file: 'c', sub: good({ grant: 'cc-by-nc-4.0' }) }]).rows;
-    assert.equal(publicationFor(nc.map((r) => r.usage_rights)), 'research-only');
+    assert.equal(corpusRights(nc, { registry: review('approved') }).publication, 'research-only');
 });

@@ -21,7 +21,7 @@ process.env.DEMO_MAX_DURATION = '5';
 const { createApp } = await import('../server/app.js');
 const { idle } = await import('../server/songs.js');
 const { chooseProvider } = await import('../server/providers/index.js');
-const { publicationFor } = await import('../lyrics/corpus.js');
+const { corpusRights } = await import('../lyrics/rights.js');
 
 let server;
 let base;
@@ -43,11 +43,20 @@ const call = (() => {
     };
 })();
 
-test('publication class is an allow-list: unknown or research rights fail closed', () => {
-    assert.equal(publicationFor(['public-domain-us (1922)', 'CC0-1.0', 'CC-BY-4.0']), 'allowed');
-    assert.equal(publicationFor(['public-domain-us', 'research-only: x']), 'research-only');
-    assert.equal(publicationFor(['publc-domain typo']), 'research-only');
-    assert.equal(publicationFor([]), 'research-only');
+test('publication needs an approved review: licence strings and proposed reviews fail closed', () => {
+    const reg = { reviews: [
+        { source: 'pd', license: 'public-domain-us', status: 'approved', approved_by: 'X', approved_on: '2026-12-11' },
+        { source: 'cc', license: 'cc-by-4.0', status: 'proposed' },
+        { source: 'nc', license: 'cc-by-nc-4.0', status: 'approved', approved_by: 'X', approved_on: '2026-12-11' },
+        { source: 'by', license: 'cc-by-4.0', status: 'approved', approved_by: 'X', approved_on: '2026-12-11' },
+    ] };
+    assert.equal(corpusRights([{ source: 'pd' }], { registry: reg, territory: 'US' }).publication, 'allowed');
+    assert.equal(corpusRights([{ source: 'pd' }], { registry: reg }).publication, 'research-only', 'territory undeclared');
+    assert.equal(corpusRights([{ source: 'cc', artist: 'a', title: 't', url: 'u' }], { registry: reg }).publication, 'research-only', 'proposed review');
+    assert.equal(corpusRights([{ source: 'nc', artist: 'a', title: 't', url: 'u' }], { registry: reg }).publication, 'research-only', 'non-commercial');
+    assert.equal(corpusRights([{ source: 'by', artist: 'a', title: 't' }], { registry: reg }).publication, 'research-only', 'attribution incomplete');
+    assert.equal(corpusRights([{ source: 'unknown' }], { registry: reg }).publication, 'research-only');
+    assert.equal(corpusRights([], { registry: reg }).publication, 'research-only');
 });
 
 test('localOnly wins over AUDIO_PROVIDER and keys', () => {
