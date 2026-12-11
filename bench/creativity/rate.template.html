@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar ratings</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1b1b1b;background:#fafaf7}
+h1{font-size:20px}.ctx{color:#555;font-size:14px}.bar{font-size:20px;margin:12px 0;padding:12px;background:#fff;border:1px solid #ddd;border-radius:6px}
+.dim{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.dim b{width:110px}.dim label{padding:6px 10px;border:1px solid #ccc;border-radius:4px;cursor:pointer}
+.dim input{display:none}.dim input:checked+span{font-weight:700}.dim label:has(input:checked){background:#1b1b1b;color:#fff}
+button{font-size:16px;padding:10px 16px;margin:6px 6px 0 0}.help{font-size:14px;color:#444}#prog{font-size:14px}
+</style></head><body>
+<h1>Rate single rap bars</h1>
+<p class="help">Each bar was written to express a given relationship and to end on a rhyme of a given word. You do not know who or what wrote it.
+Score 1 (poor) to 5 (excellent) on each line separately. <b>grammar</b>: is it well-formed English (rap licence allowed)? <b>fidelity</b>: does it express the given relationship?
+<b>aptness</b>: is the comparison fitting and illuminating? <b>originality</b>: is it fresh, not stock? <b>flow</b>: could it be rapped naturally?</p>
+<p><label>Your name or initials: <input id="rater" required></label></p>
+<div id="prog"></div><div id="card"></div>
+<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Download votes</button></p>
+<script>
+const ROUND='__ROUND__', DIMS=__DIMS__, ITEMS=__ITEMS__;
+const store='rate-'+ROUND; const st=JSON.parse(localStorage.getItem(store)||'{"i":0,"votes":{},"ballot":null}');
+if(!st.ballot) st.ballot=ROUND+'-'+Math.random().toString(36).slice(2,10);
+const save=()=>localStorage.setItem(store,JSON.stringify(st));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){const x=ITEMS[st.i];const v=st.votes[x.item]||{};
+document.getElementById('prog').textContent=`Item ${st.i+1} of ${ITEMS.length}`;
+document.getElementById('card').innerHTML=`<div class="ctx">Relationship: <b>${esc(x.context.tenor)}</b> as <b>${esc(x.context.vehicle)}</b>; shared ground: ${esc(x.context.ground)}. Rhyme target: "${esc(x.context.rhyme_anchor)}".</div><div class="bar">${esc(x.text)}</div>`+
+DIMS.map(d=>`<div class="dim"><b>${d}</b>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${d}" value="${n}" ${v[d]==n?'checked':''}><span>${n}</span></label>`).join('')}</div>`).join('');
+document.querySelectorAll('#card input').forEach(el=>el.onchange=()=>{(st.votes[x.item]??={})[el.name]=Number(el.value);save();});
+document.getElementById('dl').hidden=!(Object.keys(st.votes).length===ITEMS.length&&ITEMS.every(it=>DIMS.every(d=>st.votes[it.item]?.[d])));}
+document.getElementById('next').onclick=()=>{const x=ITEMS[st.i];if(!DIMS.every(d=>st.votes[x.item]?.[d])){alert('Score every line first.');return;}if(st.i<ITEMS.length-1)st.i++;save();render();};
+document.getElementById('prev').onclick=()=>{if(st.i>0)st.i--;save();render();};
+document.getElementById('dl').onclick=()=>{const rater=document.getElementById('rater').value.trim();if(!rater){alert('Enter your name or initials.');return;}
+const b={round_id:ROUND,ballot_id:st.ballot,rater,submitted_at:new Date().toISOString(),votes:ITEMS.map(it=>({item:it.item,...st.votes[it.item]}))};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`votes-${rater.replace(/\W+/g,'_')}.json`;a.click();};
+render();
+</script></body></html>

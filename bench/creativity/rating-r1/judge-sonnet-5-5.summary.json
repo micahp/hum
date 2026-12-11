@@ -1,0 +1,38 @@
+{
+  "judge": "claude-sonnet-5-5",
+  "caveat": "LLM diagnostic only; same model family as the Opus reference; not evidence of quality",
+  "systems": {
+    "ref:claude-opus-5-5": {
+      "n": 20,
+      "grammar": 3.7,
+      "fidelity": 4.15,
+      "aptness": 4.25,
+      "originality": 3.8,
+      "flow": 3.6
+    },
+    "realize:compat[oracle]": {
+      "n": 20,
+      "grammar": 3.25,
+      "fidelity": 3.9,
+      "aptness": 3.7,
+      "originality": 2.5,
+      "flow": 3.25
+    },
+    "ngram[none]": {
+      "n": 11,
+      "grammar": 1.45,
+      "fidelity": 2.36,
+      "aptness": 2.45,
+      "originality": 1.45,
+      "flow": 1.73
+    },
+    "realize:legacy[oracle]": {
+      "n": 20,
+      "grammar": 1.8,
+      "fidelity": 2.75,
+      "aptness": 2.7,
+      "originality": 1.65,
+      "flow": 2.1
+    }
+  }
+}

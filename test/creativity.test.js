@@ -55,3 +55,18 @@ test('n-gram baseline keeps required words in order and ends on a rhyme', () => 
     assert.match(r.text.toLowerCase(), /night.*like a river/);
     assert.ok(r.rhyme.score > 0.5, JSON.stringify(r));
 });
+
+test('rating tally refuses bad ballots and excludes repeats from means', async () => {
+    const { tallyRatings, validateRatingBallots } = await import('../bench/creativity/tally-ratings.js');
+    const dims = ['grammar', 'fidelity'];
+    const key = { round_id: 'r', dims, min_raters_for_claims: 3, pending: [], items: { i1: { family: 'd01', system: 'A', repeat_of: null }, i2: { family: 'd01', system: 'B', repeat_of: null }, r1: { family: 'd01', system: 'A', repeat_of: 'i1' } } };
+    const ballot = (rater, id, a, b, rep) => ({ round_id: 'r', ballot_id: id, rater, votes: [{ item: 'i1', grammar: a, fidelity: a }, { item: 'i2', grammar: b, fidelity: b }, { item: 'r1', grammar: rep, fidelity: rep }] });
+    assert.match(validateRatingBallots(key, [ballot('x', '1', 5, 1, 5), ballot('X', '2', 5, 1, 5)]).join(), /rater already submitted/);
+    assert.match(validateRatingBallots(key, [ballot('x', '1', 5, 1, 5), ballot('y', '1', 5, 1, 5)]).join(), /duplicate ballot_id/);
+    assert.match(validateRatingBallots(key, [{ ...ballot('x', '1', 5, 1, 5), round_id: 'old' }]).join(), /is not r/);
+    assert.match(validateRatingBallots(key, [ballot('x', '1', 6, 1, 5)]).join(), /integer 1-5/);
+    const t = tallyRatings(key, [ballot('x', '1', 5, 1, 1)]);
+    assert.equal(t.systems.A.grammar.mean, 5, 'repeat leaked into the mean');
+    assert.equal(t.claims_allowed, false);
+    assert.equal(t.consistency[0].within_one_point, 0);
+});

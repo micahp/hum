@@ -1,0 +1,463 @@
+{
+  "round_id": "c03c08-r1-9805c8fb1e",
+  "created_at": "2026-12-11T21:43:06.400Z",
+  "split": "dev",
+  "task": "T3",
+  "dims": [
+    "grammar",
+    "fidelity",
+    "aptness",
+    "originality",
+    "flow"
+  ],
+  "systems": [
+    "realize:legacy[oracle]",
+    "realize:compat[oracle]",
+    "ngram[none]",
+    "ref:claude-opus-5-5"
+  ],
+  "pending": [
+    "ref:gpt-6.2-high"
+  ],
+  "missing": [
+    {
+      "family": "d03",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d07",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d08",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d13",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d14",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d16",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d17",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d18",
+      "system": "ngram[none]"
+    },
+    {
+      "family": "d19",
+      "system": "ngram[none]"
+    }
+  ],
+  "inputs": {
+    "dev_families": "fe303865416d0b846323cc4f05dfba563bd50816bec1f5eec49046edc91d1dc0",
+    "pilot_results": "b27c6c005a2943359ecf9fc039952e554a5985b250d0a09098d129595dbe1062",
+    "ref:claude-opus-5-5": "cac3f914c3aa7426404d96f5d5f7642a23aee5da23ec8b2c1323315e40a5ba3e"
+  },
+  "min_raters_for_claims": 3,
+  "items": {
+    "i001": {
+      "family": "d03",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i002": {
+      "family": "d12",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i003": {
+      "family": "d10",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i004": {
+      "family": "d04",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i005": {
+      "family": "d11",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i006": {
+      "family": "d11",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i007": {
+      "family": "d16",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i008": {
+      "family": "d16",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i009": {
+      "family": "d15",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i010": {
+      "family": "d12",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i011": {
+      "family": "d06",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i012": {
+      "family": "d09",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i013": {
+      "family": "d20",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i014": {
+      "family": "d03",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i015": {
+      "family": "d05",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i016": {
+      "family": "d09",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i017": {
+      "family": "d08",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i018": {
+      "family": "d05",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i019": {
+      "family": "d18",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i020": {
+      "family": "d13",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i021": {
+      "family": "d20",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i022": {
+      "family": "d15",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i023": {
+      "family": "d15",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i024": {
+      "family": "d11",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i025": {
+      "family": "d07",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i026": {
+      "family": "d09",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i027": {
+      "family": "d14",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i028": {
+      "family": "d06",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i029": {
+      "family": "d01",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i030": {
+      "family": "d20",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i031": {
+      "family": "d17",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i032": {
+      "family": "d16",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i033": {
+      "family": "d02",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i034": {
+      "family": "d01",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i035": {
+      "family": "d15",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i036": {
+      "family": "d14",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i037": {
+      "family": "d07",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i038": {
+      "family": "d10",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i039": {
+      "family": "d19",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i040": {
+      "family": "d12",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i041": {
+      "family": "d06",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i042": {
+      "family": "d11",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i043": {
+      "family": "d01",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i044": {
+      "family": "d10",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i045": {
+      "family": "d07",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i046": {
+      "family": "d04",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i047": {
+      "family": "d02",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i048": {
+      "family": "d02",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i049": {
+      "family": "d17",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i050": {
+      "family": "d12",
+      "system": "ngram[none]",
+      "repeat_of": null
+    },
+    "i051": {
+      "family": "d04",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i052": {
+      "family": "d14",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i053": {
+      "family": "d17",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i054": {
+      "family": "d08",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i055": {
+      "family": "d05",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i056": {
+      "family": "d06",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i057": {
+      "family": "d04",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i058": {
+      "family": "d19",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i059": {
+      "family": "d18",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i060": {
+      "family": "d03",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i061": {
+      "family": "d18",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i062": {
+      "family": "d13",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i063": {
+      "family": "d19",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i064": {
+      "family": "d05",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i065": {
+      "family": "d09",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i066": {
+      "family": "d08",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i067": {
+      "family": "d10",
+      "system": "realize:compat[oracle]",
+      "repeat_of": null
+    },
+    "i068": {
+      "family": "d13",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": null
+    },
+    "i069": {
+      "family": "d20",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i070": {
+      "family": "d02",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "i071": {
+      "family": "d01",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": null
+    },
+    "r001": {
+      "family": "d03",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": "i001"
+    },
+    "r002": {
+      "family": "d15",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": "i009"
+    },
+    "r003": {
+      "family": "d08",
+      "system": "realize:compat[oracle]",
+      "repeat_of": "i017"
+    },
+    "r004": {
+      "family": "d07",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": "i025"
+    },
+    "r005": {
+      "family": "d02",
+      "system": "realize:compat[oracle]",
+      "repeat_of": "i033"
+    },
+    "r006": {
+      "family": "d06",
+      "system": "ref:claude-opus-5-5",
+      "repeat_of": "i041"
+    },
+    "r007": {
+      "family": "d17",
+      "system": "realize:compat[oracle]",
+      "repeat_of": "i049"
+    },
+    "r008": {
+      "family": "d04",
+      "system": "realize:legacy[oracle]",
+      "repeat_of": "i057"
+    }
+  }
+}

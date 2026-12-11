@@ -1,0 +1,34 @@
+{
+  "note": "mean share of 4-grams found; any_pd = share of bars with at least one PD 4-gram; relation_3gram = share of 3-grams copied from the supplied oracle relation text",
+  "pd_4grams": 2393809,
+  "systems": {
+    "ref:claude-opus-5-5": {
+      "n": 20,
+      "pd": 0,
+      "example": 0.016,
+      "any_pd": 0,
+      "relation_3gram": 0.02
+    },
+    "realize:compat[oracle]": {
+      "n": 20,
+      "pd": 0.013,
+      "example": 0.005,
+      "any_pd": 0.05,
+      "relation_3gram": 0.178
+    },
+    "ngram[none]": {
+      "n": 11,
+      "pd": 0.214,
+      "example": 0,
+      "any_pd": 0.82,
+      "relation_3gram": 0
+    },
+    "realize:legacy[oracle]": {
+      "n": 20,
+      "pd": 0,
+      "example": 0,
+      "any_pd": 0,
+      "relation_3gram": 0.021
+    }
+  }
+}

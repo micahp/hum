@@ -15,13 +15,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { realize, VARIANTS, REALIZE_VERSION, rhymeAgainst, syllables } from '../../lyrics/realize.js';
+import { realize, VARIANTS, REALIZE_VERSION } from '../../lyrics/realize.js';
 import { discoverInventory, discoverGloss, DISCOVER_VERSION } from '../../lyrics/discover.js';
 import { trainTrigram, loadTrainingTexts, generateConstrained, NGRAM_VERSION } from '../../lyrics/ngram.js';
 import { composeConcept } from '../../lyrics/concept.js';
 import { loadWordNet } from '../../lyrics/wordnet.js';
 import { makeMorph } from '../../lyrics/morph.js';
-import { lemmatize } from '../../lyrics/referential.js';
+import { measureLine, contentLemmas, oracleBag } from './metrics.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { values: args } = parseArgs({ options: { out: { type: 'string', default: path.join(root, 'bench/runs/creativity-dev1') }, seeds: { type: 'string', default: '3' }, k: { type: 'string', default: '64' }, 'no-ngram': { type: 'boolean', default: false } } });
@@ -45,7 +45,7 @@ if (!args['no-ngram']) {
     lm = trainTrigram([...loadTrainingTexts(lmFiles), ...songs]);
 }
 
-const IMPL = ['lyrics/realize.js', 'lyrics/discover.js', 'lyrics/ngram.js', 'lyrics/morph.js', 'lyrics/wordnet.js', 'lyrics/concept.js', 'lyrics/mappings.js', 'lyrics/rhyme.js', 'lyrics/phonetics.js', 'lyrics/referential.js', 'bench/creativity/run.js'];
+const IMPL = ['lyrics/realize.js', 'lyrics/discover.js', 'lyrics/ngram.js', 'lyrics/morph.js', 'lyrics/wordnet.js', 'lyrics/concept.js', 'lyrics/mappings.js', 'lyrics/rhyme.js', 'lyrics/phonetics.js', 'lyrics/referential.js', 'bench/creativity/run.js', 'bench/creativity/metrics.js'];
 const manifest = {
     pilot: 'C03/C08 dev pilot 1', split: 'dev', created_at: new Date().toISOString(), node_version: process.version,
     versions: { realize: REALIZE_VERSION, discover: DISCOVER_VERSION, ngram: NGRAM_VERSION },
@@ -61,29 +61,7 @@ const manifest = {
 };
 manifest.config_hash = sha(JSON.stringify({ ...manifest, created_at: null })).slice(0, 16);
 
-const contentLemmas = (s) => new Set((String(s || '').toLowerCase().match(/[a-z']+/g) || []).filter((w) => w.length > 3).map((w) => lemmatize(w) || w));
-const oracleBag = (f) => { const b = new Set(); for (const r of f.relations) for (const x of [r.ground, ...(r.correspondences || []).flat()]) for (const w of contentLemmas(x)) b.add(w); return b; };
-
-function measure(text, f, task) {
-    if (!text) return { produced: false };
-    const lw = contentLemmas(text);
-    const has = (term) => [...contentLemmas(term)].some((w) => lw.has(w)) || String(text).toLowerCase().includes(String(term).toLowerCase());
-    const bag = oracleBag(f);
-    const groundHit = [...lw].filter((w) => bag.has(w) && !contentLemmas(`${f.tenor} ${f.vehicle}`).has(w));
-    const syl = syllables(text);
-    const rh = rhymeAgainst(text, f.constraints.rhyme_anchor);
-    const ws = String(text).toLowerCase().match(/[a-z']+/g) || [];
-    return {
-        produced: true, syllables: syl,
-        syllables_in_window: syl >= f.constraints.syllables[0] && syl <= f.constraints.syllables[1],
-        syllable_error: syl < f.constraints.syllables[0] ? f.constraints.syllables[0] - syl : syl > f.constraints.syllables[1] ? syl - f.constraints.syllables[1] : 0,
-        rhyme_ok: rh.ok, rhyme_score: +rh.score.toFixed(3), rhyme_multi: +rh.multi.toFixed(3),
-        tenor_present: has(f.tenor), vehicle_present: has(f.vehicle),
-        oracle_ground_words: groundHit.length,
-        lm_logp_per_word: lm ? +(ws.reduce((s, w, i) => s + lm.logp(ws[i - 2] || '<s>', ws[i - 1] || '<s>', w), 0) / Math.max(1, ws.length)).toFixed(3) : null,
-        task,
-    };
-}
+const measure = (text, f, task) => measureLine(text, f, task, { lm });
 
 fs.mkdirSync(args.out, { recursive: true });
 const rows = [];
