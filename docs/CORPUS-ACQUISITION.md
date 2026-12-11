@@ -298,15 +298,27 @@ and the ladders in 6.3 were rebuilt. Item 2 is open: `heldout_valid` stays false
 
 ## 10. Update 2026-12-11: publication class, content policy, new sources
 
-### 10.1 Publication class (P0)
+### 10.1 Publication class (P0, tightened 2026-12-11 second audit)
 
-Each corpus now has a `publication` class from its rows' `usage_rights`, by an ALLOW-list
-(`PUBLISHABLE_RIGHTS` in `lyrics/corpus.js`): `public-domain*`, `cc0*`, `cc-by-N`, `cc-by-sa-N`,
-`contributor-grant*`. Every row must match, or the corpus is `research-only`. `builtin` is allowed;
-`mcflow-*` is research-only. The app (`server/songs.js`) refuses to publish a song made from a
-research-only corpus (HTTP 403) and renders its audio with the local demo provider only: no lyric
-text from a research-only corpus is sent to an external audio provider. Remixes inherit the class.
-Test: `test/research-guard.test.js`.
+Publication is decided by `lyrics/rights.js` (rights v2.0.0) from REVIEWED metadata in
+`corpus/rights-review.json`, never from a row's free-text `usage_rights` string. A corpus is publishable only if
+every row's `source` has a review with status `approved`, a named approver and a date; the licence permits
+publishing adaptations (no NC, no ND); and the row meets the licence's obligations:
+
+- CC BY / BY-SA and contributor grants: attribution (author, title, and a URL for CC). The attribution list is
+  stored with every song and shown with its lyrics (`credits`).
+- BY-SA: generated lyrics carry the share-alike licence (`output_license`; BY-SA 3.0 rows output 4.0).
+- Contributor grant: the row's `grant_sha256` equals the reviewed grant's hash.
+- `public-domain-us`: publishable only when the deployment sets `PUBLICATION_TERRITORY=US`.
+- Per-row licences (`license_from_row`): the row's `license` field must name the licence with its version.
+
+Status now: every review in the registry is `proposed` (agent-written) or `rejected` (JamendoLyrics: no licence
+versions). **No jsonl corpus is publishable until the owner approves a review.** `builtin` stays allowed; MCFlow
+is never listed. Songs made under the old prefix rule from a jsonl corpus have no reviewed rights block and now
+fail closed. The app still renders research-only songs with the local demo provider only, and remixes inherit
+the parent's corpus provenance and obligations. Tests: `test/research-guard.test.js`,
+`test/research-mode-e2e.test.js` (computational writer on, real corpus-derived output, remixes, configuration
+changes, territory; a mutation of the rights check or of remix inheritance makes them fail).
 
 ### 10.2 Corpora stay unfiltered; content controls act at generation time (P0)
 

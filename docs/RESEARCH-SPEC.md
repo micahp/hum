@@ -113,7 +113,7 @@ votes.
 
 - Git: branch `research/pre-referential-baseline` and tag `baseline-pre-referential-e0-e2`, both at `e982adf`.
   New work is on other branches. Do not merge to `main` until independently reviewed.
-- The composer (`lyrics/compose.js`) is frozen at that commit for the R0-R4 ablations (see `docs/REFERENTIAL-SPEC.md`).
+- The composer (`lyrics/compose.js`) is frozen at that commit. The R0-R4 semantic-scoring ablations designed in `docs/REFERENTIAL-SPEC.md` 9 need a composer change and are not run; the r1-r4 runs of 2026-12-11 are pool-view retrieval experiments (REFERENTIAL-SPEC 13).
 - Manifests, summaries, logs and the corpus comparison are committed in `bench/baselines/pre-referential-e0-e2/`.
   Full outputs (`results.jsonl`, `lyrics.md`) contain MCFlow lyric text, so they stay out of git:
   `data/baselines/pre-referential-e0-e2-runs.tar.gz` (sha256 in `ARCHIVE.sha256`), and every original
@@ -262,7 +262,8 @@ the MCFlow files or the fitted model's recorded split change, or if a held-out-o
   - Comparisons are now represented with both operands (tenor, vehicle, ground, mapping) and scored on
     an independently written and double-annotated set of 180 items. Test split: pair accuracy 0.57,
     mapping 0.22, nonsense recall 0.15.
-  - R1-R4 run as isolated, switchable pool-view conditions on the frozen composer, plus two
+  - r1-r4 ran as isolated, switchable POOL-VIEW RETRIEVAL experiments on the frozen composer (not the
+    semantic-scoring ablations of REFERENTIAL-SPEC 9, which remain unrun), plus two
     concept-first conditions, all on the same corpus, briefs, seeds and candidate budget. Theme
     retrieval raises gold theme coverage from 0.07 to 0.43 with structure and copying kept, but fails
     the preset exact-syllable limit narrowly. Isolated figurative retrieval does nothing for meaning.

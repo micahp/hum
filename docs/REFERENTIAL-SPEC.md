@@ -294,7 +294,7 @@ That is why R1 below has a retrieval half.
 
 ---
 
-## 9. R0-R4 controlled ablations (design; see section 13 for what was built and run)
+## 9. R0-R4 controlled ablations (DESIGN, not yet run; section 13 ran pool-view retrieval experiments, not this design)
 
 ### 9.1 Conditions
 
@@ -486,7 +486,13 @@ What it means:
 
 ---
 
-## 13. R1-R4 and concept-first experiments (2026-12-11)
+## 13. Pool-view retrieval experiments (r1-r4) and concept-first (2026-12-11)
+
+**Status (2026-12-11, after audit): the r1-r4 conditions below are pool-view RETRIEVAL experiments. They are
+NOT the semantic-scoring ablations designed in section 9: no meaning term was added to the composer's score, and
+R1a (score term only) was never run. A result here says what oversampling relevant corpus phrases does under the
+frozen composer; it does not say what a semantic score term would do. The section 9 design and its 9.4 gates stay
+open and unchanged.**
 
 ### 13.1 What was built, and how it differs from the section 9 design
 
@@ -581,7 +587,7 @@ lyric output is weak.
 
 ### 13.5 Generated examples (seed 0, brief meaning-01: "Growing up in Alief, leaving Houston, and realizing how much of your identity is tied to the city.")
 
-R0 and R1-R4 output is recombined MCFlow text and is not reproduced in this committed file; it is in
+R0 and r1-r4 output is recombined MCFlow text and is not reproduced in this committed file; it is in
 `bench/runs/X1-referential-concept/examples-meaning-01.txt`. In short: R0 has no brief word; r1-theme
 gets "grew up" and "grow"; r2-entity gets "Houston" twice and "city" (Houston occurs in MCFlow); no R
 condition produces "Alief" (absent from the corpus) or any comparison about the brief.
@@ -625,7 +631,7 @@ Failed examples (concept-first, seed 0):
 
 ### 13.6 What this says (and does not)
 
-- Retrieval from a fixed corpus (R1-R4) moves brief words into the song at no cost to structure or
+- Pool-view retrieval from a fixed corpus (r1-r4) moves brief words into the song at no cost to structure or
   copying, but it cannot produce a name or a comparison the corpus does not hold, and the judge rated
   its comparisons 0% about the brief. Isolated figurative retrieval (R4) does nothing for meaning.
 - Concept-first gets the brief's situation partly across (judge 1.0 of 2 vs 0.2 for R0), with no
