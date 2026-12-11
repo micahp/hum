@@ -1,0 +1,13 @@
+{
+  "n": 50,
+  "observed": 1,
+  "kappa": 1,
+  "disagreements": {},
+  "b_aptness_mean_by_a_label": {
+    "strained": 1.9,
+    "nonsensical": 1,
+    "apt_novel": 4.8,
+    "literal": 2,
+    "conventional": 3
+  }
+}
