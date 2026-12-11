@@ -206,6 +206,19 @@ the MCFlow files or the fitted model's recorded split change, or if a held-out-o
 - Is the 8-word / 5-word span rule right for lyrics? Calibrate it against human copy judgments on a sample.
 - Should the next cohort add an open-weight model, so the reference does not rest on one vendor?
 
+### 7.9 Workstreams B and C (separate specs)
+
+- **Corpus acquisition**: `docs/CORPUS-ACQUISITION.md`. Rights-clear ordered text found: 9 Project
+  Gutenberg song books, 1860 to 1922 (1,414 songs, 30,077 lines, US public domain). None is rap. Large
+  rap and modern lyric sets have no license from the rights holder. UVA PDSA is CC0 but has no line breaks,
+  so the loader refuses it. Nested ladders (`rap`, `mixed`, `nonrap`) separate size from composition; the
+  full scaling runs are not run yet.
+- **Referential grounding**: `docs/REFERENTIAL-SPEC.md`. Non-LLM baselines in `lyrics/referential.js`,
+  benchmarked on their own (`bench/referential/`). The gold set has one annotator, so it is a claim. The R0
+  measurement: subline covers 0.067 of test-brief themes and no named entities. Keyword extraction is not
+  the bottleneck; the corpus is (Alief and Houston are not in MCFlow, and about 1% of pool phrases hold any
+  brief theme). R1-R4 are designed, not built. The composer stays frozen.
+
 ---
 
 ## 6. Reproducible Commands
