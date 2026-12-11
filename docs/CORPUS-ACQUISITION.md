@@ -296,7 +296,57 @@ and the ladders in 6.3 were rebuilt. Item 2 is open: `heldout_valid` stays false
 3. Optional: pass through and record `line_breaks` so a corpus of rows without source line
    breaks (UVA PDSA) is refused or flagged instead of being loaded as one long line per verse.
 
-## 10. Files
+## 10. Update 2026-12-11: publication class, content policy, new sources
+
+### 10.1 Publication class (P0)
+
+Each corpus now has a `publication` class from its rows' `usage_rights`, by an ALLOW-list
+(`PUBLISHABLE_RIGHTS` in `lyrics/corpus.js`): `public-domain*`, `cc0*`, `cc-by-N`, `cc-by-sa-N`,
+`contributor-grant*`. Every row must match, or the corpus is `research-only`. `builtin` is allowed;
+`mcflow-*` is research-only. The app (`server/songs.js`) refuses to publish a song made from a
+research-only corpus (HTTP 403) and renders its audio with the local demo provider only: no lyric
+text from a research-only corpus is sent to an external audio provider. Remixes inherit the class.
+Test: `test/research-guard.test.js`.
+
+### 10.2 Corpora stay unfiltered; content controls act at generation time (P0)
+
+No corpus file is edited for content. `lyrics/content.js` filters the composition POOL when a
+song is generated (`LYRICS_CONTENT_POLICY`, default `slurs` in the app; `--content-policy`, default
+`off` in `bench/run.js`, recorded in the manifest and the config hash). The research files keep the
+historical text, including the slurs in the 1922 folk collections, so a measurement can always be
+made on the unfiltered source.
+
+### 10.3 Opt-in contributions from independent lyricists (P1)
+
+- Terms: `corpus/contributions/GRANT-v1.md`. The lyricist keeps copyright and grants storage,
+  generation, overlap measurement and publication of generated lyrics; the source text is published
+  only with `publish_source: true`. Withdrawal by `contributor_id` removes the rows at the next build.
+- Format: `corpus/contributions/example.json` (never ingested). Open licences also accepted:
+  `cc0-1.0`, `cc-by-4.0`, `cc-by-sa-4.0` (publishable) and `cc-by-nc-4.0` (research-only).
+- Validator and build: `node corpus/ingest-contributions.js <dir> [--withdrawn ids.txt]`. It refuses,
+  and writes nothing, on: unknown grant, grant hash not equal to the grant file's sha256, any missing
+  attestation, fewer than 4 lines or a line over 40 words (line breaks lost), duplicate text, or the
+  example file. Test: `test/contributions.test.js`.
+- Not done: no intake channel (form, email) and no contributions yet. Who collects them and how
+  identity is checked is a decision for the project owner.
+
+### 10.4 JamendoLyrics (contemporary, CC per song)
+
+Source: `github.com/f90/jamendolyrics` (master). 79 songs in 4 languages; the repo's MIT licence
+excludes the lyrics, which carry the song's CC licence (`LicenseType` column). Measured from the CSV:
+20 English songs, 13 of them NoDerivatives (`BY-ND`, `BY-NC-ND`). Ingested: the 7 English songs whose
+licence allows adaptation (2 BY, 1 BY-SA, 1 BY-NC, 3 BY-NC-SA), 347 lines with source line breaks,
+`data/corpora/jamendolyrics-en.jsonl` (sha256 `586636c3...`), by `corpus/ingest-jamendolyrics.js`.
+The CSV does not state the licence VERSION, so the rights strings carry none and the corpus loads
+as `research-only`. Promote a row only after reading the licence on its Jamendo track page. One
+song is hip-hop. It is too small to change any ladder; it is kept as a contemporary held-aside set.
+
+Searched and rejected (2026-12-11): Hugging Face rap and lyric scrapes (no licence from the rights
+holders), `lyric-to-3genre` (CC BY-NC on scraped text the uploader cannot license), LIND (LyricFind
+text under a signed agreement, CC BY-NC-ND), RapCor (CC BY 4.0, but French and Czech in the main,
+and full-text redistribution not confirmed).
+
+## 11. Files
 
 - `corpus/lib.js`: polite cached GET, jsonl writer with contract checks.
 - `corpus/ingest-gutenberg.js`: 9-book ingest with per-book split rules.
@@ -304,4 +354,6 @@ and the ladders in 6.3 were rebuilt. Item 2 is open: `heldout_valid` stays false
 - `corpus/export-mcflow.js`: MCFlow lyrics to jsonl (rap arm), local research use only.
 - `corpus/nested.js`, `corpus/build-nested.js`: nested subset builder and CLI.
 - `test/corpus-nested.test.js`: tests for the above.
+- `corpus/ingest-contributions.js`, `corpus/contributions/`: opt-in intake (10.3).
+- `corpus/ingest-jamendolyrics.js`: JamendoLyrics English non-ND ingest (10.4).
 - Data (gitignored): `data/corpora/*.jsonl`, `data/corpora/nested/`, `data/corpora/raw/`.
