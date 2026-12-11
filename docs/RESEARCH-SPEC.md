@@ -1,5 +1,17 @@
 # Sub-Line Computational Lyricism: Research Specification
 
+## 0. Research mission (2026-12-11)
+
+**Rap is the experimental environment. Computational linguistic creativity is the research subject. Hum is the research engine. Spitfire is the practical application.**
+
+Hum investigates computational linguistic creativity through explicit representation and joint optimization of phonological, prosodic, lexical, semantic, referential, cultural and discourse structures, using rap lyric composition as its primary experimental domain. The objective is to determine whether independently controllable linguistic mechanisms improve originality, creative expression, structural controllability and conceptual coherence relative to retrieval-based and general-purpose language generation systems.
+
+The original research question below remains an important subproblem; it is not the full mission. DeepBeat is a historical baseline, not an architectural destination. Contemporary LLMs and human lyricists are reference systems, and hybrid LLM-plus-explicit-constraint experiments may also establish useful results. The standalone Hum engine remains non-LLM. No architecture or priority claim is assumed.
+
+See [Computational Linguistic Creativity Benchmark](CREATIVITY-BENCHMARK.md) for the proposed task suite, escalating constraints, baselines, evaluation protocol, qualitative GPT-6.2 example and research gates. Existing results and preregistered gates remain unchanged. [Spitfire's product roadmap](SPITFIRE-ROADMAP.md) retains the narrow original-Spitfire-plus-DeepBeat PoC independently of this research.
+
+---
+
 ## 1. Research Question
 
 > **Does explicitly modeling sub-line phonological and prosodic graph structure improve form controllability, internal/mosaic rhyme topology, and structural transfer fidelity compared with line-level composition (Malmi et al., 2016) and compute-matched baselines — without relying on large language models?**
