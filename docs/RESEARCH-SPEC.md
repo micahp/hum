@@ -257,6 +257,9 @@ the MCFlow files or the fitted model's recorded split change, or if a held-out-o
   - Concept-first makes new comparisons about the brief and inserts names the corpus lacks; a blind
     judge rated 35% of its comparisons apt and about half its lines readable. It is promising for one
     more controlled step, not for replacing the composer. No knowledge graph was built.
+  - Nested ladders (all 12 rungs run): size from 1.3k to 20k lines barely changes structure and does
+    not raise meaning coverage (about 0.06 at every rung); composition (rap vs folk/popular/hymn at 5k
+    lines) changes rhyme density and copy rates more than size does. `docs/CORPUS-ACQUISITION.md` 11.
   - Structural scores, gold coverage and the judge's ratings are not evidence of good songwriting.
     Human votes on rounds 1 and 2 do not exist yet.
 

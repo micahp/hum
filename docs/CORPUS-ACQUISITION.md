@@ -267,7 +267,7 @@ seeds will take tens of minutes. Check load before running the full set.
 ## 8. Not done, by design
 
 - No MCFlow-style annotation was reconstructed for any new source.
-- The full scaling runs were not run.
+- The full scaling runs were not run at that date; they ran on 2026-12-11 (section 11).
 - Candidate Gutenberg books in section 3 were downloaded but not split; each needs its own
   title rule and a TOC check like section 5.
 
@@ -346,7 +346,51 @@ holders), `lyric-to-3genre` (CC BY-NC on scraped text the uploader cannot licens
 text under a signed agreement, CC BY-NC-ND), RapCor (CC BY 4.0, but French and Czech in the main,
 and full-text redistribution not confirmed).
 
-## 11. Files
+## 11. Ladder results (2026-12-11)
+
+All 12 rungs ran: `bench/run.js --corpus jsonl:data/corpora/nested/<ladder>-S<k>.jsonl --limit 30
+--seeds 10 --k 64`, systems line-random, deepbeat, subline, template; 50 briefs; 2,000 rows per rung,
+0 errors; outputs `bench/runs/L-*` (gitignored). Analysis: `node bench/experiments/ladders.js
+[--system subline|deepbeat]` (writes `bench/runs/ladders-<system>.json`). Differences are paired over
+briefs with a 95% bootstrap interval; `*` = interval excludes 0. Copy rates are measured against each
+rung's own corpus. Gold theme coverage uses the 20 meaning briefs.
+
+Size, subline (rung minus S1 of the same ladder):
+
+| rung | lines | structure score | rhyme density | gold theme cov | distinctive 4-gram copy |
+|---|---|---|---|---|---|
+| rap S1 / S2 / S3 | 1,283 / 2,524 / 5,045 | 90.9 / -0.25 / -0.22 | 0.449 / -0.017* / -0.030* | 0.068 / +0.011 / +0.010 | 0.250 / +0.004 / +0.002 |
+| mixed S1 / S2 / S3 / S4 | 1,321 / 2,599 / 5,047 / 10,116 | 90.9 / +0.29 / +0.29 / +0.21 | 0.465 / -0.023* / -0.029* / -0.035* | 0.063 / +0.012 / +0.003 / -0.000 | 0.284 / -0.012* / -0.009* / -0.012* |
+| nonrap S1 ... S5 | 1,316 ... 20,009 | 91.7 / -0.37 / -0.54 / -0.53 / -0.37 | 0.465 / -0.014 / -0.010 / -0.008 / -0.018* | 0.061 / -0.008 / -0.008 / -0.011 / -0.001 | 0.312 / -0.013* / -0.014* / -0.019* / -0.026* |
+
+Composition at about 5,000 lines (S3 of each ladder), subline:
+
+| contrast | structure score | rhyme density | gold theme cov | distinctive 4-gram copy |
+|---|---|---|---|---|
+| rap - mixed | -0.59 | -0.016* | +0.012 | -0.024* |
+| rap - nonrap | -0.53 | -0.035* | +0.024* | -0.045* |
+| mixed - nonrap | +0.06 | -0.019* | +0.013 | -0.021* |
+
+For deepbeat the composition effect is larger: rap - nonrap structure score -1.59*, pattern accuracy
+-0.075*, end rhyme rate -0.050*, distinctive copy -0.160*, substantial copy -0.078*.
+
+What it says:
+- **Size** from 1.3k to 20k lines barely changes anything subline is scored on. Structure score moves
+  by less than 0.6 points (no interval excludes 0), rhyme density falls slightly as the pool grows
+  (more candidates of weaker sound match per sampled slot), and distinctive copying falls slightly in
+  the mixed and non-rap ladders. **Meaning does not improve with size**: gold theme coverage stays
+  near 0.06 at every rung, up to 20k lines. Corpus growth of this order does not fix the meaning gap
+  that R1 retrieval closes in part (0.07 to 0.43, `docs/REFERENTIAL-SPEC.md` 13.3).
+- **Composition** matters more than size at this scale, and mostly for structure and copying: rap
+  pools give lower rhyme density and lower distinctive copy rates than folk, popular and hymn pools,
+  and slightly higher theme coverage (+0.024 vs non-rap). For deepbeat, a rap pool lowers structure
+  and pattern scores clearly.
+- Caveats: "distinctive" is defined with MCFlow line frequency, so rap 4-grams are more often classed
+  common; part of the rap copy gap is that definition, not less copying. The rap ladder stops at 5k
+  lines (all of MCFlow train). The 1860-1922 non-rap text differs from rap in era as well as genre, so
+  "composition" here is genre and era together. Human preference was not measured on any rung.
+
+## 12. Files
 
 - `corpus/lib.js`: polite cached GET, jsonl writer with contract checks.
 - `corpus/ingest-gutenberg.js`: 9-book ingest with per-book split rules.
