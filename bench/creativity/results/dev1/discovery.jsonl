@@ -1,0 +1,40 @@
+{"family":"d01","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d01","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d02","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d02","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d03","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d03","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d04","method":"inventory","produced":true,"ground":"tall","evidence":"vehicle trait of tree","matches_oracle":false}
+{"family":"d04","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d05","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d05","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d06","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d06","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d07","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d07","method":"gloss","produced":true,"ground":"possession","evidence":"possession:0.35:gloss","matches_oracle":false}
+{"family":"d08","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d08","method":"gloss","produced":true,"ground":"process","evidence":"process:0.30:gloss activity:0.30:gloss","matches_oracle":false}
+{"family":"d09","method":"inventory","produced":true,"ground":"overwhelms","evidence":"GRIEF IS WATER","matches_oracle":false}
+{"family":"d09","method":"gloss","produced":true,"ground":"cause","evidence":"cause:0.49:gloss","matches_oracle":false}
+{"family":"d10","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d10","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d11","method":"inventory","produced":true,"ground":"connects","evidence":"vehicle trait of bridge","matches_oracle":false}
+{"family":"d11","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d12","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d12","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d13","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d13","method":"gloss","produced":true,"ground":"urban","evidence":"urban:1.68:gloss city:1.13:gloss area:0.55:gloss","matches_oracle":false}
+{"family":"d14","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d14","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d15","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d15","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d16","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d16","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d17","method":"inventory","produced":true,"ground":"holds","evidence":"HOME IS BUILDING","matches_oracle":true}
+{"family":"d17","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d18","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d18","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d19","method":"inventory","produced":false,"ground":null,"evidence":null,"matches_oracle":false}
+{"family":"d19","method":"gloss","produced":true,"ground":"boundary","evidence":"boundary:0.28:gloss area:0.27:gloss city:0.23:gloss country:0.07:gloss","matches_oracle":false}
+{"family":"d20","method":"inventory","produced":true,"ground":"guides","evidence":"HOPE IS LIGHT","matches_oracle":false}
+{"family":"d20","method":"gloss","produced":false,"ground":null,"evidence":null,"matches_oracle":false}

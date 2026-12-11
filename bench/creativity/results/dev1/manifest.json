@@ -1,0 +1,75 @@
+{
+  "pilot": "C03/C08 dev pilot 1",
+  "split": "dev",
+  "created_at": "2026-12-11T21:34:45.762Z",
+  "node_version": "v22.22.0",
+  "versions": {
+    "realize": "1.0.0",
+    "discover": "1.0.0",
+    "ngram": "1.0.0"
+  },
+  "inputs": {
+    "dev_families": {
+      "file": "bench/creativity/dev-families.jsonl",
+      "sha256": "fe303865416d0b846323cc4f05dfba563bd50816bec1f5eec49046edc91d1dc0"
+    },
+    "wordnet_data_noun_sha16": "489f145e0f68877c",
+    "similes": {
+      "file": "data/referential/similes-pg.json",
+      "sha256": "9dce27bdb28ce6ce6c251962a83a1f0947bcccda9b45b87e9718d49ef0368c36",
+      "instances": 908
+    },
+    "ngram_training": {
+      "books": [
+        "1023-0.txt",
+        "103-0.txt",
+        "105-0.txt",
+        "11-0.txt",
+        "113-0.txt",
+        "1184-0.txt",
+        "120-0.txt",
+        "1201.txt",
+        "1232-0.txt",
+        "1250-0.txt",
+        "1251-0.txt",
+        "1257-0.txt",
+        "1260-0.txt",
+        "1342-0.txt",
+        "135-0.txt",
+        "1399-0.txt",
+        "140-0.txt",
+        "1400-0.txt",
+        "141-0.txt",
+        "147-0.txt",
+        "1497-0.txt",
+        "158-0.txt",
+        "16-0.txt",
+        "160-0.txt",
+        "161-0.txt"
+      ],
+      "songs": "data/corpora/gutenberg-songs.jsonl",
+      "tokens": 4692475
+    }
+  },
+  "implementation": {
+    "lyrics/realize.js": "9049c43b0ff0a4a9",
+    "lyrics/discover.js": "3ab7da92d5015bd1",
+    "lyrics/ngram.js": "d3182d543bd5e817",
+    "lyrics/morph.js": "60583f893e91f7a5",
+    "lyrics/wordnet.js": "da69bddb912e6663",
+    "lyrics/concept.js": "199353eea9ae0d98",
+    "lyrics/mappings.js": "a928624c7a5cdf12",
+    "lyrics/rhyme.js": "fe9f0441f3e9e67c",
+    "lyrics/phonetics.js": "fe1c06baea753cc3",
+    "lyrics/referential.js": "5f76aecd9d6bc599",
+    "bench/creativity/run.js": "c0cbc23264a4d372"
+  },
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "k": 64,
+  "sealed_test_read": false,
+  "config_hash": "e482ade9ee0c815a"
+}
