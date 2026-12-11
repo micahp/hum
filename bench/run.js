@@ -30,7 +30,10 @@ import {
 import { loadMCFlowCorpus } from '../lyrics/mcflow.js';
 import { splitArtists } from '../lyrics/fit_phonemes.js';
 import { loadCorpus } from '../lyrics/corpus.js';
-import { buildSourceIndex, sourceOverlap, keywordCoverage } from '../lyrics/overlap.js';
+import { buildSourceIndex, sourceOverlap, keywordCoverage, keywordCoverageV2, KEYWORD_METRIC_VERSIONS, OVERLAP_DEFAULTS } from '../lyrics/overlap.js';
+import { filterPool } from '../lyrics/content.js';
+import { EXPERIMENT_SYSTEMS, EXPERIMENTS_VERSION, runExperimentSystem, prepareExperiments } from '../lyrics/experiments.js';
+import { execFileSync } from 'node:child_process';
 import { templatePlan } from '../server/writer.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +53,8 @@ const { values: args } = parseArgs({
         corpus: { type: 'string', default: 'mcflow-train' },
         mcflow: { type: 'string' }, // MCFlow Humdrum directory
         'transfer-count': { type: 'string', default: '12' },
+        // Generation-time content policy (lyrics/content.js). Default off: the frozen baseline is unfiltered.
+        'content-policy': { type: 'string', default: 'off' },
     },
 });
 
@@ -94,7 +99,8 @@ if (!transferSources.length) {
 }
 
 const tPool = Date.now();
-const pool = buildCompositionPool(corpus.rawLines);
+const basePool = buildCompositionPool(corpus.rawLines);
+const pool = filterPool(basePool, args['content-policy']);
 const poolBuildMs = Date.now() - tPool;
 const sourceIndex = buildSourceIndex(corpus.rawLines);
 const rssAfterPoolMb = Math.round(process.memoryUsage().rss / 1048576);
@@ -105,8 +111,31 @@ const baseSeed = Number(args.seed);
 const nSeeds = Number(args.seeds);
 if (!(nSeeds >= 1)) throw new Error(`--seeds must be >= 1 (got ${args.seeds})`);
 
+// Every input that can change a generated lyric is hashed into the config: prompt objects in full,
+// corpus, pool, policy, options, and the source of every module that generates or scores. A
+// resumed run with any of these changed is refused. Git state is recorded but kept out of the hash.
+const root = path.resolve(here, '..');
+const fileSha = (rel) => sha256(fs.readFileSync(path.join(root, rel)));
+const IMPLEMENTATION_FILES = [
+    ...fs.readdirSync(path.join(root, 'lyrics')).filter((f) => /\.(js|json)$/.test(f)).sort().map((f) => `lyrics/${f}`),
+    'server/writer.js', 'bench/run.js', 'package-lock.json',
+];
+const implementation = Object.fromEntries(IMPLEMENTATION_FILES.map((f) => [f, fileSha(f).slice(0, 16)]));
+const experimentInputs = prepareExperiments({ systems: args.systems.split(',').map((x) => x.trim()), root });
 const configManifest = {
-    benchmark_version: '3.0.0',
+    benchmark_version: '4.0.0',
+    experiments_version: EXPERIMENTS_VERSION,
+    node_version: process.version,
+    implementation,
+    experiment_inputs: experimentInputs.manifest,
+    metric_versions: { ...KEYWORD_METRIC_VERSIONS, overlap_thresholds: OVERLAP_DEFAULTS },
+    content_policy: args['content-policy'],
+    content_removed: pool.content_removed || { lines: 0, phrases: 0 },
+    prompt_files: [args.prompts, args['extra-prompts']].filter(Boolean).map((f) => ({ file: path.relative(root, path.resolve(f)), sha256: sha256(fs.readFileSync(f)).slice(0, 16) })),
+    prompt_filter: { limit: args.limit ?? null, genre: args.genre ?? null },
+    prompts_full_sha256: sha256(JSON.stringify(prompts)),
+    transfer_count: Number(args['transfer-count']),
+    references: args.reference.map((f) => ({ file: path.relative(root, path.resolve(f)), sha256: sha256(fs.readFileSync(f)).slice(0, 16) })),
     analyzer_version: ANALYZER_VERSION,
     phoneme_model_version: PHONEME_MODEL.version,
     phoneme_model_dataset_sha256: PHONEME_MODEL.provenance.dataset_sha256,
@@ -126,6 +155,14 @@ const configManifest = {
 };
 const configHash = sha256(JSON.stringify(configManifest)).slice(0, 16);
 configManifest.config_hash = configHash;
+let git = { commit: null, dirty: null };
+try {
+    git = {
+        commit: execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+        dirty: execFileSync('git', ['-C', root, 'status', '--porcelain', '--', 'lyrics', 'bench/run.js', 'server/writer.js'], { encoding: 'utf8' }).trim().length > 0,
+    };
+} catch { /* not a git checkout: recorded as null */ }
+configManifest.provenance = { git };
 
 const outDir = path.resolve(args.out || path.join(here, 'runs', `comp-${configHash}`));
 fs.mkdirSync(outDir, { recursive: true });
@@ -162,6 +199,9 @@ const METRICS = {
     near_copy_line_rate: (r) => r.overlap?.near_copy_line_rate ?? null,
     longest_copied_run: (r) => r.overlap?.longest_copied_run ?? null,
     keyword_coverage: (r) => r.keyword_coverage,
+    keyword_coverage_v2: (r) => r.keyword_coverage_v2 ?? null,
+    distinctive_ngram_copy_rate: (r) => r.overlap?.distinctive_ngram_copy_rate ?? null,
+    substantial_copy_word_rate: (r) => r.overlap?.substantial_copy_word_rate ?? null,
     candidates_evaluated: (r) => r.candidates_evaluated,
     ms: (r) => r.ms,
 };
@@ -169,8 +209,10 @@ const METRICS = {
 const PAIRS = [['subline', 'deepbeat'], ['deepbeat', 'line-random'], ['subline', 'line-random']];
 const PAIRED_METRICS = [
     'structural_conformance', 'pattern_accuracy', 'syllable_exact_accuracy', 'end_rhyme_rate',
-    'internal_rhymes_per_line', 'ngram_copy_rate', 'keyword_coverage',
+    'internal_rhymes_per_line', 'ngram_copy_rate', 'distinctive_ngram_copy_rate', 'keyword_coverage', 'keyword_coverage_v2',
 ];
+// Every experimental condition is also compared against the frozen subline composer (R0).
+for (const s of Object.keys(EXPERIMENT_SYSTEMS)) PAIRS.push([s, 'subline']);
 
 const done = new Set();
 if (fs.existsSync(resultsPath)) {
@@ -219,6 +261,8 @@ for (const { p, s, si, row } of jobs) {
             const t0 = Date.now();
             const plan = templatePlan({ idea: p.prompt, title: p.title, style: p.genre });
             result = { title: plan.title, lyrics: plan.lyrics, analysis: analyze(plan.lyrics, { ...opts, title: plan.title }), meta: { candidates_evaluated: 0, ms: Date.now() - t0 } };
+        } else if (EXPERIMENT_SYSTEMS[s]) {
+            result = runExperimentSystem(s, brief, { pool, k: kVal, seed: hashSeed(`${baseSeed}:${p.id}:${si}`), inputs: experimentInputs });
         } else {
             // Same seed for every system on a (prompt, seed) pair: common random numbers.
             result = compose(s, brief, { pool, k: kVal, seed: hashSeed(`${baseSeed}:${p.id}:${si}`) });
@@ -244,6 +288,8 @@ for (const { p, s, si, row } of jobs) {
             ]),
             overlap: sourceOverlap(result.lyrics, sourceIndex),
             keyword_coverage: keywordCoverage(result.lyrics, promptKeywords.get(p.id)),
+            keyword_coverage_v2: keywordCoverageV2(result.lyrics, promptKeywords.get(p.id)),
+            experiment: result.meta.experiment ?? null,
             candidates_evaluated: result.meta.candidates_evaluated ?? 0,
             ms: result.meta.ms ?? 0,
         });
@@ -430,11 +476,14 @@ function markdown(sum) {
         row('internal rhymes / line', 'internal_rhymes_per_line'),
         row('multisyllabic rhymes / line', 'multisyllabic_per_line'),
         row('sub-line phrases / line', 'phrases_per_line'),
-        row('prompt keyword coverage (lexical, not semantic)', 'keyword_coverage'),
+        row('prompt keyword coverage v1 (legacy, counts "song"/"about")', 'keyword_coverage'),
+        row('prompt keyword coverage v2 (boilerplate removed)', 'keyword_coverage_v2'),
         row('verbatim source lines', 'verbatim_line_rate'),
         row('copied 4-gram windows', 'ngram_copy_rate'),
         row('near-copy lines (≥80% words in copied 4-grams)', 'near_copy_line_rate'),
         row('longest copied run (words)', 'longest_copied_run'),
+        row('distinctive copied 4-grams', 'distinctive_ngram_copy_rate'),
+        row('words in substantial copied spans', 'substantial_copy_word_rate'),
         row('candidates evaluated / song', 'candidates_evaluated'),
         row('mean runtime (ms)', 'ms'),
     ];

@@ -144,3 +144,15 @@ export function keywordCoverage(lyrics, keywords) {
     for (const k of keywords) if (have.has(k)) hit++;
     return hit / keywords.size;
 }
+
+// keyword_coverage (v1) is kept unchanged so E0-E2 stay comparable. It counts brief boilerplate
+// ("A song about ..." puts "song" and "about" in 100 of 120 prompts), so a lyric that says "song"
+// scores. v2 is the same lexical match with that boilerplate removed.
+export const KEYWORD_METRIC_VERSIONS = {
+    keyword_coverage: 'v1: share of extractKeywords(prompt) present in the lyric (legacy)',
+    keyword_coverage_v2: 'v2: v1 minus brief boilerplate words KEYWORD_BOILERPLATE',
+};
+export const KEYWORD_BOILERPLATE = new Set(['song', 'songs', 'about', 'track', 'tune', 'lyric', 'lyrics', 'verse', 'chorus', 'anthem', 'ballad']);
+export function keywordCoverageV2(lyrics, keywords) {
+    return keywordCoverage(lyrics, new Set([...keywords].filter((k) => !KEYWORD_BOILERPLATE.has(k))));
+}
