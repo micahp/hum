@@ -8,7 +8,9 @@
 //  * each system's win rate against all opponents.
 // Intervals: Wilson (naive, every vote independent) AND a cluster bootstrap that resamples
 // prompts, so repeated judgments of one prompt by several raters do not shrink the interval.
-// Flipped repeats (same pair shown twice, sides swapped) give each rater's consistency.
+// Flipped repeats (same pair shown twice, sides swapped) give each rater's consistency and are
+// EXCLUDED from the preference estimates. Ballots must match the key's round_id, and raters and
+// ballot ids must be unique.
 // Systems print as their opaque blind codes unless --unblind is passed.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,32 +60,71 @@ export function clusterBootstrapCI(observations, { iters = 2000, seed = 42 } = {
  * @param {Array<{rater?: string, votes: object[]}>} ballots  parsed votes files
  * @returns per-dimension head-to-head and overall tables, plus consistency per rater
  */
+export function validateBallots(key, ballots) {
+    const errors = [];
+    const raters = new Map();
+    const ballotIds = new Set();
+    ballots.forEach((b, i) => {
+        const where = `ballot ${i + 1}${b.rater ? ` (${b.rater})` : ''}`;
+        if (key.round_id && b.round_id !== key.round_id) errors.push(`${where}: round_id ${b.round_id ?? '<missing>'} != key ${key.round_id}`);
+        if (key.round_id && !b.ballot_id) errors.push(`${where}: missing ballot_id`);
+        if (b.ballot_id) {
+            if (ballotIds.has(b.ballot_id)) errors.push(`${where}: duplicate ballot_id ${b.ballot_id} (same ballot submitted twice)`);
+            ballotIds.add(b.ballot_id);
+        }
+        const r = String(b.rater || '').trim().toLowerCase();
+        if (key.round_id && !r) errors.push(`${where}: missing rater`);
+        if (r) {
+            if (raters.has(r)) errors.push(`${where}: rater "${b.rater}" already submitted ballot ${raters.get(r)}`);
+            else raters.set(r, i + 1);
+        }
+        const seen = new Set();
+        for (const v of b.votes || []) {
+            if (seen.has(v.pair)) errors.push(`${where}: pair ${v.pair} answered twice`);
+            seen.add(v.pair);
+        }
+    });
+    return errors;
+}
+
+/**
+ * @param {object} key    parsed blind-key.json
+ * @param {Array<{round_id?: string, ballot_id?: string, rater?: string, votes: object[]}>} ballots  parsed votes files
+ * Primary preference estimates use ORIGINAL pairs only. Flipped repeats are used only for consistency.
+ * Throws when a ballot is from another round, is a duplicate, or repeats a rater (keys with round_id).
+ */
 export function tally(key, ballots, { unblind = false } = {}) {
+    const errors = validateBallots(key, ballots);
+    if (errors.length) throw new Error(`invalid ballots:\n  ${errors.join('\n  ')}`);
     const pairs = new Map(key.pairs.map((p) => [p.pair, p]));
+    const isRepeat = (k) => Boolean(k.repeat_of || k.repeat_of_flipped);
     const dims = key.dimensions || DIMENSIONS;
     const label = (code) => (unblind && key.unblind ? key.unblind[code] || code : code);
-    const out = { raters: ballots.length, votes: 0, skipped: 0, dimensions: {}, consistency: [] };
+    const out = { raters: ballots.length, votes: 0, repeat_votes: 0, skipped: 0, dimensions: {}, consistency: [] };
     for (const d of dims) out.dimensions[d] = { head: new Map(), overall: new Map() };
     const unsing = new Map();
 
     ballots.forEach((ballot, ri) => {
         const rater = ballot.rater || `rater${ri + 1}`;
-        const firstShow = new Map(); // `${id}|${sorted systems}` -> { dim -> winner code or null }
-        let agree = 0;
-        let compared = 0;
+        const winnersByPair = new Map();
+        const repeatsSeen = [];
         for (const v of ballot.votes || []) {
             const k = pairs.get(v.pair);
             // Legacy single-question votes ({ choice }) count as the overall dimension only.
             const choices = v.choices || (v.choice ? { overall: v.choice } : null);
             if (!k || !choices) { out.skipped++; continue; }
-            out.votes++;
             const winners = {};
             for (const d of dims) {
                 const c = choices[d];
                 if (!c) continue;
                 if (!['A', 'B', 'tie'].includes(c)) throw new Error(`${rater} ${v.pair}: bad choice "${c}" for ${d}`);
-                const winner = c === 'tie' ? null : k[c];
-                winners[d] = winner;
+                winners[d] = c === 'tie' ? null : k[c];
+            }
+            winnersByPair.set(v.pair, winners);
+            if (isRepeat(k)) { out.repeat_votes++; repeatsSeen.push(k); continue; }
+            out.votes++;
+            for (const d of Object.keys(winners)) {
+                const winner = winners[d];
                 const [a, b] = [k.A, k.B].sort();
                 const T = out.dimensions[d];
                 const h = T.head.get(`${a}|${b}`) || { a, b, aWins: 0, bWins: 0, ties: 0, obs: [] };
@@ -99,12 +140,18 @@ export function tally(key, ballots, { unblind = false } = {}) {
             }
             for (const s of [k.A, k.B]) { const u = unsing.get(s) || { marked: 0, n: 0 }; u.n++; unsing.set(s, u); }
             for (const side of v.unsingable || []) if (k[side]) unsing.get(k[side]).marked++;
-
-            const pk = `${k.id}|${[k.A, k.B].sort().join('|')}`;
-            if (k.repeat_of_flipped && firstShow.has(pk)) {
-                const prev = firstShow.get(pk);
-                for (const d of dims) if (d in prev && d in winners) { compared++; if (prev[d] === winners[d]) agree++; }
-            } else if (!firstShow.has(pk)) firstShow.set(pk, winners);
+        }
+        // Consistency: each repeat against its original (new keys: repeat_of = original pair id;
+        // legacy keys: the earlier showing of the same prompt and system pair).
+        let agree = 0;
+        let compared = 0;
+        for (const k of repeatsSeen) {
+            let orig = k.repeat_of;
+            if (!orig) orig = key.pairs.find((x) => !isRepeat(x) && x.id === k.id && [x.A, x.B].sort().join() === [k.A, k.B].sort().join())?.pair;
+            const prev = winnersByPair.get(orig);
+            const now = winnersByPair.get(k.pair);
+            if (!prev || !now) continue;
+            for (const d of dims) if (d in prev && d in now) { compared++; if (prev[d] === now[d]) agree++; }
         }
         out.consistency.push({ rater, compared, agree, rate: compared ? agree / compared : null });
     });
@@ -126,7 +173,7 @@ export function tally(key, ballots, { unblind = false } = {}) {
             }).sort((x, y) => y.p - x.p),
         };
     }
-    return { raters: out.raters, votes: out.votes, skipped: out.skipped, dimensions: fmt, consistency: out.consistency, unblinded: Boolean(unblind && key.unblind) };
+    return { round_id: key.round_id || null, raters: out.raters, votes: out.votes, repeat_votes: out.repeat_votes, skipped: out.skipped, dimensions: fmt, consistency: out.consistency, unblinded: Boolean(unblind && key.unblind) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -140,7 +187,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const key = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
     const r = tally(key, votePaths.map((p) => JSON.parse(fs.readFileSync(p, 'utf8'))), { unblind });
     const pct = (x) => `${(x * 100).toFixed(0)}%`;
-    console.log(`${r.votes} pair judgments from ${r.raters} rater${r.raters === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} skipped: unknown pair or no answer)` : ''}`);
+    console.log(`round ${r.round_id || '<none>'}: ${r.votes} primary pair judgments (+${r.repeat_votes} consistency repeats, not in estimates) from ${r.raters} rater${r.raters === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} skipped: unknown pair or no answer)` : ''}`);
     console.log(r.unblinded ? 'UNBLINDED: system names shown.' : 'Blind: systems shown as codes. Pass --unblind after the analysis plan is fixed.');
     for (const c of r.consistency) console.log(`  consistency ${c.rater}: ${c.compared ? `${c.agree}/${c.compared} = ${pct(c.rate)}` : 'no flipped repeats answered'}`);
     for (const [d, T] of Object.entries(r.dimensions)) {

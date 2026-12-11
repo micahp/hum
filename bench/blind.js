@@ -17,6 +17,7 @@
 //  * left/right order randomized per pair; the order is recorded only in the key;
 //  * every pair appears once; a fraction (--repeat, default 0.1) is re-shown flipped later
 //    as a rater-consistency check (reported by tally.js).
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +34,7 @@ const { values: args, positionals } = parseArgs({
         repeat: { type: 'string', default: '0.1' },
         out: { type: 'string' },
         reference: { type: 'string', multiple: true, default: [] },
+        round: { type: 'string' },
     },
 });
 
@@ -83,25 +85,44 @@ function main() {
     }
     if (!chosen.length) throw new Error('no comparable (prompt, system pair) items found');
 
-    // Consistency repeats: same pair, sides flipped, shown later.
-    const nRepeat = Math.round(chosen.length * Number(args.repeat));
-    const repeats = shuffle([...chosen]).slice(0, nRepeat).map((c) => ({ ...c, repeatOf: true }));
-    const all = shuffle([...chosen, ...repeats]);
-
-    const key = [];
-    const firstSide = new Map(); // `${id}|${a}|${b}` -> left system when first shown
-    const items = all.map(({ id, a, b, repeatOf }, i) => {
-        const pk = `${id}|${a}|${b}`;
-        let flip = rand() < 0.5;
-        if (repeatOf && firstSide.has(pk)) flip = firstSide.get(pk) === a; // flip relative to first showing
-        const [left, right] = flip ? [b, a] : [a, b];
-        if (!firstSide.has(pk)) firstSide.set(pk, left);
-        const pid = `p${String(i + 1).padStart(3, '0')}`;
-        const p = promptText.get(id) || {};
-        const rowA = latest.get(`${id}|${left}`);
-        key.push({ pair: pid, id, genre: p.genre || rowA.genre, A: left, B: right, repeat_of_flipped: Boolean(repeatOf) });
-        return { pair: pid, prompt: p.prompt || id, genre: p.genre || '', A: { lyrics: rowA.lyrics }, B: { lyrics: latest.get(`${id}|${right}`).lyrics } };
+    // Originals first in a random order, each with a random side. Then the consistency repeats:
+    // a repeat is shown only AFTER its original, at least MIN_GAP items later, with sides FLIPPED
+    // (left of the repeat = right of the original). Repeats are flagged in the key and are excluded
+    // from preference estimates by bench/tally.js; they only measure rater consistency.
+    const MIN_GAP = 5;
+    const originals = shuffle([...chosen]).map((c) => {
+        const flip = rand() < 0.5;
+        return { ...c, left: flip ? c.b : c.a, right: flip ? c.a : c.b };
     });
+    const nRepeat = Math.min(Math.round(chosen.length * Number(args.repeat)), Math.max(0, originals.length - MIN_GAP));
+    const repeatOf = shuffle(originals.map((_, i) => i).filter((i) => i < originals.length - MIN_GAP)).slice(0, nRepeat);
+    const all = [...originals];
+    for (const oi of repeatOf.sort((x, y) => x - y)) {
+        const o = originals[oi];
+        const pos = all.indexOf(o);
+        const lo = pos + MIN_GAP + 1;
+        const at = lo + Math.floor(rand() * (all.length - lo + 1));
+        all.splice(at, 0, { ...o, left: o.right, right: o.left, repeat: true, original: o });
+    }
+
+    const roundId = args.round || `r-${crypto.randomUUID()}`;
+    const key = [];
+    const pidOf = new Map();
+    const items = all.map((c, i) => {
+        const pid = `p${String(i + 1).padStart(3, '0')}`;
+        if (!c.repeat) pidOf.set(c, pid);
+        const p = promptText.get(c.id) || {};
+        const rowL = latest.get(`${c.id}|${c.left}`);
+        const rowR = latest.get(`${c.id}|${c.right}`);
+        key.push({ pair: pid, id: c.id, genre: p.genre || rowL.genre, A: c.left, B: c.right, repeat_of: c.repeat ? pidOf.get(c.original) : null });
+        return { pair: pid, prompt: p.prompt || c.id, genre: p.genre || '', A: { lyrics: rowL.lyrics }, B: { lyrics: rowR.lyrics } };
+    });
+    for (const k of key) {
+        if (!k.repeat_of) continue;
+        const o = key.find((x) => x.pair === k.repeat_of);
+        if (!o || key.indexOf(o) >= key.indexOf(k) || o.A !== k.B || o.B !== k.A) throw new Error(`internal: repeat ${k.pair} is not a later flipped copy`);
+    }
+    const repeats = key.filter((k) => k.repeat_of);
 
     // Randomized model labels: the key names each system only by an opaque code, and the
     // code -> system map sits in a separate `unblind` block. An analyst can tally by code
@@ -111,9 +132,9 @@ function main() {
 
     const outDir = path.resolve(args.out || positionals[0]);
     fs.mkdirSync(outDir, { recursive: true });
-    fs.writeFileSync(path.join(outDir, 'blind-key.json'), JSON.stringify({ created: new Date().toISOString(), dimensions: DIMENSIONS, runs: positionals, references: args.reference, seed: Number(args.seed) || 1, pairs: key, unblind: Object.fromEntries([...codes].map(([s, c]) => [c, s])) }, null, 2));
-    fs.writeFileSync(path.join(outDir, 'blind.html'), page(items));
-    console.log(`${items.length} items (${chosen.length} pairs + ${repeats.length} flipped repeats) over ${systems.join(', ')} → ${path.join(outDir, 'blind.html')} (+ blind-key.json; keep the key private)`);
+    fs.writeFileSync(path.join(outDir, 'blind-key.json'), JSON.stringify({ round_id: roundId, created: new Date().toISOString(), dimensions: DIMENSIONS, runs: positionals, references: args.reference, seed: Number(args.seed) || 1, pairs: key, unblind: Object.fromEntries([...codes].map(([s, c]) => [c, s])) }, null, 2));
+    fs.writeFileSync(path.join(outDir, 'blind.html'), page(items, roundId));
+    console.log(`round ${roundId}: ${items.length} items (${chosen.length} pairs + ${repeats.length} flipped repeats) over ${systems.join(', ')} → ${path.join(outDir, 'blind.html')} (+ blind-key.json; keep the key private)`);
 }
 
 const QUESTIONS = {
@@ -125,7 +146,7 @@ const QUESTIONS = {
     overall: 'Overall, which would you rather hear as a song?',
 };
 
-function page(data) {
+function page(data, roundId) {
     const json = JSON.stringify(data).replace(/</g, '\\u003c');
     return `<!DOCTYPE html>
 <html lang="en">
@@ -170,10 +191,12 @@ input[type=text] { font: inherit; padding: 8px 12px; border: 1px solid var(--lin
 </main>
 <script>
 const DATA = ${json};
+const ROUND = ${JSON.stringify(roundId)};
 const DIMS = ${JSON.stringify(DIMENSIONS)};
 const Q = ${JSON.stringify(QUESTIONS)};
-const STORE = 'blind-votes-' + DATA.length + '-' + (DATA[0] ? DATA[0].pair + DATA[0].prompt.slice(0, 12) : '');
+const STORE = 'blind-votes-' + ROUND;
 const state = JSON.parse(localStorage.getItem(STORE) || '{"rater":"","votes":{}}');
+if (!state.ballot_id) { state.ballot_id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem(STORE, JSON.stringify(state)); }
 const complete = (v) => v && v.choices && DIMS.every((d) => v.choices[d]);
 let i = DATA.findIndex((d) => !complete(state.votes[d.pair]));
 if (i < 0) i = DATA.length;
@@ -215,7 +238,8 @@ function render() {
 }
 function download() {
   const votes = DATA.filter((d) => complete(state.votes[d.pair])).map((d) => ({ pair: d.pair, ...state.votes[d.pair] }));
-  const blob = new Blob([JSON.stringify({ rater: state.rater, votes }, null, 2)], { type: 'application/json' });
+  if (!state.rater.trim()) { alert('Please enter your name or initials first.'); return; }
+  const blob = new Blob([JSON.stringify({ round_id: ROUND, ballot_id: state.ballot_id, rater: state.rater.trim(), votes }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'votes-' + (state.rater || 'anon').replace(/[^a-z0-9]+/gi, '_') + '.json';
