@@ -3,10 +3,24 @@
 // sub-line lyric composer (zero external LLM or Claude API dependency).
 import { config } from './config.js';
 import { ANALYZER_VERSION, analyze } from '../lyrics/analyze.js';
-import { compose, SYSTEMS } from '../lyrics/compose.js';
+import { buildCompositionPool, compose, SYSTEMS } from '../lyrics/compose.js';
+import { loadCorpus } from '../lyrics/corpus.js';
 
 export function writerEnabled() {
     return config.lyricsWriter;
+}
+
+// The composition pool for the configured generation corpus, built once per corpus id.
+// The benchmark builds its pool the same way (bench/run.js), so app and benchmark compose
+// from the same lines when they name the same corpus.
+let cached = null;
+export function generationCorpus() {
+    const spec = config.lyricsCorpus;
+    if (cached?.spec !== spec) {
+        const corpus = loadCorpus(spec, { mcflowDir: config.mcflowDir });
+        cached = { spec, corpus, pool: buildCompositionPool(corpus.rawLines) };
+    }
+    return cached;
 }
 
 /** Sections sized to the song length (about 2 sections per minute). */
@@ -66,12 +80,13 @@ export async function planSong(input = {}) {
         };
     }
 
+    const { corpus, pool } = generationCorpus();
     const song = compose(system, {
         prompt: idea || title || style,
         genre: style || base.style,
         title: title || base.title,
         structure: structureFor(duration),
-    }, { k: config.lyricsCandidates });
+    }, { k: config.lyricsCandidates, pool });
 
     return {
         title: (title || song.title || base.title).trim().slice(0, 80),
@@ -86,6 +101,9 @@ export async function planSong(input = {}) {
             score: song.analysis.score.total,
             candidates_evaluated: song.meta.candidates_evaluated,
             ms: song.meta.ms,
+            corpus: corpus.id,
+            corpus_sha256: corpus.sha256,
+            corpus_lines: corpus.lines,
         },
     };
 }

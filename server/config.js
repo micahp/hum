@@ -33,6 +33,11 @@ export const config = {
     lyricsWriter: (env.LYRICS_WRITER ?? env.CLAUDE_WRITER ?? 'on') !== 'off',
     lyricsSystem: env.LYRICS_SYSTEM || 'subline',
     lyricsCandidates: int(env.LYRICS_CANDIDATES, 8),
+    // Generation corpus the app composes from: builtin | mcflow-train | mcflow-all | jsonl:<path>
+    // (see lyrics/corpus.js). A corpus that fails to load is an error, never a silent fallback.
+    // MCFlow lyrics are copyrighted: use the MCFlow corpora for research runs, not public songs.
+    lyricsCorpus: env.LYRICS_CORPUS || 'builtin',
+    mcflowDir: path.resolve(root, env.MCFLOW_DIR || path.join('data', 'mcflow', 'Humdrum')),
 
     // Demo synth output is capped so local dev stays snappy.
     demoMaxDuration: int(env.DEMO_MAX_DURATION, 60),
