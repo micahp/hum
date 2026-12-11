@@ -25,10 +25,11 @@ if (!run) {
     process.exit(1);
 }
 
-const rows = fs.readFileSync(path.join(run, 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((r) => !r.error);
+const rows = fs.readFileSync(path.join(run, 'results.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((r) => !r.error && !r.seed_idx);  // seed 0 only: one blind item per prompt and system
 const latest = new Map(rows.map((r) => [`${r.id}|${r.system}`, r]));
 const systems = args.systems ? args.systems.split(',') : [...new Set(rows.map((r) => r.system))];
-const prompts = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'prompts.json'), 'utf8'));
+const benchDir = path.dirname(new URL(import.meta.url).pathname);
+const prompts = ['prompts.json', 'prompts-semantic.json'].flatMap((f) => JSON.parse(fs.readFileSync(path.join(benchDir, f), 'utf8')));
 const promptText = new Map(prompts.map((p) => [p.id, p]));
 
 let seed = Number(args.seed) || 1;

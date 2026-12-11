@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 // Computational Linguistics Benchmark (100% offline, zero external LLM calls):
 //
-// Evaluates:
-//   1. Line-level vs. Sub-line composition granularity (`line-random`, `deepbeat`, `subline`)
-//      over form-constrained & genre-stratified briefs (`bench/prompts.json`), using either
-//      the built-in prosodic corpus or held-out MCFlow lines/phrases (`--mcflow`).
-//   2. Sub-line Structural Transfer without Lyrical Imitation (`structural-transfer`),
-//      verifying 0% content-word overlap while measuring rhyme-topology F1 and prosodic match.
-//   3. Immutable run manifests (`manifest.json`) keyed by SHA-256 configuration hash
-//      (analyzer version, phoneme model hash, prompt hash, corpus hash, k, systems, seed)
-//      so resuming a run refuses to mix incompatible configurations (`fail-loudly`).
-//   4. Paired nonparametric bootstrap 95% confidence intervals comparing `subline` vs. `deepbeat`
-//      and `deepbeat` vs. `line-random` on the exact same prompts.
+//   node bench/run.js --corpus mcflow-all --seeds 10 --out bench/runs/E2
+//
+// Evaluates, for one generation corpus at a time:
+//   1. Line-level vs. sub-line composition (`line-random`, `deepbeat`, `subline`) plus the
+//      shipped `template` generator as a reference floor, over form-constrained briefs
+//      (`bench/prompts.json`, set "form") and meaning/story/originality briefs
+//      (`bench/prompts-semantic.json`, set "meaning"), N seeds each.
+//   2. Copying: share of output that is verbatim / near-verbatim source text.
+//   3. Sub-line structural transfer with a 0% content-word overlap firewall.
+//   4. Immutable run manifests (SHA-256 config hash incl. corpus hash, seeds, prompt text).
+//   5. Paired bootstrap 95% CIs, resampling PROMPTS (seeds are averaged inside a prompt).
+//
+// Corpora (see lyrics/corpus.js): builtin (E0), mcflow-train (E1), mcflow-all (E2), jsonl:<path>.
+// External LLM outputs can be scored as a reference with --reference <file.jsonl>
+// ({ id, title?, lyrics } per line); they are never generated or required here.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,57 +25,63 @@ import { ANALYZER_VERSION, analyze } from '../lyrics/analyze.js';
 import { PHONEME_MODEL } from '../lyrics/rhyme.js';
 import {
     compose, transferStructure, buildCompositionPool,
-    BUILT_IN_CORPUS, mulberry32,
+    mulberry32, hashSeed, extractKeywords,
 } from '../lyrics/compose.js';
 import { loadMCFlowCorpus } from '../lyrics/mcflow.js';
 import { splitArtists } from '../lyrics/fit_phonemes.js';
+import { loadCorpus } from '../lyrics/corpus.js';
+import { buildSourceIndex, sourceOverlap, keywordCoverage } from '../lyrics/overlap.js';
+import { templatePlan } from '../server/writer.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const { values: args } = parseArgs({
     options: {
-        systems: { type: 'string', default: 'line-random,deepbeat,subline' },
+        systems: { type: 'string', default: 'line-random,deepbeat,subline,template' },
         prompts: { type: 'string', default: path.join(here, 'prompts.json') },
-        limit: { type: 'string' },
+        'extra-prompts': { type: 'string', default: path.join(here, 'prompts-semantic.json') },
+        limit: { type: 'string' }, // applies to --prompts (the form set) only
         genre: { type: 'string' },
         out: { type: 'string' },
         reference: { type: 'string', multiple: true, default: [] },
         k: { type: 'string', default: '64' },
         seed: { type: 'string', default: '2027' },
-        mcflow: { type: 'string' }, // optional path to MCFlow Humdrum dir for held-out phrase pool
+        seeds: { type: 'string', default: '1' },
+        corpus: { type: 'string', default: 'mcflow-train' },
+        mcflow: { type: 'string' }, // MCFlow Humdrum directory
         'transfer-count': { type: 'string', default: '12' },
     },
 });
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-const rawPromptsText = fs.readFileSync(args.prompts, 'utf8');
-let prompts = JSON.parse(rawPromptsText);
+// ---------- prompts ----------
+const readPrompts = (file, set) => JSON.parse(fs.readFileSync(file, 'utf8')).map((p) => ({ ...p, set }));
+let prompts = readPrompts(args.prompts, 'form');
 if (args.genre) prompts = prompts.filter((p) => p.genre === args.genre);
 if (args.limit) prompts = stratified(prompts, Number(args.limit));
+if (args['extra-prompts']) {
+    let extra = readPrompts(args['extra-prompts'], 'meaning');
+    if (args.genre) extra = extra.filter((p) => p.genre === args.genre);
+    prompts = prompts.concat(extra);
+}
 if (!prompts.length) throw new Error('Benchmark resolved 0 prompts after filtering.');
+if (new Set(prompts.map((p) => p.id)).size !== prompts.length) throw new Error('Duplicate prompt ids across prompt files.');
+const promptKeywords = new Map(prompts.map((p) => [p.id, extractKeywords(p.prompt)]));
 
-// Build composition pool: either built-in original prosodic corpus or held-out MCFlow songs
-let rawPoolLines = BUILT_IN_CORPUS;
-let poolSource = 'built-in';
-let transferSources = [];
-
+// ---------- corpus ----------
 const defaultMCFlow = path.resolve(here, '../data/mcflow/Humdrum');
 const mcflowDir = args.mcflow || (fs.existsSync(defaultMCFlow) ? defaultMCFlow : null);
-
 if (args.mcflow && !fs.existsSync(args.mcflow)) {
     throw new Error(`Requested --mcflow directory does not exist: ${args.mcflow}`);
 }
+const corpus = loadCorpus(args.corpus, { mcflowDir });
 
+// Held-out MCFlow verses are the structural-transfer sources (valid for any corpus).
+const transferSources = [];
 if (mcflowDir) {
-    const { songs, manifest } = loadMCFlowCorpus(mcflowDir);
-    const { trainSongs, testSongs } = splitArtists(songs, { folds: 5, testFold: 0 });
-    if (args.mcflow) {
-        // Use training-split lines/phrases as retrieval pool and held-out test verses as transfer sources
-        rawPoolLines = trainSongs.flatMap((s) => s.lines.map((l) => l.text)).filter((t) => t.split(/\s+/).length >= 4);
-        poolSource = `mcflow-train:${manifest.sha256.slice(0, 12)}`;
-    }
-    // Extract 4-line excerpts from held-out test songs as structural transfer targets
+    const { songs } = loadMCFlowCorpus(mcflowDir);
+    const { testSongs } = splitArtists(songs, { folds: 5, testFold: 0 });
     for (const ts of testSongs) {
         const vLines = ts.lines.filter((l) => l.verse === 0 && l.text.split(/\s+/).length >= 4).slice(0, 4);
         if (vLines.length === 4) {
@@ -79,35 +89,40 @@ if (mcflowDir) {
         }
     }
 }
-
 if (!transferSources.length) {
-    // Fallback structural transfer sources from built-in test verses (sliced disjointly during transfer)
-    for (let i = 0; i + 4 <= BUILT_IN_CORPUS.length && transferSources.length < 6; i += 8) {
-        transferSources.push({
-            id: `builtin_verse_${i / 8 + 1}`,
-            artist: 'synthetic',
-            lyrics: BUILT_IN_CORPUS.slice(i, i + 4).join('\n'),
-        });
-    }
+    throw new Error('No structural-transfer sources: stage MCFlow at data/mcflow/Humdrum or pass --mcflow.');
 }
 
-const pool = buildCompositionPool(rawPoolLines);
+const tPool = Date.now();
+const pool = buildCompositionPool(corpus.rawLines);
+const poolBuildMs = Date.now() - tPool;
+const sourceIndex = buildSourceIndex(corpus.rawLines);
+const rssAfterPoolMb = Math.round(process.memoryUsage().rss / 1048576);
+
 const systems = args.systems.split(',').map((s) => s.trim()).filter(Boolean);
 const kVal = Number(args.k);
 const baseSeed = Number(args.seed);
+const nSeeds = Number(args.seeds);
+if (!(nSeeds >= 1)) throw new Error(`--seeds must be >= 1 (got ${args.seeds})`);
 
 const configManifest = {
-    benchmark_version: '2.0.0',
+    benchmark_version: '3.0.0',
     analyzer_version: ANALYZER_VERSION,
     phoneme_model_version: PHONEME_MODEL.version,
     phoneme_model_dataset_sha256: PHONEME_MODEL.provenance.dataset_sha256,
-    prompts_sha256: sha256(JSON.stringify(prompts.map((p) => p.id))),
-    pool_source: poolSource,
+    prompts_sha256: sha256(JSON.stringify(prompts.map((p) => [p.id, p.prompt, p.targets || null]))),
+    n_prompts: prompts.length,
+    corpus: corpus.id,
+    corpus_sha256: corpus.sha256,
+    corpus_songs: corpus.songs,
+    corpus_lines: corpus.lines,
+    corpus_heldout_valid: Boolean(corpus.heldout_valid),
     pool_lines: pool.lines.length,
     pool_phrases: pool.phrases.length,
     systems,
     k: kVal,
     seed: baseSeed,
+    seeds: nSeeds,
 };
 const configHash = sha256(JSON.stringify(configManifest)).slice(0, 16);
 configManifest.config_hash = configHash;
@@ -127,18 +142,50 @@ if (fs.existsSync(manifestPath)) {
     fs.writeFileSync(manifestPath, `${JSON.stringify({ ...configManifest, created_at: new Date().toISOString() }, null, 2)}\n`);
 }
 
+const nn = (xs) => xs.filter((x) => x != null && Number.isFinite(x));
+
+// One definition per reported metric; `targeted` metrics only exist on form-constrained prompts.
+const METRICS = {
+    structural_conformance: (r) => r.score,
+    pattern_accuracy: (r) => r.pattern?.total ?? null,
+    scheme_accuracy: (r) => r.pattern?.scheme ?? null,
+    syllable_accuracy: (r) => r.pattern?.syllables ?? null,
+    syllable_exact_accuracy: (r) => r.pattern?.syllables_exact ?? null,
+    end_rhyme_rate: (r) => r.stats.end_rhyme_rate,
+    raplyzer_density: (r) => r.stats.rhyme_density,
+    graded_rhyme_density: (r) => r.stats.graded_rhyme_density,
+    internal_rhymes_per_line: (r) => r.stats.internal_rhymes_per_line,
+    multisyllabic_per_line: (r) => r.stats.multisyllabic_per_line,
+    phrases_per_line: (r) => r.stats.phrases_per_line,
+    verbatim_line_rate: (r) => r.overlap?.verbatim_line_rate ?? null,
+    ngram_copy_rate: (r) => r.overlap?.ngram_copy_rate ?? null,
+    near_copy_line_rate: (r) => r.overlap?.near_copy_line_rate ?? null,
+    longest_copied_run: (r) => r.overlap?.longest_copied_run ?? null,
+    keyword_coverage: (r) => r.keyword_coverage,
+    candidates_evaluated: (r) => r.candidates_evaluated,
+    ms: (r) => r.ms,
+};
+
+const PAIRS = [['subline', 'deepbeat'], ['deepbeat', 'line-random'], ['subline', 'line-random']];
+const PAIRED_METRICS = [
+    'structural_conformance', 'pattern_accuracy', 'syllable_exact_accuracy', 'end_rhyme_rate',
+    'internal_rhymes_per_line', 'ngram_copy_rate', 'keyword_coverage',
+];
+
 const done = new Set();
 if (fs.existsSync(resultsPath)) {
     for (const line of fs.readFileSync(resultsPath, 'utf8').split('\n').filter(Boolean)) {
         const r = JSON.parse(line);
-        if (!r.error && r.config_hash === configHash) done.add(`${r.id}|${r.system}`);
+        if (!r.error && r.config_hash === configHash) done.add(`${r.id}|${r.system}|${r.seed_idx}`);
     }
 }
 
 const jobs = [];
 for (const p of prompts) {
     for (const s of systems) {
-        if (!done.has(`${p.id}|${s}`)) jobs.push({ p, s });
+        for (let si = 0; si < nSeeds; si++) {
+            if (!done.has(`${p.id}|${s}|${si}`)) jobs.push({ p, s, si });
+        }
     }
 }
 for (const ref of args.reference) {
@@ -146,28 +193,35 @@ for (const ref of args.reference) {
     const rows = fs.readFileSync(ref, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     for (const row of rows) {
         const p = prompts.find((x) => x.id === row.id);
-        if (p && !done.has(`${p.id}|ref:${name}`)) jobs.push({ p, s: `ref:${name}`, row });
+        if (p && !done.has(`${p.id}|ref:${name}|0`)) jobs.push({ p, s: `ref:${name}`, si: 0, row });
     }
 }
 
-console.log(`Config ${configHash} · ${jobs.length} pending runs (${prompts.length} prompts × ${systems.join(', ')}) · pool ${pool.lines.length} lines / ${pool.phrases.length} phrases → ${path.relative(process.cwd(), outDir)}`);
+console.log(`Config ${configHash} · corpus ${corpus.id} (${corpus.songs || 'n/a'} songs, ${corpus.lines} lines) · ${jobs.length} pending runs (${prompts.length} prompts × ${systems.join(', ')} × ${nSeeds} seeds) · pool ${pool.lines.length} lines / ${pool.phrases.length} phrases built in ${poolBuildMs} ms → ${path.relative(process.cwd(), outDir)}`);
 
-for (const [idx, { p, s, row }] of jobs.entries()) {
+for (const { p, s, si, row } of jobs) {
     const brief = { prompt: p.prompt, genre: p.genre, title: p.title, targets: p.targets, structure: p.structure };
     const rec = {
         config_hash: configHash,
         id: p.id,
+        set: p.set,
         genre: p.genre,
         system: s,
+        seed_idx: si,
         targeted: Boolean(p.targets),
     };
     try {
         let result;
+        const opts = { genre: p.genre, targets: p.targets, structure: p.structure };
         if (row) {
-            const analysis = analyze(row.lyrics, { genre: p.genre, title: row.title, targets: p.targets, structure: p.structure });
-            result = { title: row.title || '', lyrics: row.lyrics, analysis, meta: { candidates_evaluated: 0, ms: 0 } };
+            result = { title: row.title || '', lyrics: row.lyrics, analysis: analyze(row.lyrics, { ...opts, title: row.title }), meta: { candidates_evaluated: 0, ms: 0 } };
+        } else if (s === 'template') {
+            const t0 = Date.now();
+            const plan = templatePlan({ idea: p.prompt, title: p.title, style: p.genre });
+            result = { title: plan.title, lyrics: plan.lyrics, analysis: analyze(plan.lyrics, { ...opts, title: plan.title }), meta: { candidates_evaluated: 0, ms: Date.now() - t0 } };
         } else {
-            result = compose(s, brief, { pool, k: kVal, seed: baseSeed + idx * 17 });
+            // Same seed for every system on a (prompt, seed) pair: common random numbers.
+            result = compose(s, brief, { pool, k: kVal, seed: hashSeed(`${baseSeed}:${p.id}:${si}`) });
         }
         const a = result.analysis;
         Object.assign(rec, {
@@ -188,6 +242,8 @@ for (const [idx, { p, s, row }] of jobs.entries()) {
                 'internal_rhymes_per_line', 'caesura_rhymes', 'multisyllabic_per_line',
                 'mosaic_crossword_rhymes', 'cliche_count', 'lines_in_syllable_band',
             ]),
+            overlap: sourceOverlap(result.lyrics, sourceIndex),
+            keyword_coverage: keywordCoverage(result.lyrics, promptKeywords.get(p.id)),
             candidates_evaluated: result.meta.candidates_evaluated ?? 0,
             ms: result.meta.ms ?? 0,
         });
@@ -197,7 +253,7 @@ for (const [idx, { p, s, row }] of jobs.entries()) {
     fs.appendFileSync(resultsPath, `${JSON.stringify(rec)}\n`);
 }
 
-// Run Sub-Line Structural Transfer evaluation on held-out source skeletons
+// Sub-line structural transfer on held-out source skeletons
 const nTransfer = Math.min(Number(args['transfer-count']), transferSources.length);
 const transferResults = [];
 for (let ti = 0; ti < nTransfer; ti++) {
@@ -208,17 +264,21 @@ for (let ti = 0; ti < nTransfer; ti++) {
         genre: 'hip-hop',
         seed: baseSeed + 9000 + ti,
     });
-    transferResults.push({
-        source_id: src.id,
-        source_artist: src.artist,
-        fidelity: tr.fidelity,
-    });
+    transferResults.push({ source_id: src.id, source_artist: src.artist, fidelity: tr.fidelity });
 }
 
-const allRows = fs.readFileSync(resultsPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-const summary = summarize(allRows, transferResults, configManifest);
+const allRows = fs.readFileSync(resultsPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    .filter((r) => r.config_hash === configHash);
+const runtime = {
+    pool_build_ms: poolBuildMs,
+    rss_after_pool_mb: rssAfterPoolMb,
+    peak_rss_mb: Math.round(process.resourceUsage().maxRSS / 1024),
+    note: 'peak_rss_mb covers this process only (pool + index + generation)',
+};
+const summary = summarize(allRows, transferResults, configManifest, runtime);
 fs.writeFileSync(path.join(outDir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
 fs.writeFileSync(path.join(outDir, 'summary.md'), `${markdown(summary)}\n`);
+fs.writeFileSync(path.join(outDir, 'lyrics.md'), `${lyricsMarkdown(allRows, prompts)}\n`);
 console.log(`\n${markdown(summary)}`);
 
 // ---------- Statistical & summary helpers ----------
@@ -244,8 +304,20 @@ function stratified(list, n) {
 function pick(o, keys) { return Object.fromEntries(keys.map((k) => [k, o[k]])); }
 function mean(xs) { return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; }
 function r1(x, d = 3) { return x == null ? null : Math.round(x * 10 ** d) / 10 ** d; }
+/** Average each metric over seeds inside a prompt, so the unit of resampling is the prompt. */
+function perPromptMeans(rows) {
+    const by = new Map();
+    for (const r of rows) {
+        if (!by.has(r.id)) by.set(r.id, []);
+        by.get(r.id).push(r);
+    }
+    return [...by.entries()].map(([id, rs]) => ({
+        id,
+        m: Object.fromEntries(Object.entries(METRICS).map(([k, f]) => [k, mean(nn(rs.map(f)))])),
+    }));
+}
 
-/** Paired nonparametric bootstrap 95% CI on mean(A - B) across shared prompt IDs. */
+/** Paired nonparametric bootstrap 95% CI on mean(A - B) across shared prompt ids. */
 export function pairedBootstrapCI(rowsA, rowsB, metricFn, { iters = 1000, seed = 12345 } = {}) {
     const byIdB = new Map(rowsB.map((r) => [r.id, r]));
     const diffs = [];
@@ -276,52 +348,40 @@ export function pairedBootstrapCI(rowsA, rowsB, metricFn, { iters = 1000, seed =
     };
 }
 
-function summarize(rows, transfers, manifest) {
-    const latest = new Map();
-    for (const r of rows) if (!r.error || !latest.has(`${r.id}|${r.system}`)) latest.set(`${r.id}|${r.system}`, r);
-    const all = [...latest.values()];
-    const systemsSeen = [...new Set(all.map((r) => r.system))];
-    const sysOut = {};
-    const bySystemRows = {};
-
-    for (const s of systemsSeen) {
-        const rs = all.filter((r) => r.system === s);
+function systemTable(rows) {
+    const out = {};
+    for (const s of [...new Set(rows.map((r) => r.system))]) {
+        const rs = rows.filter((r) => r.system === s);
         const ok = rs.filter((r) => !r.error);
-        bySystemRows[s] = ok;
-        const tgt = ok.filter((r) => r.pattern);
-        sysOut[s] = {
-            n: rs.length,
-            failures: rs.length - ok.length,
-            structural_conformance: r1(mean(ok.map((r) => r.score)), 2),
-            pattern_accuracy: r1(mean(tgt.map((r) => r.pattern.total)), 3),
-            scheme_accuracy: r1(mean(tgt.map((r) => r.pattern.scheme).filter((x) => x != null)), 3),
-            syllable_accuracy: r1(mean(tgt.map((r) => r.pattern.syllables).filter((x) => x != null)), 3),
-            syllable_exact_accuracy: r1(mean(tgt.map((r) => r.pattern.syllables_exact).filter((x) => x != null)), 3),
-            end_rhyme_rate: r1(mean(ok.map((r) => r.stats.end_rhyme_rate)), 3),
-            raplyzer_density: r1(mean(ok.map((r) => r.stats.rhyme_density)), 3),
-            graded_rhyme_density: r1(mean(ok.map((r) => r.stats.graded_rhyme_density)), 3),
-            internal_rhymes_per_line: r1(mean(ok.map((r) => r.stats.internal_rhymes_per_line)), 3),
-            multisyllabic_per_line: r1(mean(ok.map((r) => r.stats.multisyllabic_per_line)), 3),
-            phrases_per_line: r1(mean(ok.map((r) => r.stats.phrases_per_line)), 2),
-            candidates_evaluated: r1(mean(ok.map((r) => r.candidates_evaluated)), 1),
-            ms_mean: r1(mean(ok.map((r) => r.ms)), 1),
-        };
+        out[s] = { n: rs.length, failures: rs.length - ok.length };
+        for (const [k, f] of Object.entries(METRICS)) {
+            out[s][k] = r1(mean(nn(ok.map(f))), k === 'ms' || k === 'candidates_evaluated' ? 1 : 3);
+        }
+        out[s].structural_conformance = r1(mean(nn(ok.map(METRICS.structural_conformance))), 2);
     }
+    return out;
+}
+
+function summarize(rows, transfers, manifest, runtime) {
+    const latest = new Map();
+    for (const r of rows) {
+        const key = `${r.id}|${r.system}|${r.seed_idx}`;
+        if (!r.error || !latest.has(key)) latest.set(key, r);
+    }
+    const all = [...latest.values()];
+    const sets = [...new Set(all.map((r) => r.set))];
 
     const paired = {};
-    if (bySystemRows.subline && bySystemRows.deepbeat) {
-        paired.subline_vs_deepbeat = {
-            structural_conformance: pairedBootstrapCI(bySystemRows.subline, bySystemRows.deepbeat, (r) => r.score),
-            pattern_accuracy: pairedBootstrapCI(bySystemRows.subline, bySystemRows.deepbeat, (r) => r.pattern?.total ?? null),
-            internal_rhymes_per_line: pairedBootstrapCI(bySystemRows.subline, bySystemRows.deepbeat, (r) => r.stats.internal_rhymes_per_line),
-            end_rhyme_rate: pairedBootstrapCI(bySystemRows.subline, bySystemRows.deepbeat, (r) => r.stats.end_rhyme_rate),
-        };
-    }
-    if (bySystemRows.deepbeat && bySystemRows['line-random']) {
-        paired.deepbeat_vs_random = {
-            structural_conformance: pairedBootstrapCI(bySystemRows.deepbeat, bySystemRows['line-random'], (r) => r.score),
-            end_rhyme_rate: pairedBootstrapCI(bySystemRows.deepbeat, bySystemRows['line-random'], (r) => r.stats.end_rhyme_rate),
-        };
+    for (const scope of ['all', ...sets]) {
+        const rs = scope === 'all' ? all : all.filter((r) => r.set === scope);
+        const bySys = {};
+        for (const s of new Set(rs.map((r) => r.system))) bySys[s] = perPromptMeans(rs.filter((r) => r.system === s && !r.error));
+        for (const [a, b] of PAIRS) {
+            if (!bySys[a] || !bySys[b]) continue;
+            const key = `${a}_vs_${b}`;
+            paired[key] ??= {};
+            paired[key][scope] = Object.fromEntries(PAIRED_METRICS.map((m) => [m, pairedBootstrapCI(bySys[a], bySys[b], (r) => r.m[m])]));
+        }
     }
 
     const transferSummary = transfers.length ? {
@@ -331,24 +391,36 @@ function summarize(rows, transfers, manifest) {
         stress_contour_similarity: r1(mean(transfers.map((t) => t.fidelity.stress_contour_similarity)), 3),
         rhyme_topology_f1: r1(mean(transfers.map((t) => t.fidelity.rhyme_topology_f1)), 3),
         max_content_word_overlap: r1(Math.max(...transfers.map((t) => t.fidelity.content_word_overlap)), 4),
+        sources_held_out_from_corpus: Boolean(manifest.corpus_heldout_valid) || manifest.corpus === 'builtin',
     } : null;
 
-    return { manifest, systems: sysOut, paired_comparisons: paired, structural_transfer: transferSummary };
+    return {
+        manifest,
+        runtime,
+        systems: systemTable(all),
+        by_set: Object.fromEntries(sets.map((s) => [s, systemTable(all.filter((r) => r.set === s))])),
+        paired_comparisons: paired,
+        structural_transfer: transferSummary,
+    };
 }
 
 function markdown(sum) {
     const S = Object.keys(sum.systems);
-    const row = (label, key, fmt = (x) => x ?? '–') => `| ${label} | ${S.map((s) => fmt(sum.systems[s][key])).join(' | ')} |`;
+    const m = sum.manifest;
+    const fmt = (x) => x ?? '–';
+    const row = (label, key) => `| ${label} | ${S.map((s) => fmt(sum.systems[s][key])).join(' | ')} |`;
     const lines = [
-        `# Computational Linguistics Lyric Granularity Benchmark (\`${sum.manifest.config_hash}\`)`,
+        `# Lyric Composition Benchmark — corpus \`${m.corpus}\` (\`${m.config_hash}\`)`,
         '',
-        `Analyzer v${sum.manifest.analyzer_version} · Phoneme model v${sum.manifest.phoneme_model_version} · Pool: \`${sum.manifest.pool_source}\` (${sum.manifest.pool_lines} lines, ${sum.manifest.pool_phrases} sub-line phrases). Zero external LLM calls.`,
+        `Analyzer v${m.analyzer_version} · Phoneme model v${m.phoneme_model_version} · Corpus: ${m.corpus_songs || 'n/a'} songs, ${m.corpus_lines} lines → pool ${m.pool_lines} lines / ${m.pool_phrases} phrases · ${m.n_prompts} prompts × ${m.seeds} seed(s) · k=${m.k} · held-out-valid corpus: **${m.corpus_heldout_valid ? 'yes' : 'no'}**. Zero external LLM calls.`,
+        '',
+        `Runtime: pool build ${sum.runtime.pool_build_ms} ms · RSS after pool ${sum.runtime.rss_after_pool_mb} MB · peak RSS ${sum.runtime.peak_rss_mb} MB.`,
         '',
         `| Metric | ${S.join(' | ')} |`,
         `|---|${S.map(() => '---').join('|')}|`,
         `| songs (failures) | ${S.map((s) => `${sum.systems[s].n}${sum.systems[s].failures ? ` (${sum.systems[s].failures})` : ''}`).join(' | ')} |`,
         row('structural conformance (0–100)', 'structural_conformance'),
-        row('requested pattern accuracy', 'pattern_accuracy'),
+        row('requested pattern accuracy (form prompts)', 'pattern_accuracy'),
         row('  rhyme scheme accuracy', 'scheme_accuracy'),
         row('  syllable accuracy (±1)', 'syllable_accuracy'),
         row('  syllable accuracy (exact)', 'syllable_exact_accuracy'),
@@ -358,16 +430,33 @@ function markdown(sum) {
         row('internal rhymes / line', 'internal_rhymes_per_line'),
         row('multisyllabic rhymes / line', 'multisyllabic_per_line'),
         row('sub-line phrases / line', 'phrases_per_line'),
+        row('prompt keyword coverage (lexical, not semantic)', 'keyword_coverage'),
+        row('verbatim source lines', 'verbatim_line_rate'),
+        row('copied 4-gram windows', 'ngram_copy_rate'),
+        row('near-copy lines (≥80% words in copied 4-grams)', 'near_copy_line_rate'),
+        row('longest copied run (words)', 'longest_copied_run'),
         row('candidates evaluated / song', 'candidates_evaluated'),
-        row('mean runtime (ms)', 'ms_mean'),
+        row('mean runtime (ms)', 'ms'),
     ];
 
+    const sets = Object.keys(sum.by_set);
+    if (sets.length > 1) {
+        lines.push('', '## By prompt set', '');
+        for (const set of sets) {
+            const T = sum.by_set[set];
+            lines.push(`**${set}** — ${S.map((s) => `${s}: conformance ${fmt(T[s]?.structural_conformance)}, keywords ${fmt(T[s]?.keyword_coverage)}, copied 4-grams ${fmt(T[s]?.ngram_copy_rate)}`).join(' · ')}`, '');
+        }
+    }
+
     if (Object.keys(sum.paired_comparisons).length) {
-        lines.push('', '## Paired Bootstrap 95% Confidence Intervals', '');
-        for (const [compName, metrics] of Object.entries(sum.paired_comparisons)) {
-            for (const [mKey, st] of Object.entries(metrics)) {
-                if (!st) continue;
-                lines.push(`- **${compName}** on \`${mKey}\` (n=${st.n_paired}): Δ = **${st.mean_diff >= 0 ? '+' : ''}${st.mean_diff}** [${st.ci95[0]}, ${st.ci95[1]}] ${st.significant ? '(significant)' : '(ns)'}`);
+        lines.push('', '## Paired bootstrap 95% CIs (resampling prompts; seeds averaged within a prompt)', '');
+        for (const [name, scopes] of Object.entries(sum.paired_comparisons)) {
+            for (const [scope, metrics] of Object.entries(scopes)) {
+                if (scope !== 'all') continue;
+                for (const [mKey, st] of Object.entries(metrics)) {
+                    if (!st) continue;
+                    lines.push(`- **${name}** \`${mKey}\` (n=${st.n_paired}): Δ = **${st.mean_diff >= 0 ? '+' : ''}${st.mean_diff}** [${st.ci95[0]}, ${st.ci95[1]}] ${st.significant ? '(significant)' : '(ns)'}`);
+                }
             }
         }
     }
@@ -376,15 +465,26 @@ function markdown(sum) {
         const t = sum.structural_transfer;
         lines.push(
             '',
-            '## Sub-Line Structural Transfer (Lexical Imitation Firewall)',
+            '## Sub-line structural transfer (lexical imitation firewall)',
             '',
-            `- **Held-out source verses transferred**: ${t.n_verses}`,
-            `- **Sub-line rhyme topology F1**: ${t.rhyme_topology_f1}`,
-            `- **Prosodic phrase within ±1 syllable**: ${t.within_1_syllable_rate} (MAE ${t.mean_syllable_mae} syllables)`,
-            `- **Stress-contour similarity**: ${t.stress_contour_similarity}`,
-            `- **Max content-word overlap with source**: ${t.max_content_word_overlap} (0.0 = strict zero lexical imitation)`,
+            `- Source verses transferred: ${t.n_verses} (held out from the generation corpus: ${t.sources_held_out_from_corpus ? 'yes' : '**no**'})`,
+            `- Rhyme topology F1: ${t.rhyme_topology_f1}`,
+            `- Prosodic phrase within ±1 syllable: ${t.within_1_syllable_rate} (MAE ${t.mean_syllable_mae})`,
+            `- Stress-contour similarity: ${t.stress_contour_similarity}`,
+            `- Max content-word overlap with source: ${t.max_content_word_overlap}`,
         );
     }
-
     return lines.join('\n');
+}
+
+/** Seed-0 output of every system for every prompt, for human reading and blind-packet building. */
+function lyricsMarkdown(rows, prompts) {
+    const out = ['# Generated lyrics (seed 0)', ''];
+    for (const p of prompts) {
+        out.push(`## ${p.id} — ${p.prompt}`, '');
+        for (const r of rows.filter((x) => x.id === p.id && x.seed_idx === 0 && !x.error)) {
+            out.push(`### ${r.system}`, '', '```', r.lyrics, '```', '');
+        }
+    }
+    return out.join('\n');
 }

@@ -235,7 +235,7 @@ export function buildCompositionPool(rawLines = BUILT_IN_CORPUS) {
     return { lines, phrases, byVowel, linesByVowel };
 }
 
-function extractKeywords(prompt = '') {
+export function extractKeywords(prompt = '') {
     return new Set(
         (String(prompt).toLowerCase().match(/[a-z']+/g) || [])
             .map((w) => wordInfo(w))

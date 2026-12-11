@@ -1,0 +1,122 @@
+[
+  {
+    "id": "meaning-01",
+    "genre": "hip-hop",
+    "prompt": "Growing up in Alief, leaving Houston, and realizing how much of your identity is tied to the city.",
+    "tier": "meaning"
+  },
+  {
+    "id": "meaning-02",
+    "genre": "hip-hop",
+    "prompt": "A verse that starts with a missed bus at dawn and ends with a promotion nobody on the block believed in.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-03",
+    "genre": "hip-hop",
+    "prompt": "Teaching your little brother to ride a bike on the street where a friend was lost.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-04",
+    "genre": "hip-hop",
+    "prompt": "The first time you heard your own voice on a radio and could not recognize it.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-05",
+    "genre": "hip-hop",
+    "prompt": "A landlord, a leaking ceiling, and a mother who never complains.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-06",
+    "genre": "hip-hop",
+    "prompt": "Getting out of the neighborhood and discovering you carried it with you.",
+    "tier": "meaning"
+  },
+  {
+    "id": "meaning-07",
+    "genre": "hip-hop",
+    "prompt": "Why the barbershop on Saturday was church for everybody who could not afford church.",
+    "tier": "meaning"
+  },
+  {
+    "id": "meaning-08",
+    "genre": "hip-hop",
+    "prompt": "A rapper arguing with his own reflection about selling out.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-09",
+    "genre": "hip-hop",
+    "prompt": "Inventory of everything in a grandmother's kitchen and what each smell remembers.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-10",
+    "genre": "hip-hop",
+    "prompt": "Writing rhymes on the back of overdue bills.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-11",
+    "genre": "r&b",
+    "prompt": "Sending a text you immediately regret and waiting for three dots that never come.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-12",
+    "genre": "r&b",
+    "prompt": "Two people who loved each other loudly and ended quietly.",
+    "tier": "meaning"
+  },
+  {
+    "id": "meaning-13",
+    "genre": "r&b",
+    "prompt": "The apartment still has your shampoo in it.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-14",
+    "genre": "country",
+    "prompt": "A farmer sells the last field and keeps the dirt in a jar.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-15",
+    "genre": "country",
+    "prompt": "Driving past the church where you were married to a man you no longer know.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-16",
+    "genre": "pop",
+    "prompt": "Realizing at twenty-nine that the future you planned already happened without you noticing.",
+    "tier": "meaning"
+  },
+  {
+    "id": "meaning-17",
+    "genre": "pop",
+    "prompt": "A lighthouse keeper who falls in love with the ships and never the sailors.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-18",
+    "genre": "rock",
+    "prompt": "An old guitar in a pawn shop remembering every hand that played it.",
+    "tier": "originality"
+  },
+  {
+    "id": "meaning-19",
+    "genre": "rock",
+    "prompt": "The last night before the factory closes and nobody wants to be the first to leave.",
+    "tier": "story"
+  },
+  {
+    "id": "meaning-20",
+    "genre": "soul",
+    "prompt": "Forgiving your father at his bedside after thirty years of silence.",
+    "tier": "meaning"
+  }
+]
