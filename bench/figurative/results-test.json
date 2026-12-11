@@ -1,0 +1,228 @@
+{
+  "split": "test",
+  "comparison_version": "1.1.0",
+  "supersenses": {
+    "file": "data/referential/tsvetkov2014/supersenses/wn_noun.supersenses",
+    "sha256": "1011491212945977"
+  },
+  "n": 106,
+  "contested": 2,
+  "comparison_frames": {
+    "n": 106,
+    "kind_accuracy": 0.5943396226415094,
+    "comparison_detection": {
+      "tp": 80,
+      "fp": 0,
+      "fn": 20,
+      "p": 1,
+      "r": 0.8
+    },
+    "pair_accuracy": 0.57,
+    "tenor_accuracy": 0.59,
+    "vehicle_accuracy": 0.75,
+    "n_pairs": 100,
+    "stated_ground_accuracy": 0.5454545454545454,
+    "n_stated_ground": 33,
+    "mapping_accuracy": 0.21818181818181817,
+    "target_domain_accuracy": 0.41818181818181815,
+    "source_domain_accuracy": 0.38181818181818183,
+    "n_figurative": 55,
+    "nonsensical": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 11,
+      "p": 0.6666666666666666,
+      "r": 0.15384615384615385
+    },
+    "cultural_reference": {
+      "tp": 15,
+      "fp": 2,
+      "fn": 1,
+      "p": 0.8823529411764706,
+      "r": 0.9375
+    },
+    "literal_comparison": {
+      "tp": 9,
+      "fp": 6,
+      "fn": 7,
+      "p": 0.6,
+      "r": 0.5625
+    },
+    "by_kind": {
+      "cultural_reference": "15/16",
+      "simile": "12/23",
+      "metaphor": "17/24",
+      "nonsensical": "2/13",
+      "literal_comparison": "9/16",
+      "extended_metaphor": "2/8",
+      "no_comparison": "6/6"
+    },
+    "confusion": {
+      "cultural_reference -> cultural_reference": 15,
+      "simile -> simile": 12,
+      "metaphor -> metaphor": 17,
+      "nonsensical -> nonsensical": 2,
+      "literal_comparison -> literal_comparison": 9,
+      "nonsensical -> simile": 5,
+      "extended_metaphor -> extended_metaphor": 2,
+      "literal_comparison -> no_comparison": 4,
+      "nonsensical -> no_comparison": 3,
+      "no_comparison -> no_comparison": 6,
+      "extended_metaphor -> metaphor": 4,
+      "literal_comparison -> simile": 2,
+      "metaphor -> no_comparison": 6,
+      "metaphor -> literal_comparison": 1,
+      "nonsensical -> metaphor": 2,
+      "nonsensical -> literal_comparison": 1,
+      "simile -> no_comparison": 7,
+      "cultural_reference -> simile": 1,
+      "literal_comparison -> cultural_reference": 1,
+      "simile -> literal_comparison": 3,
+      "simile -> cultural_reference": 1,
+      "extended_metaphor -> nonsensical": 1,
+      "extended_metaphor -> literal_comparison": 1
+    }
+  },
+  "comparison_frames_uncontested": {
+    "n": 104,
+    "kind_accuracy": 0.5961538461538461,
+    "comparison_detection": {
+      "tp": 78,
+      "fp": 0,
+      "fn": 20,
+      "p": 1,
+      "r": 0.7959183673469388
+    },
+    "pair_accuracy": 0.5714285714285714,
+    "tenor_accuracy": 0.5918367346938775,
+    "vehicle_accuracy": 0.7448979591836735,
+    "n_pairs": 98,
+    "stated_ground_accuracy": 0.53125,
+    "n_stated_ground": 32,
+    "mapping_accuracy": 0.2222222222222222,
+    "target_domain_accuracy": 0.4074074074074074,
+    "source_domain_accuracy": 0.3888888888888889,
+    "n_figurative": 54,
+    "nonsensical": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 11,
+      "p": 0.6666666666666666,
+      "r": 0.15384615384615385
+    },
+    "cultural_reference": {
+      "tp": 14,
+      "fp": 1,
+      "fn": 1,
+      "p": 0.9333333333333333,
+      "r": 0.9333333333333333
+    },
+    "literal_comparison": {
+      "tp": 9,
+      "fp": 6,
+      "fn": 7,
+      "p": 0.6,
+      "r": 0.5625
+    },
+    "by_kind": {
+      "cultural_reference": "14/15",
+      "simile": "12/22",
+      "metaphor": "17/24",
+      "nonsensical": "2/13",
+      "literal_comparison": "9/16",
+      "extended_metaphor": "2/8",
+      "no_comparison": "6/6"
+    },
+    "confusion": {
+      "cultural_reference -> cultural_reference": 14,
+      "simile -> simile": 12,
+      "metaphor -> metaphor": 17,
+      "nonsensical -> nonsensical": 2,
+      "literal_comparison -> literal_comparison": 9,
+      "nonsensical -> simile": 5,
+      "extended_metaphor -> extended_metaphor": 2,
+      "literal_comparison -> no_comparison": 4,
+      "nonsensical -> no_comparison": 3,
+      "no_comparison -> no_comparison": 6,
+      "extended_metaphor -> metaphor": 4,
+      "literal_comparison -> simile": 2,
+      "metaphor -> no_comparison": 6,
+      "metaphor -> literal_comparison": 1,
+      "nonsensical -> metaphor": 2,
+      "nonsensical -> literal_comparison": 1,
+      "simile -> no_comparison": 7,
+      "cultural_reference -> simile": 1,
+      "literal_comparison -> cultural_reference": 1,
+      "simile -> literal_comparison": 3,
+      "extended_metaphor -> nonsensical": 1,
+      "extended_metaphor -> literal_comparison": 1
+    }
+  },
+  "anchor_only_baseline": {
+    "n": 106,
+    "kind_accuracy": 0.29245283018867924,
+    "comparison_detection": {
+      "tp": 62,
+      "fp": 0,
+      "fn": 38,
+      "p": 1,
+      "r": 0.62
+    },
+    "pair_accuracy": 0.17,
+    "tenor_accuracy": 0.23,
+    "vehicle_accuracy": 0.51,
+    "n_pairs": 100,
+    "stated_ground_accuracy": 0,
+    "n_stated_ground": 33,
+    "mapping_accuracy": 0,
+    "target_domain_accuracy": 0,
+    "source_domain_accuracy": 0,
+    "n_figurative": 55,
+    "nonsensical": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 13,
+      "p": null,
+      "r": 0
+    },
+    "cultural_reference": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 16,
+      "p": null,
+      "r": 0
+    },
+    "literal_comparison": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 16,
+      "p": null,
+      "r": 0
+    },
+    "by_kind": {
+      "cultural_reference": "0/16",
+      "simile": "15/23",
+      "metaphor": "10/24",
+      "nonsensical": "0/13",
+      "literal_comparison": "0/16",
+      "extended_metaphor": "0/8",
+      "no_comparison": "6/6"
+    },
+    "confusion": {
+      "cultural_reference -> no_comparison": 3,
+      "simile -> simile": 15,
+      "metaphor -> metaphor": 10,
+      "nonsensical -> metaphor": 8,
+      "metaphor -> no_comparison": 14,
+      "literal_comparison -> no_comparison": 8,
+      "simile -> no_comparison": 8,
+      "cultural_reference -> simile": 13,
+      "nonsensical -> simile": 5,
+      "extended_metaphor -> no_comparison": 5,
+      "literal_comparison -> metaphor": 3,
+      "no_comparison -> no_comparison": 6,
+      "literal_comparison -> simile": 5,
+      "extended_metaphor -> metaphor": 3
+    }
+  }
+}

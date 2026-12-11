@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "note": "Fixed domain labels for tenor (target) and vehicle (source) of comparisons. Written before the evaluation set and before the figurative code was extended. OTHER:<label> is allowed when nothing fits.",
+  "target_domains": ["LIFE", "LOVE", "RELATIONSHIP", "TIME", "IDENTITY", "HOME", "CITY", "MEMORY", "YOUTH", "FAMILY", "FRIENDSHIP", "GRIEF", "ANGER", "FEAR", "HOPE", "FAITH", "WEALTH", "POVERTY", "WORK", "FAME", "SKILL", "WORDS", "MIND", "BODY", "DEATH", "FREEDOM", "HARDSHIP", "PERSON", "EMOTION", "MUSIC"],
+  "source_domains": ["JOURNEY", "VEHICLE", "WAR", "WEAPON", "FIRE", "WATER", "WEATHER", "PLANT", "BUILDING", "CONTAINER", "MACHINE", "ANIMAL", "FOOD", "BUSINESS", "GAME", "SPORT", "LIGHT", "DARKNESS", "CONFINEMENT", "BURDEN", "DISEASE", "MEDICINE", "MUSIC", "ROYALTY", "RELIGION", "STONE", "METAL", "CELESTIAL", "CLOTHING", "TOOL", "TEXT", "HEIGHT", "BODY_PART", "CULTURAL_FIGURE", "PLACE", "PERSON"]
+}

@@ -1,0 +1,816 @@
+{
+  "split": "dev",
+  "comparison_version": "1.1.0",
+  "supersenses": {
+    "file": "data/referential/tsvetkov2014/supersenses/wn_noun.supersenses",
+    "sha256": "1011491212945977"
+  },
+  "n": 74,
+  "contested": 0,
+  "comparison_frames": {
+    "n": 74,
+    "kind_accuracy": 0.5945945945945946,
+    "comparison_detection": {
+      "tp": 54,
+      "fp": 0,
+      "fn": 11,
+      "p": 1,
+      "r": 0.8307692307692308
+    },
+    "pair_accuracy": 0.6461538461538462,
+    "tenor_accuracy": 0.6461538461538462,
+    "vehicle_accuracy": 0.7846153846153846,
+    "n_pairs": 65,
+    "stated_ground_accuracy": 0.5217391304347826,
+    "n_stated_ground": 23,
+    "mapping_accuracy": 0.2972972972972973,
+    "target_domain_accuracy": 0.5135135135135135,
+    "source_domain_accuracy": 0.35135135135135137,
+    "n_figurative": 37,
+    "nonsensical": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 5,
+      "p": 0.3333333333333333,
+      "r": 0.2857142857142857
+    },
+    "cultural_reference": {
+      "tp": 9,
+      "fp": 4,
+      "fn": 1,
+      "p": 0.6923076923076923,
+      "r": 0.9
+    },
+    "literal_comparison": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "p": 0.8571428571428571,
+      "r": 0.5454545454545454
+    },
+    "by_kind": {
+      "nonsensical": "2/7",
+      "literal_comparison": "6/11",
+      "simile": "8/13",
+      "metaphor": "7/17",
+      "cultural_reference": "9/10",
+      "extended_metaphor": "3/7",
+      "no_comparison": "9/9"
+    },
+    "confusion": {
+      "nonsensical -> metaphor": 1,
+      "literal_comparison -> cultural_reference": 3,
+      "simile -> no_comparison": 2,
+      "simile -> simile": 8,
+      "metaphor -> no_comparison": 9,
+      "metaphor -> metaphor": 7,
+      "cultural_reference -> cultural_reference": 9,
+      "extended_metaphor -> metaphor": 2,
+      "extended_metaphor -> extended_metaphor": 3,
+      "metaphor -> nonsensical": 1,
+      "literal_comparison -> literal_comparison": 6,
+      "no_comparison -> no_comparison": 9,
+      "literal_comparison -> simile": 2,
+      "nonsensical -> nonsensical": 2,
+      "nonsensical -> simile": 4,
+      "simile -> nonsensical": 2,
+      "extended_metaphor -> nonsensical": 1,
+      "extended_metaphor -> cultural_reference": 1,
+      "cultural_reference -> metaphor": 1,
+      "simile -> literal_comparison": 1
+    }
+  },
+  "comparison_frames_uncontested": {
+    "n": 74,
+    "kind_accuracy": 0.5945945945945946,
+    "comparison_detection": {
+      "tp": 54,
+      "fp": 0,
+      "fn": 11,
+      "p": 1,
+      "r": 0.8307692307692308
+    },
+    "pair_accuracy": 0.6461538461538462,
+    "tenor_accuracy": 0.6461538461538462,
+    "vehicle_accuracy": 0.7846153846153846,
+    "n_pairs": 65,
+    "stated_ground_accuracy": 0.5217391304347826,
+    "n_stated_ground": 23,
+    "mapping_accuracy": 0.2972972972972973,
+    "target_domain_accuracy": 0.5135135135135135,
+    "source_domain_accuracy": 0.35135135135135137,
+    "n_figurative": 37,
+    "nonsensical": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 5,
+      "p": 0.3333333333333333,
+      "r": 0.2857142857142857
+    },
+    "cultural_reference": {
+      "tp": 9,
+      "fp": 4,
+      "fn": 1,
+      "p": 0.6923076923076923,
+      "r": 0.9
+    },
+    "literal_comparison": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 5,
+      "p": 0.8571428571428571,
+      "r": 0.5454545454545454
+    },
+    "by_kind": {
+      "nonsensical": "2/7",
+      "literal_comparison": "6/11",
+      "simile": "8/13",
+      "metaphor": "7/17",
+      "cultural_reference": "9/10",
+      "extended_metaphor": "3/7",
+      "no_comparison": "9/9"
+    },
+    "confusion": {
+      "nonsensical -> metaphor": 1,
+      "literal_comparison -> cultural_reference": 3,
+      "simile -> no_comparison": 2,
+      "simile -> simile": 8,
+      "metaphor -> no_comparison": 9,
+      "metaphor -> metaphor": 7,
+      "cultural_reference -> cultural_reference": 9,
+      "extended_metaphor -> metaphor": 2,
+      "extended_metaphor -> extended_metaphor": 3,
+      "metaphor -> nonsensical": 1,
+      "literal_comparison -> literal_comparison": 6,
+      "no_comparison -> no_comparison": 9,
+      "literal_comparison -> simile": 2,
+      "nonsensical -> nonsensical": 2,
+      "nonsensical -> simile": 4,
+      "simile -> nonsensical": 2,
+      "extended_metaphor -> nonsensical": 1,
+      "extended_metaphor -> cultural_reference": 1,
+      "cultural_reference -> metaphor": 1,
+      "simile -> literal_comparison": 1
+    },
+    "errors": [
+      {
+        "id": "f001",
+        "text": "My youth was a refrigerator singing in Latin to a doorknob",
+        "gold": "nonsensical | youth | refrigerator | YOUTH | MACHINE",
+        "pred": "metaphor | youth | refrigerator | YOUTH | "
+      },
+      {
+        "id": "f006",
+        "text": "The new guitar plays just like my old Gibson did",
+        "gold": "literal_comparison | guitar | gibson | MUSIC | MUSIC",
+        "pred": "cultural_reference | guitar | gibson |  | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f007",
+        "text": "My flow is smooth as candy paint",
+        "gold": "simile | flow | paint | WORDS | OTHER:PAINT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f011",
+        "text": "No oak in the county stands as tall as my mama's faith",
+        "gold": "simile | faith | oak | FAITH | PLANT",
+        "pred": "simile | oak | faith |  | "
+      },
+      {
+        "id": "f012",
+        "text": "Every Sunday the choir, a crane hauling steel, lifts this tired town up",
+        "gold": "metaphor | choir | crane | MUSIC | MACHINE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f018",
+        "text": "Poverty's a coat I wore so long / I forgot it wasn't skin / Even in the summer I can feel the weight",
+        "gold": "extended_metaphor | poverty | coat | POVERTY | CLOTHING",
+        "pred": "metaphor | poverty | coat | POVERTY | CLOTHING"
+      },
+      {
+        "id": "f026",
+        "text": "Houston is a pot of gumbo, everybody in it",
+        "gold": "metaphor | houston | pot | CITY | FOOD",
+        "pred": "nonsensical | houston | pot | CITY | "
+      },
+      {
+        "id": "f027",
+        "text": "That storm last night was worse than Ike",
+        "gold": "literal_comparison | storm | ike | OTHER:WEATHER | WEATHER",
+        "pred": "cultural_reference | night | ike | TIME | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f035",
+        "text": "I'm cheating on you like the '17 Astros",
+        "gold": "cultural_reference | i | astros | PERSON | CULTURAL_FIGURE",
+        "pred": "cultural_reference | you | astros | PERSON | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f040",
+        "text": "My son swings the bat like his granddaddy did",
+        "gold": "literal_comparison | son | granddaddy | FAMILY | PERSON",
+        "pred": "simile | bat | granddaddy |  | PERSON"
+      },
+      {
+        "id": "f041",
+        "text": "Lubbock mornings feel like Amarillo mornings, dry and cold",
+        "gold": "literal_comparison | mornings | mornings | TIME | OTHER:TIME",
+        "pred": "cultural_reference | feel | amarillo |  | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f045",
+        "text": "My past is a pickup with a dead battery in the yard",
+        "gold": "metaphor | past | pickup | MEMORY | VEHICLE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f059",
+        "text": "My cousin runs the floor as fast as any guard on varsity",
+        "gold": "literal_comparison | cousin | guard | PERSON | PERSON",
+        "pred": "simile | cousin | guard | FAMILY | "
+      },
+      {
+        "id": "f069",
+        "text": "Time drips like syrup when you're gone",
+        "gold": "simile | time | syrup | TIME | FOOD",
+        "pred": "simile | drip | syrup |  | FOOD"
+      },
+      {
+        "id": "f071",
+        "text": "Freedom smells like a triangle's driver's license",
+        "gold": "nonsensical | freedom | license | FREEDOM | TEXT",
+        "pred": "simile | freedom | license | FREEDOM | "
+      },
+      {
+        "id": "f077",
+        "text": "I'm holding on to you like a rope in the flood",
+        "gold": "simile | you | rope | PERSON | TOOL",
+        "pred": "nonsensical | you | rope | PERSON | TOOL"
+      },
+      {
+        "id": "f079",
+        "text": "I hit the bottom of the well of my savings",
+        "gold": "metaphor | savings | well | WEALTH | CONTAINER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f084",
+        "text": "Time's a thief in Sunday shoes / He shook my hand at every birthday / And took a little more each time he left",
+        "gold": "extended_metaphor | time | thief | TIME | PERSON",
+        "pred": "nonsensical | time | thief | TIME | PERSON"
+      },
+      {
+        "id": "f087",
+        "text": "Your memory haunts the hallway where we used to dance",
+        "gold": "metaphor | memory | haunts | MEMORY | OTHER:SUPERNATURAL",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f089",
+        "text": "My grief runs like a stapler through the Wednesday",
+        "gold": "nonsensical | grief | stapler | GRIEF | TOOL",
+        "pred": "simile | grief | stapler | GRIEF | "
+      },
+      {
+        "id": "f097",
+        "text": "Your kiss hit me like a fever in July",
+        "gold": "simile | kiss | fever | LOVE | DISEASE",
+        "pred": "simile | me | fever | PERSON | DISEASE"
+      },
+      {
+        "id": "f110",
+        "text": "I'm patient like Tim Duncan, bank it off the glass",
+        "gold": "cultural_reference | i | tim duncan | PERSON | CULTURAL_FIGURE",
+        "pred": "cultural_reference | patient | tim duncan | WORDS | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f113",
+        "text": "My voice caught fire on the second verse",
+        "gold": "metaphor | voice | fire | MUSIC | FIRE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f128",
+        "text": "My friends back home are closer than my friends in LA",
+        "gold": "literal_comparison | friends | friends | FRIENDSHIP | PERSON",
+        "pred": "literal_comparison | home | friend | HOME | FRIENDSHIP"
+      },
+      {
+        "id": "f129",
+        "text": "Walking through the wilderness of my thirties",
+        "gold": "metaphor | thirties | wilderness | TIME | OTHER:WILDERNESS",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f130",
+        "text": "My words fly like a sandwich in a tax return",
+        "gold": "nonsensical | words | sandwich | WORDS | FOOD",
+        "pred": "simile | word | sandwich | WORDS | FOOD"
+      },
+      {
+        "id": "f131",
+        "text": "I love you like a forklift loves the alphabet",
+        "gold": "nonsensical | i | forklift | LOVE | MACHINE",
+        "pred": "simile | you | love | PERSON | "
+      },
+      {
+        "id": "f137",
+        "text": "My heart's an old Chevy on cinder blocks / No gas in the tank since you drove off / Rust in the doors where you used to lean",
+        "gold": "extended_metaphor | heart | chevy | EMOTION | VEHICLE",
+        "pred": "cultural_reference | heart | chevy | LOVE | CULTURAL_FIGURE"
+      },
+      {
+        "id": "f142",
+        "text": "My mama's heart is big as Texas",
+        "gold": "cultural_reference | heart | texas | FAMILY | PLACE",
+        "pred": "metaphor | heart | texas | LOVE | PLACE"
+      },
+      {
+        "id": "f154",
+        "text": "Rent in Austin costs more than rent back home",
+        "gold": "literal_comparison | rent | rent | WEALTH | BUSINESS",
+        "pred": "literal_comparison | cost | rent |  | POVERTY"
+      },
+      {
+        "id": "f155",
+        "text": "Fifth Ward raised me like a strict grandmother",
+        "gold": "simile | fifth ward | grandmother | CITY | PERSON",
+        "pred": "literal_comparison | me | grandmother | PERSON | FAMILY"
+      },
+      {
+        "id": "f156",
+        "text": "Our marriage was a house on the bayou / Every spring the water came a little higher / We kept moving the photos up the stairs / Till there weren't no stairs left",
+        "gold": "extended_metaphor | marriage | house | RELATIONSHIP | BUILDING",
+        "pred": "metaphor | marriage | house | RELATIONSHIP | BUILDING"
+      },
+      {
+        "id": "f157",
+        "text": "I'm drowning in the deep end of your goodbye",
+        "gold": "metaphor | goodbye | deep end | RELATIONSHIP | WATER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f160",
+        "text": "Is this love, or just a lighthouse with the bulb burned out?",
+        "gold": "metaphor | love | lighthouse | LOVE | LIGHT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f171",
+        "text": "Dallas shines like a rhinestone on a cheap belt",
+        "gold": "simile | dallas | rhinestone | CITY | CLOTHING",
+        "pred": "nonsensical | dallas | rhinestone | CITY | "
+      },
+      {
+        "id": "f177",
+        "text": "The storm of the rumors blew through every church pew",
+        "gold": "metaphor | rumors | storm | WORDS | WEATHER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f178",
+        "text": "Your love is sweet as cane syrup in December",
+        "gold": "simile | love | syrup | LOVE | FOOD",
+        "pred": "no_comparison |  |  |  | "
+      }
+    ]
+  },
+  "anchor_only_baseline": {
+    "n": 74,
+    "kind_accuracy": 0.2702702702702703,
+    "comparison_detection": {
+      "tp": 34,
+      "fp": 0,
+      "fn": 31,
+      "p": 1,
+      "r": 0.5230769230769231
+    },
+    "pair_accuracy": 0.13846153846153847,
+    "tenor_accuracy": 0.15384615384615385,
+    "vehicle_accuracy": 0.4461538461538462,
+    "n_pairs": 65,
+    "stated_ground_accuracy": 0,
+    "n_stated_ground": 23,
+    "mapping_accuracy": 0,
+    "target_domain_accuracy": 0,
+    "source_domain_accuracy": 0,
+    "n_figurative": 37,
+    "nonsensical": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 7,
+      "p": null,
+      "r": 0
+    },
+    "cultural_reference": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 10,
+      "p": null,
+      "r": 0
+    },
+    "literal_comparison": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 11,
+      "p": null,
+      "r": 0
+    },
+    "by_kind": {
+      "nonsensical": "0/7",
+      "literal_comparison": "0/11",
+      "simile": "6/13",
+      "metaphor": "5/17",
+      "cultural_reference": "0/10",
+      "extended_metaphor": "0/7",
+      "no_comparison": "9/9"
+    },
+    "confusion": {
+      "nonsensical -> metaphor": 3,
+      "literal_comparison -> simile": 6,
+      "simile -> no_comparison": 7,
+      "simile -> simile": 6,
+      "metaphor -> no_comparison": 12,
+      "metaphor -> metaphor": 5,
+      "cultural_reference -> simile": 7,
+      "extended_metaphor -> no_comparison": 5,
+      "extended_metaphor -> metaphor": 2,
+      "literal_comparison -> metaphor": 2,
+      "cultural_reference -> no_comparison": 3,
+      "no_comparison -> no_comparison": 9,
+      "nonsensical -> simile": 3,
+      "literal_comparison -> no_comparison": 3,
+      "nonsensical -> no_comparison": 1
+    },
+    "errors": [
+      {
+        "id": "f001",
+        "text": "My youth was a refrigerator singing in Latin to a doorknob",
+        "gold": "nonsensical | youth | refrigerator | YOUTH | MACHINE",
+        "pred": "metaphor | youth | refrigerator |  | "
+      },
+      {
+        "id": "f006",
+        "text": "The new guitar plays just like my old Gibson did",
+        "gold": "literal_comparison | guitar | gibson | MUSIC | MUSIC",
+        "pred": "simile |  | gibson |  | "
+      },
+      {
+        "id": "f007",
+        "text": "My flow is smooth as candy paint",
+        "gold": "simile | flow | paint | WORDS | OTHER:PAINT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f009",
+        "text": "My youth went by like a county fair, loud and over in a week",
+        "gold": "simile | youth | fair | YOUTH | OTHER:FESTIVAL",
+        "pred": "simile |  | fair |  | "
+      },
+      {
+        "id": "f011",
+        "text": "No oak in the county stands as tall as my mama's faith",
+        "gold": "simile | faith | oak | FAITH | PLANT",
+        "pred": "simile |  | faith |  | "
+      },
+      {
+        "id": "f012",
+        "text": "Every Sunday the choir, a crane hauling steel, lifts this tired town up",
+        "gold": "metaphor | choir | crane | MUSIC | MACHINE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f013",
+        "text": "The furnace of her anger burned the whole weekend down",
+        "gold": "metaphor | anger | furnace | ANGER | FIRE",
+        "pred": "metaphor | anger | burn |  | "
+      },
+      {
+        "id": "f015",
+        "text": "I keep my cool like Mission Control in Houston",
+        "gold": "cultural_reference | i | mission control | PERSON | PLACE",
+        "pred": "simile |  | control |  | "
+      },
+      {
+        "id": "f018",
+        "text": "Poverty's a coat I wore so long / I forgot it wasn't skin / Even in the summer I can feel the weight",
+        "gold": "extended_metaphor | poverty | coat | POVERTY | CLOTHING",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f022",
+        "text": "Anger's a pot I left on the stove / It rattled the lid all afternoon / By dinner it had scorched the whole house black",
+        "gold": "extended_metaphor | anger | pot | ANGER | CONTAINER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f025",
+        "text": "Youth was a summer river / We jumped from the bridge without checking the depth / And the current carried us past the bend",
+        "gold": "extended_metaphor | youth | river | YOUTH | WATER",
+        "pred": "metaphor | youth | river |  | "
+      },
+      {
+        "id": "f027",
+        "text": "That storm last night was worse than Ike",
+        "gold": "literal_comparison | storm | ike | OTHER:WEATHER | WEATHER",
+        "pred": "metaphor | night | worse |  | "
+      },
+      {
+        "id": "f032",
+        "text": "This drive to Dallas feels as long as the drive to El Paso",
+        "gold": "literal_comparison | drive | drive | OTHER:TRAVEL | JOURNEY",
+        "pred": "simile |  | drive |  | "
+      },
+      {
+        "id": "f035",
+        "text": "I'm cheating on you like the '17 Astros",
+        "gold": "cultural_reference | i | astros | PERSON | CULTURAL_FIGURE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f040",
+        "text": "My son swings the bat like his granddaddy did",
+        "gold": "literal_comparison | son | granddaddy | FAMILY | PERSON",
+        "pred": "simile |  | granddaddy |  | "
+      },
+      {
+        "id": "f041",
+        "text": "Lubbock mornings feel like Amarillo mornings, dry and cold",
+        "gold": "literal_comparison | mornings | mornings | TIME | OTHER:TIME",
+        "pred": "simile |  | amarillo |  | "
+      },
+      {
+        "id": "f045",
+        "text": "My past is a pickup with a dead battery in the yard",
+        "gold": "metaphor | past | pickup | MEMORY | VEHICLE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f051",
+        "text": "My faith is the elbow of a purple mailbox",
+        "gold": "nonsensical | faith | elbow | FAITH | BODY_PART",
+        "pred": "metaphor | faith | elbow |  | "
+      },
+      {
+        "id": "f059",
+        "text": "My cousin runs the floor as fast as any guard on varsity",
+        "gold": "literal_comparison | cousin | guard | PERSON | PERSON",
+        "pred": "simile |  | guard |  | "
+      },
+      {
+        "id": "f061",
+        "text": "My freedom came late like Juneteenth in Galveston",
+        "gold": "cultural_reference | freedom | juneteenth | FREEDOM | OTHER:EVENT",
+        "pred": "simile |  | juneteenth |  | "
+      },
+      {
+        "id": "f066",
+        "text": "My rent is a violin of gravel Thursdays",
+        "gold": "nonsensical | rent | violin | WEALTH | MUSIC",
+        "pred": "metaphor | rent | violin |  | "
+      },
+      {
+        "id": "f069",
+        "text": "Time drips like syrup when you're gone",
+        "gold": "simile | time | syrup | TIME | FOOD",
+        "pred": "simile |  | syrup |  | "
+      },
+      {
+        "id": "f071",
+        "text": "Freedom smells like a triangle's driver's license",
+        "gold": "nonsensical | freedom | license | FREEDOM | TEXT",
+        "pred": "simile |  | license |  | "
+      },
+      {
+        "id": "f072",
+        "text": "These rhymes come fast as a freight train out of Temple",
+        "gold": "simile | rhymes | train | WORDS | VEHICLE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f077",
+        "text": "I'm holding on to you like a rope in the flood",
+        "gold": "simile | you | rope | PERSON | TOOL",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f079",
+        "text": "I hit the bottom of the well of my savings",
+        "gold": "metaphor | savings | well | WEALTH | CONTAINER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f081",
+        "text": "Down two with a second left, I want the ball like Jordan",
+        "gold": "cultural_reference | i | jordan | PERSON | CULTURAL_FIGURE",
+        "pred": "simile |  | jordan |  | "
+      },
+      {
+        "id": "f082",
+        "text": "I came back at forty-five like George Foreman",
+        "gold": "cultural_reference | i | george foreman | PERSON | CULTURAL_FIGURE",
+        "pred": "simile |  | foreman |  | "
+      },
+      {
+        "id": "f084",
+        "text": "Time's a thief in Sunday shoes / He shook my hand at every birthday / And took a little more each time he left",
+        "gold": "extended_metaphor | time | thief | TIME | PERSON",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f087",
+        "text": "Your memory haunts the hallway where we used to dance",
+        "gold": "metaphor | memory | haunts | MEMORY | OTHER:SUPERNATURAL",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f088",
+        "text": "I work longer hours than my father did at the plant",
+        "gold": "literal_comparison | i | father | WORK | PERSON",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f089",
+        "text": "My grief runs like a stapler through the Wednesday",
+        "gold": "nonsensical | grief | stapler | GRIEF | TOOL",
+        "pred": "simile |  | stapler |  | "
+      },
+      {
+        "id": "f095",
+        "text": "I keep getting up like Rocky in the fifteenth round",
+        "gold": "cultural_reference | i | rocky | PERSON | CULTURAL_FIGURE",
+        "pred": "simile |  | rocky |  | "
+      },
+      {
+        "id": "f097",
+        "text": "Your kiss hit me like a fever in July",
+        "gold": "simile | kiss | fever | LOVE | DISEASE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f099",
+        "text": "I'm taller than my brother now, and he hates it",
+        "gold": "literal_comparison | i | brother | PERSON | PERSON",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f106",
+        "text": "Sunday morning I stand in the garden of His grace",
+        "gold": "metaphor | grace | garden | FAITH | PLANT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f110",
+        "text": "I'm patient like Tim Duncan, bank it off the glass",
+        "gold": "cultural_reference | i | tim duncan | PERSON | CULTURAL_FIGURE",
+        "pred": "simile |  | duncan |  | "
+      },
+      {
+        "id": "f112",
+        "text": "Her hands are as rough as her daddy's hands from the rig",
+        "gold": "literal_comparison | hands | hands | BODY | BODY_PART",
+        "pred": "simile |  | hand |  | "
+      },
+      {
+        "id": "f113",
+        "text": "My voice caught fire on the second verse",
+        "gold": "metaphor | voice | fire | MUSIC | FIRE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f117",
+        "text": "I'm lonely as a single boot on the highway shoulder",
+        "gold": "simile | i | boot | PERSON | CLOTHING",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f122",
+        "text": "We lost the keys to the jailhouse of our pride",
+        "gold": "metaphor | pride | jailhouse | EMOTION | CONFINEMENT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f123",
+        "text": "My words cut like a box blade through drywall",
+        "gold": "simile | words | blade | WORDS | TOOL",
+        "pred": "simile |  | blade |  | "
+      },
+      {
+        "id": "f128",
+        "text": "My friends back home are closer than my friends in LA",
+        "gold": "literal_comparison | friends | friends | FRIENDSHIP | PERSON",
+        "pred": "metaphor | home | closer |  | "
+      },
+      {
+        "id": "f129",
+        "text": "Walking through the wilderness of my thirties",
+        "gold": "metaphor | thirties | wilderness | TIME | OTHER:WILDERNESS",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f130",
+        "text": "My words fly like a sandwich in a tax return",
+        "gold": "nonsensical | words | sandwich | WORDS | FOOD",
+        "pred": "simile |  | sandwich |  | "
+      },
+      {
+        "id": "f131",
+        "text": "I love you like a forklift loves the alphabet",
+        "gold": "nonsensical | i | forklift | LOVE | MACHINE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f137",
+        "text": "My heart's an old Chevy on cinder blocks / No gas in the tank since you drove off / Rust in the doors where you used to lean",
+        "gold": "extended_metaphor | heart | chevy | EMOTION | VEHICLE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f139",
+        "text": "Freedom tastes like cold well water",
+        "gold": "simile | freedom | water | FREEDOM | WATER",
+        "pred": "simile |  | water |  | "
+      },
+      {
+        "id": "f140",
+        "text": "I came from nothing like Jay-Z out of Marcy",
+        "gold": "cultural_reference | i | jay-z | PERSON | CULTURAL_FIGURE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f142",
+        "text": "My mama's heart is big as Texas",
+        "gold": "cultural_reference | heart | texas | FAMILY | PLACE",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f145",
+        "text": "My ex is cold like the Grinch at Christmas",
+        "gold": "cultural_reference | ex | grinch | PERSON | CULTURAL_FIGURE",
+        "pred": "simile |  | grinch |  | "
+      },
+      {
+        "id": "f154",
+        "text": "Rent in Austin costs more than rent back home",
+        "gold": "literal_comparison | rent | rent | WEALTH | BUSINESS",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f155",
+        "text": "Fifth Ward raised me like a strict grandmother",
+        "gold": "simile | fifth ward | grandmother | CITY | PERSON",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f156",
+        "text": "Our marriage was a house on the bayou / Every spring the water came a little higher / We kept moving the photos up the stairs / Till there weren't no stairs left",
+        "gold": "extended_metaphor | marriage | house | RELATIONSHIP | BUILDING",
+        "pred": "metaphor | marriage | house |  | "
+      },
+      {
+        "id": "f157",
+        "text": "I'm drowning in the deep end of your goodbye",
+        "gold": "metaphor | goodbye | deep end | RELATIONSHIP | WATER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f160",
+        "text": "Is this love, or just a lighthouse with the bulb burned out?",
+        "gold": "metaphor | love | lighthouse | LOVE | LIGHT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f164",
+        "text": "Love's a garden I didn't water / The weeds came up through the porch boards / Now the roses only grow next door",
+        "gold": "extended_metaphor | love | garden | LOVE | PLANT",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f171",
+        "text": "Dallas shines like a rhinestone on a cheap belt",
+        "gold": "simile | dallas | rhinestone | CITY | CLOTHING",
+        "pred": "simile |  | rhinestone |  | "
+      },
+      {
+        "id": "f174",
+        "text": "She's a hurricane in a sundress",
+        "gold": "metaphor | she | hurricane | PERSON | WEATHER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f177",
+        "text": "The storm of the rumors blew through every church pew",
+        "gold": "metaphor | rumors | storm | WORDS | WEATHER",
+        "pred": "no_comparison |  |  |  | "
+      },
+      {
+        "id": "f178",
+        "text": "Your love is sweet as cane syrup in December",
+        "gold": "simile | love | syrup | LOVE | FOOD",
+        "pred": "no_comparison |  |  |  | "
+      }
+    ]
+  }
+}

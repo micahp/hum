@@ -1,0 +1,11 @@
+{
+  "items": 180,
+  "kind_observed_agreement": 0.9888888888888889,
+  "kind_cohen_kappa": 0.9867461895294898,
+  "pair_agreement": "151/165",
+  "mapping_agreement": "72/92",
+  "kind_disagreements": {
+    "cultural_reference vs literal_comparison": 1,
+    "simile vs metaphor": 1
+  }
+}
