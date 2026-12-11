@@ -34,12 +34,18 @@ function descriptor(id, label, songs, lines, extra = {}) {
     };
 }
 
+// A bare section label only: "Chorus", "(Verse 2):", "Hook x2". It used to match any line that
+// STARTED with a label word, so "introduce myself as loc" (MCFlow) and 5 Gutenberg lines were dropped.
+const SECTION_MARKER = /^\(?\s*(chorus|verse|bridge|hook|intro|outro|refrain|pre-chorus)(\s*\d+)?(\s*[x×]\s*\d+)?\s*\)?:?$/i;
+// A song with more words than this and no line break is prose-formatted text, not lyric lines.
+const UNBROKEN_MAX_WORDS = 40;
+
 /** Split raw lyric text into sung lines: drops `[Section]` markers and blank lines. */
 export function lyricLines(lyrics) {
     return String(lyrics)
         .split(/\r?\n/)
         .map((l) => l.trim())
-        .filter((l) => l && !/^\[[^\]]*\]$/.test(l) && !/^\(?(chorus|verse|bridge|hook|intro|outro)[^)]*\)?:?$/i.test(l));
+        .filter((l) => l && !/^\[[^\]]*\]$/.test(l) && !SECTION_MARKER.test(l));
 }
 
 export function loadCorpus(spec, { mcflowDir } = {}) {
@@ -81,6 +87,9 @@ export function loadCorpus(spec, { mcflowDir } = {}) {
             try { row = JSON.parse(raw); } catch (e) { throw new Error(`${file}:${n + 1} is not valid JSON (${e.message})`); }
             for (const f of ['song_id', 'lyrics', 'source', 'usage_rights']) {
                 if (!row[f]) throw new Error(`${file}:${n + 1} missing required field "${f}"`);
+            }
+            if (!/\n/.test(String(row.lyrics).trim()) && wordCount(String(row.lyrics)) > UNBROKEN_MAX_WORDS) {
+                throw new Error(`${file}:${n + 1} song ${row.song_id} has no line breaks; lyric lines cannot be recovered (preserve the source's line boundaries)`);
             }
             const norm = String(row.lyrics).toLowerCase().replace(/[^a-z0-9' \n]/g, '').replace(/\s+/g, ' ').trim();
             const h = sha256(norm);

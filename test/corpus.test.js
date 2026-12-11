@@ -85,3 +85,11 @@ test('corpus: mcflow-all is a strict superset of the artist-disjoint mcflow-trai
     const trainSet = new Set(train.rawLines);
     assert.ok(all.rawLines.filter((l) => !trainSet.has(l)).length > 0);
 });
+
+test('corpus: only bare section labels are dropped, and unbroken prose rows fail loudly', () => {
+    assert.deepEqual(lyricLines('Chorus\n(Verse 2):\nHook x2\nintroduce myself as loc\nverse after verse we ride\nOutro'), ['introduce myself as loc', 'verse after verse we ride']);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hum-unbroken-'));
+    const file = path.join(dir, 'c.jsonl');
+    fs.writeFileSync(file, JSON.stringify({ song_id: 'u1', source: 't', usage_rights: 't', lyrics: Array(60).fill('word').join(' ') }));
+    assert.throws(() => loadCorpus(`jsonl:${file}`), /no line breaks/);
+});
