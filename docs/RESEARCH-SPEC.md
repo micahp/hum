@@ -90,6 +90,124 @@ Connected by typed edges: `phonetic_rhyme`, `compound_rhyme`, `assonance`, `alli
 
 ---
 
+## 7. Pre-Referential Baseline (E0-E2) and Workstream A Verification
+
+**What this section claims and what it does not.** Every number here measures structure, copying or
+form. None of it shows that Hum writes good or original songs. Passing a structural benchmark is not
+evidence of successful songwriting. That question is open until the blind human evaluation (7.4) has
+votes.
+
+### 7.1 Frozen baseline
+
+- Git: branch `research/pre-referential-baseline` and tag `baseline-pre-referential-e0-e2`, both at `e982adf`.
+  New work is on other branches. Do not merge to `main` until independently reviewed.
+- The composer (`lyrics/compose.js`) is frozen at that commit for the R0-R4 ablations (see `docs/REFERENTIAL-SPEC.md`).
+- Manifests, summaries, logs and the corpus comparison are committed in `bench/baselines/pre-referential-e0-e2/`.
+  Full outputs (`results.jsonl`, `lyrics.md`) contain MCFlow lyric text, so they stay out of git:
+  `data/baselines/pre-referential-e0-e2-runs.tar.gz` (sha256 in `ARCHIVE.sha256`), and every original
+  file's sha256 is in `SHA256SUMS`.
+
+| Run | Corpus | Config hash | Held-out valid | Songs |
+|---|---|---|---|---|
+| E0 | builtin, 48 hand-written lines | `d255e79630e4748d` | no | 2,000 |
+| E1 | mcflow-train, 95 songs / 36 artists | `705ae689b56eb089` | yes | 2,000 |
+| E2 | mcflow-all, 124 songs | `4a52ba9b9ee16972` | **no** (generation configuration) | 2,000 |
+
+Each run: 50 prompts (30 form, 20 meaning) x 4 systems (line-random, deepbeat, subline, template) x 10 seeds, k = 64.
+
+Main results (from `compare.md`): going from 48 lines to 95 songs moved subline structural conformance
+from 76.9 to 90.6 and exact syllable accuracy from 0.098 to 0.804. Going from 95 to 124 songs moved
+nothing beyond noise. At E2 subline beats deepbeat on conformance (+2.9) and exact syllables (+0.36)
+and loses on end rhyme (-0.10). Prompt keyword coverage is 0.114 for subline, below the template's 0.335.
+
+### 7.2 Does the app use the configured generation corpus?
+
+**Before this change: no.** `server/writer.js` called `compose()` with no pool, so the app always used
+the 48 built-in lines. No setting existed. The `--corpus` choice only existed in `bench/run.js`.
+
+**Now:** `LYRICS_CORPUS` (`builtin` | `mcflow-train` | `mcflow-all` | `jsonl:<path>`, default `builtin`)
+selects the corpus. The pool is built the same way as in the benchmark. Each song's `writer_meta`
+records `corpus`, `corpus_sha256` and `corpus_lines`. A corpus that fails to load is an error, not a
+silent fallback. Test: `test/writer.test.js` checks that every sung word comes from a configured
+jsonl corpus and that a missing file fails. The default stays `builtin`, because MCFlow lyrics are
+copyrighted and must not ship in public songs.
+
+### 7.3 Do the overlap metrics tell common phrases from substantial reproduction?
+
+**Before: no.** `ngram_copy_rate` counted every shared 4-gram, so "in the middle of" counted as copying,
+and `longest_copied_run` merged two copied phrases placed side by side into one long run.
+
+**Now** (`lyrics/overlap.js`, old fields unchanged for comparability) each copied window is classed:
+
+- **common**: the 4-gram is in >= 3 distinct source lines, or all 4 words are in the 1,000 most frequent SUBTLEX-US words;
+- **distinctive**: any other copied window;
+- **substantial span**: a chain of copied windows at consecutive positions covering >= 8 words, or a whole
+  source line of >= 5 words copied verbatim, with at least one distinctive window.
+
+Thresholds are defaults chosen by hand, not facts about copyright. Tests: `test/overlap-classes.test.js`.
+
+Measured on the archived outputs with `bench/overlap-audit.js` (means per song; E2 corpus):
+
+| System | verbatim lines | 4-gram copy | common | distinctive | words in substantial spans | songs with >= 1 substantial span |
+|---|---:|---:|---:|---:|---:|---:|
+| line-random | 1.000 | 1.000 | 0.365 | 0.635 | 0.817 | 1.000 |
+| deepbeat | 1.000 | 1.000 | 0.370 | 0.630 | 0.862 | 1.000 |
+| subline | 0.000 | 0.427 | 0.172 | 0.255 | 0.009 | 0.108 |
+| template (negative control) | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| external LLM cohort (control, 50 songs) | 0.000 | 0.007 | 0.003 | 0.003 | 0.000 | 0.000 |
+
+Reading: fluent text written without the corpus shares 0.7% of its 4-grams with MCFlow. Subline shares
+42.7%, about 60 times that level, and 25.5% are distinctive. Subline rarely reproduces a long passage
+(0.9% of words), but it splices short distinctive fragments of real lyrics. That is spliced source text,
+not original writing. deepbeat reproduces whole lines by design. The controls produced no false
+substantial spans. The template control is weak (about 12 distinct lines).
+
+### 7.4 Blind human evaluation
+
+- `bench/blind.js` builds a page per round: brief shown, no titles, no system names, sides randomized per
+  pair, about 10% of pairs shown again with sides flipped. Raters answer six separate questions:
+  meaning, coherence, originality, wordplay, cadence, overall, plus a "hard to sing" flag.
+- Systems appear in the key only as random codes (`SA95`); the code map is a separate `unblind` block.
+  `bench/tally.js` reports by code unless `--unblind`.
+- `bench/tally.js` reports per dimension: head-to-head and overall win rates (ties = 1/2), naive Wilson
+  intervals and prompt-cluster bootstrap intervals, and each rater's flipped-repeat consistency.
+- External reference: `bench/reference/llm-cohort.jsonl`, a fixed 50-song cohort from `claude-opus-5-5`
+  with its protocol in `bench/reference/README.md`. It is static data. Hum has no LLM dependency.
+- Round 1 is built (not yet rated): `bench/runs/blind-round1/` (gitignored: MCFlow text), E2
+  deepbeat vs subline vs template vs LLM cohort, 60 pairs + 6 repeats.
+  `blind.html` sha256 `162c6618...`, `blind-key.json` sha256 `54a7dfe9...`.
+
+### 7.5 MCFlow holdout
+
+The 9-artist / 29-song phonological test split is unchanged. `test/holdout.test.js` fails if the split,
+the MCFlow files or the fitted model's recorded split change, or if a held-out-only line enters
+`mcflow-train`. E2 must never be reported as held-out validation.
+
+### 7.6 Limitations
+
+- The overlap index sees only the generation corpus. Copying from songs outside it is not measured.
+- "Common" uses MCFlow line frequency and a spoken-English word list. Rap idiom that is common in rap but
+  rare in MCFlow may be classed as distinctive.
+- The LLM cohort is one model, one date, one attempt per prompt, with an unknown sampling temperature.
+  Raters may recognize its style, so it is a reference point, not a blind-matched baseline.
+- Rater pool, rater instructions and ethics review are not set up. No votes exist yet.
+
+### 7.7 Acceptance criteria (Workstream A)
+
+1. Round 1 has >= 3 raters, each with flipped-repeat consistency >= 70% on `overall`; a rater below that is reported and analysed separately, not silently dropped.
+2. A claim that system X is better on a dimension needs its prompt-cluster 95% interval to exclude 50%.
+3. Any claim of originality reports `distinctive_ngram_copy_rate` and substantial spans next to the
+   human `originality` result, with the LLM cohort and template as controls.
+4. Held-out phonology claims use only `mcflow-train` and the 9-artist test split.
+
+### 7.8 Open questions
+
+- What rater pool (musicians, rap listeners, general) is the target? It changes what "better" means.
+- Is the 8-word / 5-word span rule right for lyrics? Calibrate it against human copy judgments on a sample.
+- Should the next cohort add an open-weight model, so the reference does not rest on one vendor?
+
+---
+
 ## 6. Reproducible Commands
 
 ```bash
@@ -111,4 +229,13 @@ node lyrics/cli.js transfer path/to/source_verse.txt --prompt "coastal storm"
 
 # 6. Run controlled granularity benchmark (line-random vs. deepbeat vs. subline)
 node bench/run.js --limit 30 --k 24
+
+# 7. Workstream A: re-score overlap classes, build and tally a blind round
+node bench/overlap-audit.js bench/runs/E2-mcflow-all --reference bench/reference/llm-cohort.jsonl
+node bench/blind.js bench/runs/E2-mcflow-all --systems deepbeat,subline,template,ref:llm-cohort \
+  --reference bench/reference/llm-cohort.jsonl --n 60 --out bench/runs/blind-round1
+node bench/tally.js bench/runs/blind-round1/blind-key.json votes-*.json   # add --unblind after the analysis is fixed
+
+# 8. App generation corpus (default builtin)
+LYRICS_CORPUS=mcflow-train npm start
 ```

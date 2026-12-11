@@ -1,0 +1,19 @@
+{
+  "benchmark_version": "2.0.0",
+  "analyzer_version": "0.2.0",
+  "phoneme_model_version": "1.0.0",
+  "phoneme_model_dataset_sha256": "c248fab91b7ce7025811bdc87f36047ea18e2982d2a243eb02eefd72be9b27d9",
+  "prompts_sha256": "9baedec5b638d7a72d6a53d83d1d545609b1e14dea36903c031fee694c0481c5",
+  "pool_source": "mcflow-train:c248fab91b7c",
+  "pool_lines": 5193,
+  "pool_phrases": 14200,
+  "systems": [
+    "line-random",
+    "deepbeat",
+    "subline"
+  ],
+  "k": 64,
+  "seed": 2027,
+  "config_hash": "4788958320486462",
+  "created_at": "2026-12-07T23:21:44.491Z"
+}

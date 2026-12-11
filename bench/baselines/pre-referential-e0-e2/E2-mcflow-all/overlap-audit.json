@@ -1,0 +1,54 @@
+{
+  "run": "bench/runs/E2-mcflow-all",
+  "corpus": "mcflow-all",
+  "corpus_sha256": "93344a1e695f8349545a57ef6f5b4134800a15991874eff37cf5490a117d4a9d",
+  "thresholds": {
+    "commonDf": 3,
+    "commonRank": 1000,
+    "spanWords": 8,
+    "verbatimLineWords": 5
+  },
+  "n_index_ngrams": 30288,
+  "table": [
+    {
+      "system": "line-random",
+      "songs": 500,
+      "songs_with_substantial_span": 1,
+      "verbatim_line_rate": 1,
+      "ngram_copy_rate": 1,
+      "common_ngram_copy_rate": 0.3647050224216967,
+      "distinctive_ngram_copy_rate": 0.6352949775783041,
+      "substantial_copy_word_rate": 0.8167117045662137
+    },
+    {
+      "system": "deepbeat",
+      "songs": 500,
+      "songs_with_substantial_span": 1,
+      "verbatim_line_rate": 1,
+      "ngram_copy_rate": 1,
+      "common_ngram_copy_rate": 0.36959993555652343,
+      "distinctive_ngram_copy_rate": 0.6304000644434764,
+      "substantial_copy_word_rate": 0.8616211995678031
+    },
+    {
+      "system": "subline",
+      "songs": 500,
+      "songs_with_substantial_span": 0.108,
+      "verbatim_line_rate": 0,
+      "ngram_copy_rate": 0.42689989840716025,
+      "common_ngram_copy_rate": 0.17159999414302218,
+      "distinctive_ngram_copy_rate": 0.2552999042641383,
+      "substantial_copy_word_rate": 0.008547784167716373
+    },
+    {
+      "system": "template",
+      "songs": 500,
+      "songs_with_substantial_span": 0,
+      "verbatim_line_rate": 0,
+      "ngram_copy_rate": 0,
+      "common_ngram_copy_rate": 0,
+      "distinctive_ngram_copy_rate": 0,
+      "substantial_copy_word_rate": 0
+    }
+  ]
+}

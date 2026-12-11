@@ -1,0 +1,26 @@
+{
+  "benchmark_version": "3.0.0",
+  "analyzer_version": "0.2.0",
+  "phoneme_model_version": "1.0.0",
+  "phoneme_model_dataset_sha256": "c248fab91b7ce7025811bdc87f36047ea18e2982d2a243eb02eefd72be9b27d9",
+  "prompts_sha256": "1ec7936ac7f673623dbc4d6373b61fc235b646e0122e01484db6bc436a0d47bc",
+  "n_prompts": 50,
+  "corpus": "mcflow-all",
+  "corpus_sha256": "93344a1e695f8349545a57ef6f5b4134800a15991874eff37cf5490a117d4a9d",
+  "corpus_songs": 124,
+  "corpus_lines": 6833,
+  "corpus_heldout_valid": false,
+  "pool_lines": 6791,
+  "pool_phrases": 18513,
+  "systems": [
+    "line-random",
+    "deepbeat",
+    "subline",
+    "template"
+  ],
+  "k": 64,
+  "seed": 2027,
+  "seeds": 10,
+  "config_hash": "4a52ba9b9ee16972",
+  "created_at": "2026-12-10T20:38:03.965Z"
+}

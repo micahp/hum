@@ -1,0 +1,859 @@
+{
+  "manifest": {
+    "benchmark_version": "3.0.0",
+    "analyzer_version": "0.2.0",
+    "phoneme_model_version": "1.0.0",
+    "phoneme_model_dataset_sha256": "c248fab91b7ce7025811bdc87f36047ea18e2982d2a243eb02eefd72be9b27d9",
+    "prompts_sha256": "1ec7936ac7f673623dbc4d6373b61fc235b646e0122e01484db6bc436a0d47bc",
+    "n_prompts": 50,
+    "corpus": "mcflow-train",
+    "corpus_sha256": "e9c9dd266c139684d9deec4f42dbf53bf679adcd7de21e0d8431260fc52b0da5",
+    "corpus_songs": 95,
+    "corpus_lines": 5227,
+    "corpus_heldout_valid": true,
+    "pool_lines": 5193,
+    "pool_phrases": 14200,
+    "systems": [
+      "line-random",
+      "deepbeat",
+      "subline",
+      "template"
+    ],
+    "k": 64,
+    "seed": 2027,
+    "seeds": 10,
+    "config_hash": "705ae689b56eb089"
+  },
+  "runtime": {
+    "pool_build_ms": 7074,
+    "rss_after_pool_mb": 400,
+    "peak_rss_mb": 598,
+    "note": "peak_rss_mb covers this process only (pool + index + generation)"
+  },
+  "systems": {
+    "line-random": {
+      "n": 500,
+      "failures": 0,
+      "structural_conformance": 62.74,
+      "pattern_accuracy": 0.15,
+      "scheme_accuracy": 0.036,
+      "syllable_accuracy": 0.268,
+      "syllable_exact_accuracy": 0.105,
+      "end_rhyme_rate": 0.103,
+      "raplyzer_density": 0.425,
+      "graded_rhyme_density": 0.327,
+      "internal_rhymes_per_line": 0.466,
+      "multisyllabic_per_line": 0.266,
+      "phrases_per_line": 1.64,
+      "verbatim_line_rate": 1,
+      "ngram_copy_rate": 1,
+      "near_copy_line_rate": 1,
+      "longest_copied_run": 12.538,
+      "keyword_coverage": 0.046,
+      "candidates_evaluated": 752.6,
+      "ms": 51.6
+    },
+    "deepbeat": {
+      "n": 500,
+      "failures": 0,
+      "structural_conformance": 87.56,
+      "pattern_accuracy": 0.77,
+      "scheme_accuracy": 0.812,
+      "syllable_accuracy": 0.722,
+      "syllable_exact_accuracy": 0.457,
+      "end_rhyme_rate": 0.784,
+      "raplyzer_density": 0.698,
+      "graded_rhyme_density": 0.502,
+      "internal_rhymes_per_line": 0.562,
+      "multisyllabic_per_line": 0.554,
+      "phrases_per_line": 1.832,
+      "verbatim_line_rate": 1,
+      "ngram_copy_rate": 1,
+      "near_copy_line_rate": 1,
+      "longest_copied_run": 10.516,
+      "keyword_coverage": 0.314,
+      "candidates_evaluated": 752.6,
+      "ms": 122.9
+    },
+    "subline": {
+      "n": 500,
+      "failures": 0,
+      "structural_conformance": 90.56,
+      "pattern_accuracy": 0.803,
+      "scheme_accuracy": 0.696,
+      "syllable_accuracy": 0.897,
+      "syllable_exact_accuracy": 0.804,
+      "end_rhyme_rate": 0.681,
+      "raplyzer_density": 0.409,
+      "graded_rhyme_density": 0.431,
+      "internal_rhymes_per_line": 0.612,
+      "multisyllabic_per_line": 0.331,
+      "phrases_per_line": 2.011,
+      "verbatim_line_rate": 0,
+      "ngram_copy_rate": 0.432,
+      "near_copy_line_rate": 0.499,
+      "longest_copied_run": 9.818,
+      "keyword_coverage": 0.097,
+      "candidates_evaluated": 750.7,
+      "ms": 176.7
+    },
+    "template": {
+      "n": 500,
+      "failures": 0,
+      "structural_conformance": 83.28,
+      "pattern_accuracy": 0.424,
+      "scheme_accuracy": 0.3,
+      "syllable_accuracy": 0.557,
+      "syllable_exact_accuracy": 0.178,
+      "end_rhyme_rate": 0.75,
+      "raplyzer_density": 0.521,
+      "graded_rhyme_density": 0.46,
+      "internal_rhymes_per_line": 0.191,
+      "multisyllabic_per_line": 0.529,
+      "phrases_per_line": 1.69,
+      "verbatim_line_rate": 0,
+      "ngram_copy_rate": 0,
+      "near_copy_line_rate": 0,
+      "longest_copied_run": 0,
+      "keyword_coverage": 0.335,
+      "candidates_evaluated": 0,
+      "ms": 33.1
+    }
+  },
+  "by_set": {
+    "form": {
+      "line-random": {
+        "n": 300,
+        "failures": 0,
+        "structural_conformance": 55.88,
+        "pattern_accuracy": 0.15,
+        "scheme_accuracy": 0.036,
+        "syllable_accuracy": 0.268,
+        "syllable_exact_accuracy": 0.105,
+        "end_rhyme_rate": 0.106,
+        "raplyzer_density": 0.422,
+        "graded_rhyme_density": 0.329,
+        "internal_rhymes_per_line": 0.472,
+        "multisyllabic_per_line": 0.265,
+        "phrases_per_line": 1.639,
+        "verbatim_line_rate": 1,
+        "ngram_copy_rate": 1,
+        "near_copy_line_rate": 1,
+        "longest_copied_run": 12.493,
+        "keyword_coverage": 0.055,
+        "candidates_evaluated": 742.4,
+        "ms": 54.3
+      },
+      "deepbeat": {
+        "n": 300,
+        "failures": 0,
+        "structural_conformance": 85.06,
+        "pattern_accuracy": 0.77,
+        "scheme_accuracy": 0.812,
+        "syllable_accuracy": 0.722,
+        "syllable_exact_accuracy": 0.457,
+        "end_rhyme_rate": 0.76,
+        "raplyzer_density": 0.678,
+        "graded_rhyme_density": 0.489,
+        "internal_rhymes_per_line": 0.515,
+        "multisyllabic_per_line": 0.503,
+        "phrases_per_line": 1.752,
+        "verbatim_line_rate": 1,
+        "ngram_copy_rate": 1,
+        "near_copy_line_rate": 1,
+        "longest_copied_run": 9.993,
+        "keyword_coverage": 0.348,
+        "candidates_evaluated": 742.4,
+        "ms": 112.5
+      },
+      "subline": {
+        "n": 300,
+        "failures": 0,
+        "structural_conformance": 88.76,
+        "pattern_accuracy": 0.803,
+        "scheme_accuracy": 0.696,
+        "syllable_accuracy": 0.897,
+        "syllable_exact_accuracy": 0.804,
+        "end_rhyme_rate": 0.663,
+        "raplyzer_density": 0.404,
+        "graded_rhyme_density": 0.428,
+        "internal_rhymes_per_line": 0.548,
+        "multisyllabic_per_line": 0.289,
+        "phrases_per_line": 2.008,
+        "verbatim_line_rate": 0,
+        "ngram_copy_rate": 0.384,
+        "near_copy_line_rate": 0.385,
+        "longest_copied_run": 9.263,
+        "keyword_coverage": 0.099,
+        "candidates_evaluated": 740.5,
+        "ms": 183.3
+      },
+      "template": {
+        "n": 300,
+        "failures": 0,
+        "structural_conformance": 77.23,
+        "pattern_accuracy": 0.424,
+        "scheme_accuracy": 0.3,
+        "syllable_accuracy": 0.557,
+        "syllable_exact_accuracy": 0.178,
+        "end_rhyme_rate": 0.75,
+        "raplyzer_density": 0.525,
+        "graded_rhyme_density": 0.473,
+        "internal_rhymes_per_line": 0.198,
+        "multisyllabic_per_line": 0.544,
+        "phrases_per_line": 1.692,
+        "verbatim_line_rate": 0,
+        "ngram_copy_rate": 0,
+        "near_copy_line_rate": 0,
+        "longest_copied_run": 0,
+        "keyword_coverage": 0.319,
+        "candidates_evaluated": 0,
+        "ms": 33.9
+      }
+    },
+    "meaning": {
+      "line-random": {
+        "n": 200,
+        "failures": 0,
+        "structural_conformance": 73.05,
+        "pattern_accuracy": null,
+        "scheme_accuracy": null,
+        "syllable_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": 0.098,
+        "raplyzer_density": 0.431,
+        "graded_rhyme_density": 0.324,
+        "internal_rhymes_per_line": 0.458,
+        "multisyllabic_per_line": 0.267,
+        "phrases_per_line": 1.642,
+        "verbatim_line_rate": 1,
+        "ngram_copy_rate": 1,
+        "near_copy_line_rate": 1,
+        "longest_copied_run": 12.605,
+        "keyword_coverage": 0.032,
+        "candidates_evaluated": 768,
+        "ms": 47.6
+      },
+      "deepbeat": {
+        "n": 200,
+        "failures": 0,
+        "structural_conformance": 91.3,
+        "pattern_accuracy": null,
+        "scheme_accuracy": null,
+        "syllable_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": 0.82,
+        "raplyzer_density": 0.727,
+        "graded_rhyme_density": 0.521,
+        "internal_rhymes_per_line": 0.633,
+        "multisyllabic_per_line": 0.631,
+        "phrases_per_line": 1.952,
+        "verbatim_line_rate": 1,
+        "ngram_copy_rate": 1,
+        "near_copy_line_rate": 1,
+        "longest_copied_run": 11.3,
+        "keyword_coverage": 0.263,
+        "candidates_evaluated": 768,
+        "ms": 138.6
+      },
+      "subline": {
+        "n": 200,
+        "failures": 0,
+        "structural_conformance": 93.26,
+        "pattern_accuracy": null,
+        "scheme_accuracy": null,
+        "syllable_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": 0.707,
+        "raplyzer_density": 0.417,
+        "graded_rhyme_density": 0.436,
+        "internal_rhymes_per_line": 0.707,
+        "multisyllabic_per_line": 0.394,
+        "phrases_per_line": 2.015,
+        "verbatim_line_rate": 0,
+        "ngram_copy_rate": 0.504,
+        "near_copy_line_rate": 0.669,
+        "longest_copied_run": 10.65,
+        "keyword_coverage": 0.093,
+        "candidates_evaluated": 766.1,
+        "ms": 166.8
+      },
+      "template": {
+        "n": 200,
+        "failures": 0,
+        "structural_conformance": 92.35,
+        "pattern_accuracy": null,
+        "scheme_accuracy": null,
+        "syllable_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": 0.75,
+        "raplyzer_density": 0.517,
+        "graded_rhyme_density": 0.44,
+        "internal_rhymes_per_line": 0.181,
+        "multisyllabic_per_line": 0.506,
+        "phrases_per_line": 1.687,
+        "verbatim_line_rate": 0,
+        "ngram_copy_rate": 0,
+        "near_copy_line_rate": 0,
+        "longest_copied_run": 0,
+        "keyword_coverage": 0.358,
+        "candidates_evaluated": 0,
+        "ms": 31.9
+      }
+    }
+  },
+  "paired_comparisons": {
+    "subline_vs_deepbeat": {
+      "all": {
+        "structural_conformance": {
+          "n_paired": 50,
+          "mean_diff": 3.002,
+          "ci95": [
+            1.785,
+            4.258
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.033,
+          "ci95": [
+            -0.021,
+            0.093
+          ],
+          "significant": false
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.346,
+          "ci95": [
+            0.25,
+            0.438
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 50,
+          "mean_diff": -0.103,
+          "ci95": [
+            -0.124,
+            -0.079
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 50,
+          "mean_diff": 0.049,
+          "ci95": [
+            0.017,
+            0.08
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 50,
+          "mean_diff": -0.568,
+          "ci95": [
+            -0.598,
+            -0.537
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 50,
+          "mean_diff": -0.218,
+          "ci95": [
+            -0.235,
+            -0.201
+          ],
+          "significant": true
+        }
+      },
+      "form": {
+        "structural_conformance": {
+          "n_paired": 30,
+          "mean_diff": 3.698,
+          "ci95": [
+            1.814,
+            5.715
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.033,
+          "ci95": [
+            -0.021,
+            0.093
+          ],
+          "significant": false
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.346,
+          "ci95": [
+            0.25,
+            0.438
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 30,
+          "mean_diff": -0.096,
+          "ci95": [
+            -0.126,
+            -0.066
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 30,
+          "mean_diff": 0.033,
+          "ci95": [
+            -0.008,
+            0.078
+          ],
+          "significant": false
+        },
+        "ngram_copy_rate": {
+          "n_paired": 30,
+          "mean_diff": -0.616,
+          "ci95": [
+            -0.651,
+            -0.578
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 30,
+          "mean_diff": -0.249,
+          "ci95": [
+            -0.269,
+            -0.232
+          ],
+          "significant": true
+        }
+      },
+      "meaning": {
+        "structural_conformance": {
+          "n_paired": 20,
+          "mean_diff": 1.958,
+          "ci95": [
+            0.881,
+            3.07
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": {
+          "n_paired": 20,
+          "mean_diff": -0.112,
+          "ci95": [
+            -0.144,
+            -0.079
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 20,
+          "mean_diff": 0.074,
+          "ci95": [
+            0.029,
+            0.114
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 20,
+          "mean_diff": -0.496,
+          "ci95": [
+            -0.525,
+            -0.467
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 20,
+          "mean_diff": -0.17,
+          "ci95": [
+            -0.188,
+            -0.151
+          ],
+          "significant": true
+        }
+      }
+    },
+    "deepbeat_vs_line-random": {
+      "all": {
+        "structural_conformance": {
+          "n_paired": 50,
+          "mean_diff": 24.815,
+          "ci95": [
+            22.594,
+            26.992
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.62,
+          "ci95": [
+            0.561,
+            0.679
+          ],
+          "significant": true
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.353,
+          "ci95": [
+            0.302,
+            0.411
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 50,
+          "mean_diff": 0.681,
+          "ci95": [
+            0.633,
+            0.722
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 50,
+          "mean_diff": 0.096,
+          "ci95": [
+            0.053,
+            0.139
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 50,
+          "mean_diff": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "significant": false
+        },
+        "keyword_coverage": {
+          "n_paired": 50,
+          "mean_diff": 0.269,
+          "ci95": [
+            0.249,
+            0.29
+          ],
+          "significant": true
+        }
+      },
+      "form": {
+        "structural_conformance": {
+          "n_paired": 30,
+          "mean_diff": 29.187,
+          "ci95": [
+            26.694,
+            31.469
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.62,
+          "ci95": [
+            0.561,
+            0.679
+          ],
+          "significant": true
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.353,
+          "ci95": [
+            0.302,
+            0.411
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 30,
+          "mean_diff": 0.653,
+          "ci95": [
+            0.588,
+            0.713
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 30,
+          "mean_diff": 0.043,
+          "ci95": [
+            -0.007,
+            0.091
+          ],
+          "significant": false
+        },
+        "ngram_copy_rate": {
+          "n_paired": 30,
+          "mean_diff": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "significant": false
+        },
+        "keyword_coverage": {
+          "n_paired": 30,
+          "mean_diff": 0.293,
+          "ci95": [
+            0.27,
+            0.317
+          ],
+          "significant": true
+        }
+      },
+      "meaning": {
+        "structural_conformance": {
+          "n_paired": 20,
+          "mean_diff": 18.256,
+          "ci95": [
+            16.291,
+            20.015
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": {
+          "n_paired": 20,
+          "mean_diff": 0.722,
+          "ci95": [
+            0.65,
+            0.782
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 20,
+          "mean_diff": 0.176,
+          "ci95": [
+            0.118,
+            0.231
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 20,
+          "mean_diff": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "significant": false
+        },
+        "keyword_coverage": {
+          "n_paired": 20,
+          "mean_diff": 0.231,
+          "ci95": [
+            0.205,
+            0.257
+          ],
+          "significant": true
+        }
+      }
+    },
+    "subline_vs_line-random": {
+      "all": {
+        "structural_conformance": {
+          "n_paired": 50,
+          "mean_diff": 27.816,
+          "ci95": [
+            25.67,
+            29.825
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.653,
+          "ci95": [
+            0.613,
+            0.689
+          ],
+          "significant": true
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.699,
+          "ci95": [
+            0.6,
+            0.786
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 50,
+          "mean_diff": 0.578,
+          "ci95": [
+            0.536,
+            0.616
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 50,
+          "mean_diff": 0.145,
+          "ci95": [
+            0.092,
+            0.2
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 50,
+          "mean_diff": -0.568,
+          "ci95": [
+            -0.598,
+            -0.537
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 50,
+          "mean_diff": 0.051,
+          "ci95": [
+            0.038,
+            0.064
+          ],
+          "significant": true
+        }
+      },
+      "form": {
+        "structural_conformance": {
+          "n_paired": 30,
+          "mean_diff": 32.884,
+          "ci95": [
+            31.433,
+            34.296
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": {
+          "n_paired": 30,
+          "mean_diff": 0.653,
+          "ci95": [
+            0.613,
+            0.689
+          ],
+          "significant": true
+        },
+        "syllable_exact_accuracy": {
+          "n_paired": 20,
+          "mean_diff": 0.699,
+          "ci95": [
+            0.6,
+            0.786
+          ],
+          "significant": true
+        },
+        "end_rhyme_rate": {
+          "n_paired": 30,
+          "mean_diff": 0.557,
+          "ci95": [
+            0.499,
+            0.613
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 30,
+          "mean_diff": 0.076,
+          "ci95": [
+            0.016,
+            0.144
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 30,
+          "mean_diff": -0.616,
+          "ci95": [
+            -0.651,
+            -0.578
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 30,
+          "mean_diff": 0.044,
+          "ci95": [
+            0.028,
+            0.061
+          ],
+          "significant": true
+        }
+      },
+      "meaning": {
+        "structural_conformance": {
+          "n_paired": 20,
+          "mean_diff": 20.214,
+          "ci95": [
+            18.683,
+            21.608
+          ],
+          "significant": true
+        },
+        "pattern_accuracy": null,
+        "syllable_exact_accuracy": null,
+        "end_rhyme_rate": {
+          "n_paired": 20,
+          "mean_diff": 0.609,
+          "ci95": [
+            0.549,
+            0.663
+          ],
+          "significant": true
+        },
+        "internal_rhymes_per_line": {
+          "n_paired": 20,
+          "mean_diff": 0.249,
+          "ci95": [
+            0.183,
+            0.313
+          ],
+          "significant": true
+        },
+        "ngram_copy_rate": {
+          "n_paired": 20,
+          "mean_diff": -0.496,
+          "ci95": [
+            -0.525,
+            -0.467
+          ],
+          "significant": true
+        },
+        "keyword_coverage": {
+          "n_paired": 20,
+          "mean_diff": 0.061,
+          "ci95": [
+            0.043,
+            0.081
+          ],
+          "significant": true
+        }
+      }
+    }
+  },
+  "structural_transfer": {
+    "n_verses": 12,
+    "within_1_syllable_rate": 0.978,
+    "mean_syllable_mae": 0.135,
+    "stress_contour_similarity": 0.783,
+    "rhyme_topology_f1": 0.514,
+    "max_content_word_overlap": 0,
+    "sources_held_out_from_corpus": true
+  }
+}
