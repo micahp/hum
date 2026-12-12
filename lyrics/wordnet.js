@@ -26,8 +26,13 @@ function parseData(file) {
         let j = 4 + wcnt * 2;
         const pcnt = Number(t[j]);
         const hyper = [];
-        for (let i = 0; i < pcnt; i++) { const sym = t[j + 1 + i * 4]; if (sym === '@' || sym === '@i') hyper.push(t[j + 2 + i * 4]); }
-        syn.set(offset, { offset, lex, words, gloss: gloss.trim(), hyper });
+        const deriv = [];
+        for (let i = 0; i < pcnt; i++) {
+            const sym = t[j + 1 + i * 4];
+            if (sym === '@' || sym === '@i') hyper.push(t[j + 2 + i * 4]);
+            else if (sym === '+') deriv.push([t[j + 2 + i * 4], t[j + 3 + i * 4]]);
+        }
+        syn.set(offset, { offset, lex, words, gloss: gloss.trim(), hyper, deriv });
     }
     return syn;
 }
@@ -64,6 +69,8 @@ export function loadWordNet(dir = path.join(root, 'data/referential/wordnet/dict
     wn.synsets = (lemma, pos = 'noun') => (wn.index[pos].get(String(lemma).toLowerCase().trim().replace(/\s+/g, '_')) || []).map((o) => wn.data[pos].get(o)).filter(Boolean);
     wn.has = (lemma, pos = 'noun') => wn.index[pos].has(String(lemma).toLowerCase().trim().replace(/\s+/g, '_'));
     wn.hypernyms = (s, pos = 'noun') => s.hyper.map((o) => wn.data[pos].get(o)).filter(Boolean);
+    /** Derivationally related synsets in another part of speech (WordNet '+' pointers), e.g. displacement -> displace. */
+    wn.derived = (s, toPos) => (s.deriv || []).filter(([, ps]) => ps === POS[toPos]).map(([o]) => wn.data[toPos].get(o)).filter(Boolean);
     wn.posOf = (w) => Object.keys(POS).filter((p) => wn.has(w, p));
     cache = wn;
     return wn;
