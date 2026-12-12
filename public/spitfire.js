@@ -6,8 +6,14 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const lastWord = (s) => (String(s).toLowerCase().match(/[a-z']+/g) || []).at(-1) || '';
 
 const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
-const state = { lines: saved?.lines?.length ? saved.lines : ['', '', '', ''], keywords: saved?.keywords || [], active: 0, spoken: '' };
-const persist = () => localStorage.setItem(STORE, JSON.stringify({ lines: state.lines, keywords: state.keywords }));
+// Every line has a stable id; every change to the draft bumps rev. An answer that was asked for an older
+// rev, or for a line id that no longer exists, is never applied (audit B2).
+let nextId = 1;
+const newId = () => `l${nextId++}`;
+const initial = saved?.lines?.length ? saved.lines : ['', '', '', ''];
+const state = { lines: initial, ids: initial.map(newId), keywords: saved?.keywords || [], active: 0, spoken: '', rev: 0 };
+const persist = () => { state.rev++; draftChanged(); localStorage.setItem(STORE, JSON.stringify({ lines: state.lines, keywords: state.keywords })); };
+const idx = (id) => state.ids.indexOf(id);
 const status = (msg, err = false) => { $('status').textContent = msg || ''; $('status').className = `status${err ? ' err' : ''}`; };
 
 async function api(path, body, signal) {
@@ -47,17 +53,18 @@ function updateAnchorHint() {
 }
 function removeLine(i) {
     if (state.lines[i].trim() && !confirm(`Remove line ${i + 1}?`)) return;
-    state.lines.splice(i, 1);
-    if (!state.lines.length) state.lines.push('');
+    state.lines.splice(i, 1); state.ids.splice(i, 1);
+    if (!state.lines.length) { state.lines.push(''); state.ids.push(newId()); }
     state.active = Math.min(state.active, state.lines.length - 1);
     persist(); renderLines();
 }
-$('addLine').onclick = () => { state.lines.splice(state.active + 1, 0, ''); state.active++; persist(); renderLines(); $('lines').querySelectorAll('input')[state.active].focus(); };
+$('addLine').onclick = () => { state.lines.splice(state.active + 1, 0, ''); state.ids.splice(state.active + 1, 0, newId()); state.active++; persist(); renderLines(); $('lines').querySelectorAll('input')[state.active].focus(); };
 
-/** Put text in the active line if it is empty; otherwise in a new line under it. Never overwrites. */
-function placeLine(text) {
-    if (!state.lines[state.active].trim()) state.lines[state.active] = text;
-    else { state.lines.splice(state.active + 1, 0, text); state.active++; }
+/** Put text in the given line (default: active) if it is empty; otherwise in a new line under it. Never overwrites. */
+function placeLine(text, at = state.active) {
+    state.active = at;
+    if (!state.lines[at].trim()) state.lines[at] = text;
+    else { state.lines.splice(at + 1, 0, text); state.ids.splice(at + 1, 0, newId()); state.active = at + 1; }
     persist(); renderLines();
 }
 function appendToActive(word) {
@@ -92,24 +99,52 @@ let typeTimer = null;
 $('rhymeWord').addEventListener('input', () => { clearTimeout(typeTimer); typeTimer = setTimeout(() => showRhymes($('rhymeWord').value), 200); });
 
 // ---------- candidates ----------
+// A request carries the draft rev and the slot's line id. Refresh asks for the next lines (exclude = all
+// lines already shown for this slot, mode, anchor and keywords at this rev). When the draft changes, any
+// open list is marked stale and cannot be applied; an in-flight answer for an older rev is discarded.
 let candCtl = null;
-async function suggest(rhyme) {
+let cand = null; // { rev, slotId, rhyme, anchor, key, shown: [], list: [] }
+function draftChanged() {
+    if (candCtl && cand && cand.rev !== state.rev) { candCtl.abort(); candCtl = null; }
+    if (cand && cand.rev !== state.rev && $('cands').innerHTML) {
+        for (const li of $('cands').querySelectorAll('li')) li.classList.add('stale');
+        const n = $('cands').querySelector('.stale-note');
+        if (!n) $('cands').insertAdjacentHTML('afterbegin', '<p class="muted small stale-note">The draft changed. These lines were found for the old draft. Press Suggest again.</p>');
+    }
+    if (genCtl && genRev !== state.rev) { genCtl.abort(); }
+}
+async function suggest(rhyme, { refresh = false } = {}) {
     candCtl?.abort();
     candCtl = new AbortController();
-    const slot = state.active;
+    const slotId = refresh && cand ? cand.slotId : state.ids[state.active];
+    const slot = idx(slotId);
+    if (slot < 0) { $('cands').innerHTML = '<p class="status err">That line was removed.</p>'; return; }
+    const anchor = rhyme ? (refresh && cand ? cand.anchor : $('anchor').value.trim() || null) : null;
+    const key = JSON.stringify([state.rev, slotId, rhyme, anchor, state.keywords]);
+    const shown = refresh && cand?.key === key ? cand.shown : [];
+    const rev = state.rev;
     $('cands').innerHTML = '<p class="muted small">Finding lines…</p>';
     try {
-        const d = await api('/spitfire/candidates', { lines: state.lines, slot, keywords: state.keywords, rhyme, anchor: rhyme ? $('anchor').value.trim() || null : null }, candCtl.signal);
+        const d = await api('/spitfire/candidates', { lines: state.lines, slot, keywords: state.keywords, rhyme, anchor, exclude: shown, request_id: `${rev}:${slotId}` }, candCtl.signal);
+        if (rev !== state.rev || idx(slotId) < 0) { $('cands').innerHTML = '<p class="muted small">The draft changed while searching. Nothing was applied. Press Suggest again.</p>'; return; }
+        cand = { rev, slotId, rhyme, anchor, key, shown: [...shown, ...d.candidates.map((c) => c.text)], list: d.candidates };
         const note = [];
         if (d.reason) note.push(esc(d.reason));
+        if (shown.length && d.candidates.length) note.push(`Next ${d.candidates.length} (${shown.length} shown before).`);
         if (d.keywords_unmatched?.length) note.push(`No candidate contains: ${d.keywords_unmatched.map(esc).join(', ')}.`);
-        $('cands').innerHTML = `<div class="row"><b>${rhyme ? `Rhymes with "${esc(d.anchor)}"` : 'Next line'} for line ${slot + 1}</b><button type="button" id="refresh">Refresh</button><button type="button" id="dismiss">Dismiss</button></div>`
+        $('cands').innerHTML = `<div class="row"><b>${rhyme ? `Rhymes with "${esc(d.anchor)}"` : 'Next line'} for line ${slot + 1}</b><button type="button" id="refresh" ${d.exhausted ? 'disabled' : ''}>Refresh</button><button type="button" id="dismiss">Dismiss</button></div>`
             + (note.length ? `<p class="muted small">${note.join(' ')}</p>` : '')
             + `<ul>${d.candidates.map((c, i) => `<li tabindex="0" data-i="${i}">${esc(c.text)}<div class="why">${c.components.rhyme != null ? `rhyme ${c.components.rhyme} · ` : ''}${c.components.keywords_matched.length ? `keywords ${c.components.keywords_matched.map(esc).join(', ')} · ` : ''}context ${c.components.context_overlap} · ${c.components.syllables} syll · ${c.origin}</div></li>`).join('')}</ul>`;
-        $('refresh').onclick = () => suggest(rhyme);
-        $('dismiss').onclick = () => { $('cands').innerHTML = ''; };
+        $('refresh').onclick = () => suggest(rhyme, { refresh: true });
+        $('dismiss').onclick = () => { $('cands').innerHTML = ''; cand = null; };
         for (const li of $('cands').querySelectorAll('li')) {
-            const pick = () => { state.active = Math.min(slot, state.lines.length - 1); placeLine(d.candidates[Number(li.dataset.i)].text); $('cands').innerHTML = ''; };
+            const pick = () => {
+                const at = idx(slotId);
+                if (cand?.rev !== state.rev || at < 0) { status('The draft changed after these lines were found. Nothing was inserted. Press Suggest again.', true); return; }
+                const text = d.candidates[Number(li.dataset.i)].text;
+                $('cands').innerHTML = ''; cand = null;
+                placeLine(text, at);
+            };
             li.onclick = pick;
             li.onkeydown = (e) => { if (e.key === 'Enter') pick(); };
         }
@@ -135,22 +170,27 @@ $('kwInput').addEventListener('keydown', (e) => {
 
 // ---------- generate (fill empty lines only) ----------
 let genCtl = null;
+let genRev = -1;
 $('generate').onclick = async () => {
     genCtl = new AbortController();
+    genRev = state.rev;
+    const sentIds = [...state.ids];
     $('generate').disabled = true; $('cancel').hidden = false;
     status('Filling empty lines…');
     const sent = [...state.lines];
     try {
         const d = await api('/spitfire/fill', { lines: sent, keywords: state.keywords }, genCtl.signal);
+        // the fills were computed for the draft as sent: if it changed since (typed, added, removed, cleared),
+        // none is applied; otherwise each goes to the line with the same id, and only if it is still empty
+        if (genRev !== state.rev) { status('The draft changed during Generate. Nothing was applied. Press Generate again.'); return; }
         let n = 0;
-        // apply only to lines that were empty when sent AND are still empty now (the user may have typed)
-        for (const f of d.filled) if (!sent[f.slot].trim() && f.slot < state.lines.length && !state.lines[f.slot].trim()) { state.lines[f.slot] = f.text; n++; }
+        for (const f of d.filled) { const at = idx(sentIds[f.slot]); if (at >= 0 && !sent[f.slot].trim() && !state.lines[at].trim()) { state.lines[at] = f.text; n++; } }
         persist(); renderLines();
         const fails = d.failed.length ? ` ${d.failed.length} line(s) left empty: ${d.failed.map((x) => `line ${x.slot + 1}: ${x.reason}`).join(' ')}` : '';
         status(`Filled ${n} empty line(s). Your lines were not changed.${fails}`);
     } catch (e) {
-        status(e.name === 'AbortError' ? 'Cancelled. Draft unchanged.' : `Generate failed: ${e.message}. Draft unchanged.`, e.name !== 'AbortError');
-    } finally { $('generate').disabled = false; $('cancel').hidden = true; }
+        status(e.name === 'AbortError' ? (genRev !== state.rev ? 'The draft changed, so Generate stopped. Nothing was applied.' : 'Cancelled. Draft unchanged.') : `Generate failed: ${e.message}. Draft unchanged.`, e.name !== 'AbortError');
+    } finally { $('generate').disabled = false; $('cancel').hidden = true; genCtl = null; }
 };
 $('cancel').onclick = () => genCtl?.abort();
 
@@ -160,7 +200,7 @@ $('copy').onclick = async () => { try { await navigator.clipboard.writeText(plai
 $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`${plain()}\n`], { type: 'text/plain' })); a.download = 'spitfire-verse.txt'; a.click(); status('Saved.'); };
 $('clear').onclick = () => {
     if (state.lines.some((l) => l.trim()) && !confirm('Clear all lines? This cannot be undone.')) return;
-    state.lines = ['', '', '', '']; state.active = 0; persist(); renderLines(); $('cands').innerHTML = ''; status('Cleared.');
+    state.lines = ['', '', '', '']; state.ids = state.lines.map(newId); state.active = 0; persist(); renderLines(); $('cands').innerHTML = ''; cand = null; status('Cleared.');
 };
 
 // ---------- microphone ----------

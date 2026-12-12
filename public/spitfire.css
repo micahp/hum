@@ -30,3 +30,4 @@ input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;ba
 .status{min-height:1.4em;font-size:14px}
 .status.err{color:#b91c1c}
 @media (max-width:520px){h1{font-size:28px}.anchor{width:100%}.anchor input{width:60%}}
+#cands li.stale{opacity:.45;text-decoration:line-through;cursor:not-allowed}
