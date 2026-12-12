@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relationship labels</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#1b1b1b;background:#fafaf7}
+h1{font-size:20px}.pair{font-size:20px;margin:8px 0}.rel{padding:12px;background:#fff;border:1px solid #ddd;border-radius:6px}
+.grp{margin:10px 0}.grp b{display:block}.grp label{display:inline-block;padding:6px 10px;margin:3px;border:1px solid #ccc;border-radius:4px;cursor:pointer}
+.grp input{display:none}.grp label:has(input:checked){background:#1b1b1b;color:#fff}.help{font-size:14px;color:#444}button{font-size:16px;padding:10px 16px;margin:6px 6px 0 0}
+</style></head><body>
+<h1>Label proposed relationships</h1>
+<p class="help">Each item pairs two things and proposes ONE relationship between them. You do not know who or what proposed it. Many different relationships can be valid.
+<b>valid_conventional</b>: a sound, familiar analogy. <b>valid_novel</b>: sound and not familiar. <b>literal</b>: true of both, but a plain fact, not an analogy.
+<b>generic</b>: true of almost any pair. <b>strained</b>: a stretch that does not hold up. <b>unrelated</b>: does not connect these two at all.
+For the listed correspondences (thing in the second item = thing in the first): <b>correct</b>, <b>partly_correct</b>, <b>incorrect</b>, or <b>none_given</b>.</p>
+<p><label>Your name or initials: <input id="rater"></label></p>
+<div id="prog"></div><div id="card"></div>
+<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Download labels</button></p>
+<script>
+const ROUND='__ROUND__', LABELS=__LABELS__, ITEMS=__ITEMS__;
+const store='disc-'+ROUND; const st=JSON.parse(localStorage.getItem(store)||'{"i":0,"v":{}}');
+const save=()=>localStorage.setItem(store,JSON.stringify(st));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const grp=(name,opts,cur)=>`<div class="grp"><b>${name}</b>${opts.map(o=>`<label><input type="radio" name="${name}" value="${o}" ${cur===o?'checked':''}>${o.replace(/_/g,' ')}</label>`).join('')}</div>`;
+function done(it){const v=st.v[it.item];return v&&v.relation&&v.correspondence;}
+function render(){const x=ITEMS[st.i];const v=st.v[x.item]||{};
+document.getElementById('prog').textContent=`Item ${st.i+1} of ${ITEMS.length}`;
+const cs=x.correspondences.length?'<ul>'+x.correspondences.map(([a,b])=>`<li>${esc(a)} = ${esc(b)}</li>`).join('')+'</ul>':'<p><i>no correspondences given</i></p>';
+document.getElementById('card').innerHTML=`<div class="pair"><b>${esc(x.tenor)}</b> and <b>${esc(x.vehicle)}</b></div><div class="rel">Relationship: ${esc(x.ground)}${cs}</div>`+grp('relation',LABELS.relation,v.relation)+grp('correspondence',LABELS.correspondence,v.correspondence);
+document.querySelectorAll('#card input').forEach(el=>el.onchange=()=>{(st.v[x.item]??={})[el.name]=el.value;save();document.getElementById('dl').hidden=!ITEMS.every(done);});
+document.getElementById('dl').hidden=!ITEMS.every(done);}
+document.getElementById('next').onclick=()=>{if(!done(ITEMS[st.i])){alert('Choose both labels first.');return;}if(st.i<ITEMS.length-1)st.i++;save();render();};
+document.getElementById('prev').onclick=()=>{if(st.i>0)st.i--;save();render();};
+document.getElementById('dl').onclick=()=>{const rater=document.getElementById('rater').value.trim();if(!rater){alert('Enter your name or initials.');return;}
+const b={round_id:ROUND,rater,rater_kind:'human',submitted_at:new Date().toISOString(),labels:ITEMS.map(it=>({item:it.item,...st.v[it.item]}))};
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`labels-${rater.replace(/\W+/g,'_')}.json`;a.click();};
+render();
+</script></body></html>

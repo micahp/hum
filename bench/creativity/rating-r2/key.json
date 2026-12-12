@@ -1,0 +1,2746 @@
+{
+  "round_id": "c03c08-r2-8d22b0273d",
+  "split": "dev",
+  "task": "T3",
+  "eval_version": "2.0.0",
+  "dims": [
+    "grammar",
+    "fidelity",
+    "aptness",
+    "originality",
+    "flow"
+  ],
+  "systems": [
+    "realize:legacy[oracle]",
+    "realize:compat[oracle]",
+    "realize:morph[oracle]",
+    "realize:licensed[oracle]",
+    "ngram[none]",
+    "concept-map:constrained[inventory]",
+    "ref:claude-opus-5-5",
+    "ref:gpt-6.2-high"
+  ],
+  "pending": [
+    "ref:gpt-6.2-high"
+  ],
+  "outcome_rule": {
+    "success": "produced AND rhyme_ok AND syllables_in_window AND median human grammar >= 3 AND median human fidelity >= 3",
+    "thresholds": {
+      "grammar": 3,
+      "fidelity": 3
+    },
+    "failure": [
+      "no_output",
+      "error",
+      "abstained",
+      "constraint missed",
+      "below a threshold"
+    ],
+    "excluded": [
+      "pending (system not collected): reported, not counted in any denominator"
+    ],
+    "ties": "paired family outcomes are win / tie / loss; ties are reported, never split",
+    "ratings_conditional": "dimension means use produced, rated items only, with the number of families rated and assigned"
+  },
+  "min_raters_for_claims": 3,
+  "rater_kinds_for_claims": [
+    "human"
+  ],
+  "assigned": [
+    {
+      "family": "d01",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i075"
+    },
+    {
+      "family": "d01",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i026"
+    },
+    {
+      "family": "d01",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i066"
+    },
+    {
+      "family": "d01",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i066"
+    },
+    {
+      "family": "d01",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i005"
+    },
+    {
+      "family": "d01",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i037"
+    },
+    {
+      "family": "d01",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i103"
+    },
+    {
+      "family": "d01",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d02",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i047"
+    },
+    {
+      "family": "d02",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i019"
+    },
+    {
+      "family": "d02",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i019"
+    },
+    {
+      "family": "d02",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i019"
+    },
+    {
+      "family": "d02",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i051"
+    },
+    {
+      "family": "d02",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i102"
+    },
+    {
+      "family": "d02",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i006"
+    },
+    {
+      "family": "d02",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d03",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i092"
+    },
+    {
+      "family": "d03",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i003"
+    },
+    {
+      "family": "d03",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i003"
+    },
+    {
+      "family": "d03",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i003"
+    },
+    {
+      "family": "d03",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d03",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i080"
+    },
+    {
+      "family": "d03",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i079"
+    },
+    {
+      "family": "d03",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d04",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i081"
+    },
+    {
+      "family": "d04",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i052"
+    },
+    {
+      "family": "d04",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i052"
+    },
+    {
+      "family": "d04",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i052"
+    },
+    {
+      "family": "d04",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i023"
+    },
+    {
+      "family": "d04",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i036"
+    },
+    {
+      "family": "d04",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i089"
+    },
+    {
+      "family": "d04",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d05",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i058"
+    },
+    {
+      "family": "d05",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i078"
+    },
+    {
+      "family": "d05",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i078"
+    },
+    {
+      "family": "d05",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i078"
+    },
+    {
+      "family": "d05",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i059"
+    },
+    {
+      "family": "d05",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i083"
+    },
+    {
+      "family": "d05",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i096"
+    },
+    {
+      "family": "d05",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d06",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i030"
+    },
+    {
+      "family": "d06",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i033"
+    },
+    {
+      "family": "d06",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i046"
+    },
+    {
+      "family": "d06",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i034"
+    },
+    {
+      "family": "d06",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i087"
+    },
+    {
+      "family": "d06",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i021"
+    },
+    {
+      "family": "d06",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i063"
+    },
+    {
+      "family": "d06",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d07",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i013"
+    },
+    {
+      "family": "d07",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i020"
+    },
+    {
+      "family": "d07",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i040"
+    },
+    {
+      "family": "d07",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i040"
+    },
+    {
+      "family": "d07",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d07",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i038"
+    },
+    {
+      "family": "d07",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i088"
+    },
+    {
+      "family": "d07",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d08",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i054"
+    },
+    {
+      "family": "d08",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i073"
+    },
+    {
+      "family": "d08",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i073"
+    },
+    {
+      "family": "d08",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i098"
+    },
+    {
+      "family": "d08",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d08",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i011"
+    },
+    {
+      "family": "d08",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i055"
+    },
+    {
+      "family": "d08",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d09",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i090"
+    },
+    {
+      "family": "d09",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i072"
+    },
+    {
+      "family": "d09",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i072"
+    },
+    {
+      "family": "d09",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i072"
+    },
+    {
+      "family": "d09",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i069"
+    },
+    {
+      "family": "d09",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i077"
+    },
+    {
+      "family": "d09",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i097"
+    },
+    {
+      "family": "d09",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d10",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i024"
+    },
+    {
+      "family": "d10",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i008"
+    },
+    {
+      "family": "d10",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i095"
+    },
+    {
+      "family": "d10",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i095"
+    },
+    {
+      "family": "d10",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i045"
+    },
+    {
+      "family": "d10",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i099"
+    },
+    {
+      "family": "d10",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i071"
+    },
+    {
+      "family": "d10",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d11",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i042"
+    },
+    {
+      "family": "d11",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i007"
+    },
+    {
+      "family": "d11",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i076"
+    },
+    {
+      "family": "d11",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i076"
+    },
+    {
+      "family": "d11",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i067"
+    },
+    {
+      "family": "d11",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i027"
+    },
+    {
+      "family": "d11",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i032"
+    },
+    {
+      "family": "d11",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d12",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i041"
+    },
+    {
+      "family": "d12",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i009"
+    },
+    {
+      "family": "d12",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i009"
+    },
+    {
+      "family": "d12",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i009"
+    },
+    {
+      "family": "d12",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i068"
+    },
+    {
+      "family": "d12",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i001"
+    },
+    {
+      "family": "d12",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i044"
+    },
+    {
+      "family": "d12",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d13",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i074"
+    },
+    {
+      "family": "d13",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i015"
+    },
+    {
+      "family": "d13",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i094"
+    },
+    {
+      "family": "d13",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i094"
+    },
+    {
+      "family": "d13",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d13",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i004"
+    },
+    {
+      "family": "d13",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i012"
+    },
+    {
+      "family": "d13",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d14",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i070"
+    },
+    {
+      "family": "d14",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i082"
+    },
+    {
+      "family": "d14",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i028"
+    },
+    {
+      "family": "d14",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i028"
+    },
+    {
+      "family": "d14",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d14",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i100"
+    },
+    {
+      "family": "d14",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i035"
+    },
+    {
+      "family": "d14",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d15",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i064"
+    },
+    {
+      "family": "d15",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i061"
+    },
+    {
+      "family": "d15",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i022"
+    },
+    {
+      "family": "d15",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i022"
+    },
+    {
+      "family": "d15",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i029"
+    },
+    {
+      "family": "d15",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i025"
+    },
+    {
+      "family": "d15",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i065"
+    },
+    {
+      "family": "d15",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d16",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i010"
+    },
+    {
+      "family": "d16",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i084"
+    },
+    {
+      "family": "d16",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i049"
+    },
+    {
+      "family": "d16",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i049"
+    },
+    {
+      "family": "d16",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d16",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i039"
+    },
+    {
+      "family": "d16",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i048"
+    },
+    {
+      "family": "d16",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d17",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i060"
+    },
+    {
+      "family": "d17",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i085"
+    },
+    {
+      "family": "d17",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i043"
+    },
+    {
+      "family": "d17",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i043"
+    },
+    {
+      "family": "d17",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d17",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i053"
+    },
+    {
+      "family": "d17",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i014"
+    },
+    {
+      "family": "d17",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d18",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i002"
+    },
+    {
+      "family": "d18",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i018"
+    },
+    {
+      "family": "d18",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i018"
+    },
+    {
+      "family": "d18",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i018"
+    },
+    {
+      "family": "d18",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d18",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i057"
+    },
+    {
+      "family": "d18",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i017"
+    },
+    {
+      "family": "d18",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d19",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i086"
+    },
+    {
+      "family": "d19",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i056"
+    },
+    {
+      "family": "d19",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i056"
+    },
+    {
+      "family": "d19",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i056"
+    },
+    {
+      "family": "d19",
+      "system": "ngram[none]",
+      "status": "no_output",
+      "auto": null,
+      "item": null
+    },
+    {
+      "family": "d19",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i016"
+    },
+    {
+      "family": "d19",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": false,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i093"
+    },
+    {
+      "family": "d19",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    },
+    {
+      "family": "d20",
+      "system": "realize:legacy[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i050"
+    },
+    {
+      "family": "d20",
+      "system": "realize:compat[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i101"
+    },
+    {
+      "family": "d20",
+      "system": "realize:morph[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i101"
+    },
+    {
+      "family": "d20",
+      "system": "realize:licensed[oracle]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": true
+      },
+      "item": "i101"
+    },
+    {
+      "family": "d20",
+      "system": "ngram[none]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": true
+      },
+      "item": "i091"
+    },
+    {
+      "family": "d20",
+      "system": "concept-map:constrained[inventory]",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": false,
+        "syllables_in_window": true,
+        "both_constraints": false,
+        "literal_operands_both": false
+      },
+      "item": "i062"
+    },
+    {
+      "family": "d20",
+      "system": "ref:claude-opus-5-5",
+      "status": "produced",
+      "auto": {
+        "rhyme_ok": true,
+        "syllables_in_window": true,
+        "both_constraints": true,
+        "literal_operands_both": false
+      },
+      "item": "i031"
+    },
+    {
+      "family": "d20",
+      "system": "ref:gpt-6.2-high",
+      "status": "pending",
+      "item": null
+    }
+  ],
+  "items": {
+    "i001": {
+      "family": "d12",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i002": {
+      "family": "d18",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i003": {
+      "family": "d03",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i004": {
+      "family": "d13",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i005": {
+      "family": "d01",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i006": {
+      "family": "d02",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i007": {
+      "family": "d11",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i008": {
+      "family": "d10",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i009": {
+      "family": "d12",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i010": {
+      "family": "d16",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i011": {
+      "family": "d08",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i012": {
+      "family": "d13",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i013": {
+      "family": "d07",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i014": {
+      "family": "d17",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i015": {
+      "family": "d13",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i016": {
+      "family": "d19",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i017": {
+      "family": "d18",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i018": {
+      "family": "d18",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i019": {
+      "family": "d02",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i020": {
+      "family": "d07",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i021": {
+      "family": "d06",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i022": {
+      "family": "d15",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i023": {
+      "family": "d04",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i024": {
+      "family": "d10",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i025": {
+      "family": "d15",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i026": {
+      "family": "d01",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i027": {
+      "family": "d11",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i028": {
+      "family": "d14",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i029": {
+      "family": "d15",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i030": {
+      "family": "d06",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i031": {
+      "family": "d20",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i032": {
+      "family": "d11",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i033": {
+      "family": "d06",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i034": {
+      "family": "d06",
+      "systems": [
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i035": {
+      "family": "d14",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i036": {
+      "family": "d04",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i037": {
+      "family": "d01",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i038": {
+      "family": "d07",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i039": {
+      "family": "d16",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i040": {
+      "family": "d07",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i041": {
+      "family": "d12",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i042": {
+      "family": "d11",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i043": {
+      "family": "d17",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i044": {
+      "family": "d12",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i045": {
+      "family": "d10",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i046": {
+      "family": "d06",
+      "systems": [
+        "realize:morph[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i047": {
+      "family": "d02",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i048": {
+      "family": "d16",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i049": {
+      "family": "d16",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i050": {
+      "family": "d20",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i051": {
+      "family": "d02",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i052": {
+      "family": "d04",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i053": {
+      "family": "d17",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i054": {
+      "family": "d08",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i055": {
+      "family": "d08",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i056": {
+      "family": "d19",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i057": {
+      "family": "d18",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i058": {
+      "family": "d05",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i059": {
+      "family": "d05",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i060": {
+      "family": "d17",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i061": {
+      "family": "d15",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i062": {
+      "family": "d20",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i063": {
+      "family": "d06",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i064": {
+      "family": "d15",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i065": {
+      "family": "d15",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i066": {
+      "family": "d01",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i067": {
+      "family": "d11",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i068": {
+      "family": "d12",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i069": {
+      "family": "d09",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i070": {
+      "family": "d14",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i071": {
+      "family": "d10",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i072": {
+      "family": "d09",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i073": {
+      "family": "d08",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i074": {
+      "family": "d13",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i075": {
+      "family": "d01",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i076": {
+      "family": "d11",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i077": {
+      "family": "d09",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i078": {
+      "family": "d05",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i079": {
+      "family": "d03",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i080": {
+      "family": "d03",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i081": {
+      "family": "d04",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i082": {
+      "family": "d14",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i083": {
+      "family": "d05",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i084": {
+      "family": "d16",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i085": {
+      "family": "d17",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i086": {
+      "family": "d19",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i087": {
+      "family": "d06",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i088": {
+      "family": "d07",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i089": {
+      "family": "d04",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i090": {
+      "family": "d09",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i091": {
+      "family": "d20",
+      "systems": [
+        "ngram[none]"
+      ],
+      "repeat_of": null
+    },
+    "i092": {
+      "family": "d03",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i093": {
+      "family": "d19",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i094": {
+      "family": "d13",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i095": {
+      "family": "d10",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i096": {
+      "family": "d05",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i097": {
+      "family": "d09",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "i098": {
+      "family": "d08",
+      "systems": [
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i099": {
+      "family": "d10",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i100": {
+      "family": "d14",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i101": {
+      "family": "d20",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": null
+    },
+    "i102": {
+      "family": "d02",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": null
+    },
+    "i103": {
+      "family": "d01",
+      "systems": [
+        "ref:claude-opus-5-5"
+      ],
+      "repeat_of": null
+    },
+    "r001": {
+      "family": "d12",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": "i001"
+    },
+    "r002": {
+      "family": "d07",
+      "systems": [
+        "realize:legacy[oracle]"
+      ],
+      "repeat_of": "i013"
+    },
+    "r003": {
+      "family": "d15",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": "i025"
+    },
+    "r004": {
+      "family": "d01",
+      "systems": [
+        "concept-map:constrained[inventory]"
+      ],
+      "repeat_of": "i037"
+    },
+    "r005": {
+      "family": "d16",
+      "systems": [
+        "realize:morph[oracle]",
+        "realize:licensed[oracle]"
+      ],
+      "repeat_of": "i049"
+    },
+    "r006": {
+      "family": "d15",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": "i061"
+    },
+    "r007": {
+      "family": "d08",
+      "systems": [
+        "realize:compat[oracle]",
+        "realize:morph[oracle]"
+      ],
+      "repeat_of": "i073"
+    },
+    "r008": {
+      "family": "d17",
+      "systems": [
+        "realize:compat[oracle]"
+      ],
+      "repeat_of": "i085"
+    }
+  },
+  "texts": {
+    "i001": "And now all I know is the passport by the corner",
+    "i002": "The jealousy is an a smoke alarm on the lower",
+    "i003": "Memory is like archaeology: digging destroys the site",
+    "i004": "Pompeii is a hurricane with the soldier",
+    "i005": "It was gentrification like musical chairs and a laughing",
+    "i006": "One small hustle, each win fronts the next, years in, the growth's astounding",
+    "i007": "Rent is like a toll bridge: paying to reach your own bed, crossing",
+    "i008": "Still, head barber is the Speaker of the house, a maker",
+    "i009": "A first car is like a passport: permission to cross your borders",
+    "i010": "The a social media feed is a Times Square with the insurance",
+    "i011": "Yeah, the compression on my mind, all I know is the compression",
+    "i012": "Plant erupted, layoff ash, the menus still say October",
+    "i013": "The inheritance is a Git version control on the history",
+    "i014": "Mom's the tower at the stove, we circle, one free seat's our clearance",
+    "i015": "Now the plant closing is the eruption, an over",
+    "i016": "Yeah, Library steady as a rock by the neighbor",
+    "i017": "One like, I'm beeping at 2 a.m., no fire, just the toaster",
+    "i018": "Like a smoke alarm, jealousy screams at toast, not fire",
+    "i019": "Still, years of reinvested effort are the compounding periods",
+    "i020": "Inheritance is Git version control, a history",
+    "i021": "My fame burns like a flame by the destination",
+    "i022": "Heartbreak is like a cracked phone screen: still works but cuts you",
+    "i023": "It was immigration like grafting trees in the world of nature",
+    "i024": "The a barbershop is an a parliament on the dilated",
+    "i025": "My heartbreak rises like a wave by the winter",
+    "i026": "And now gentrification is musical chairs, standing",
+    "i027": "And now the rent heavy as a weight by the morning",
+    "i028": "Being underestimated is Tom Brady's draft day",
+    "i029": "It was heartbreak like a cracked phone screen her own room and mr",
+    "i030": "My fame is a surveillance on the information",
+    "i031": "Pilot burns low, so when the gas comes, the big plan catches",
+    "i032": "Landlord's booth, lease bridge, monthly toll just to make my bedroom crossing",
+    "i033": "Yeah, trending page is the watch list, investigation",
+    "i034": "Trending page is the watch list, fame is surveillance",
+    "i035": "My awkward school pic's my combine shot, now it's framed for all who doubted",
+    "i036": "Yeah, the graft dobj the tree, I still carry the immigration",
+    "i037": "The chair on my mind, I still carry the gentrification",
+    "i038": "Git solid as a rock with the history",
+    "i039": "Yeah, Times Square steady as a rock, Times Square is a rock",
+    "i040": "Generations of choices are the commit history",
+    "i041": "The a first car is an a passport with the disorder",
+    "i042": "And now the rent is an a toll bridge with the recording",
+    "i043": "A mother's kitchen is an air traffic control tower",
+    "i044": "First car's my passport, full tank, new stamps, I'm past the county border",
+    "i045": "It was a barbershop like a parliament they were not rated",
+    "i046": "See, trending page is the watch list, fame is surveillance",
+    "i047": "My ambition is a compound interest with the surrounding",
+    "i048": "Billboard ads, Elmos beg follows, locals log off from the tourists",
+    "i049": "People who log off is the locals taking another street",
+    "i050": "Still, my hope is an a pilot light in the catches",
+    "i051": "But the ambition that i should not like compound interest shouting",
+    "i052": "The new country is the rootstock, the immigrant is the scion",
+    "i053": "My mother powerful as a hurricane with the spirit",
+    "i054": "And the cultural preservation is a data compression",
+    "i055": "Lossy plaques cut the slang, artifacts stereotype expression",
+    "i056": "An old head on the block is the Library of Alexandria",
+    "i057": "And I still carry the jealousy with the owner",
+    "i058": "The friendship is an open-source software on the commit",
+    "i059": "And the friendship which i should not like open-source software six",
+    "i060": "The a mother's kitchen is an an air traffic control tower on the spirit",
+    "i061": "Heartbreak is a cracked phone screen, still works but cuts you, a picture",
+    "i062": "Yeah, my hope is a seed, my hope guides like a lantern",
+    "i063": "Fans inform, trending's the watch list, tags report my location",
+    "i064": "My heartbreak is an a cracked phone screen on the fingers",
+    "i065": "Still powers on, but the web spreads and cuts me scrolling our pictures",
+    "i066": "Gentrification is musical chairs, fewer seats every round",
+    "i067": "He had rent the same to me like a toll bridge in the morning",
+    "i068": "It s a first car r r r </s> like a passport and water",
+    "i069": "And the grief which she had never like tides emotion",
+    "i070": "The being underestimated is a Tom Brady's draft day on the doubted",
+    "i071": "Speaker gavels with the clippers, chair holds the floor, back bench waited",
+    "i072": "Calendar of anniversaries is the tide table",
+    "i073": "Still, cultural preservation is data compression",
+    "i074": "The a shut-down mill town is a Pompeii on the soldiers",
+    "i075": "The gentrification is musical chairs on the demanding",
+    "i076": "Now landlord is the booth operator, rent is a toll bridge",
+    "i077": "And my grief rises like a tide by the emotion",
+    "i078": "Friendship is like open-source software: many use it, few maintain",
+    "i079": "Each dig rewrites the layer, so trust the notes from that December",
+    "i080": "And my memory tells me like a page by the desert",
+    "i081": "And the immigration is grafting trees in the favor",
+    "i082": "Being underestimated is Tom Brady's draft day, hours",
+    "i083": "And now the friendship protects me like a shield by the trip",
+    "i084": "Still, sponsored posts are the giant billboards, a tourist",
+    "i085": "And now mom at the stove is the controller, clearance",
+    "i086": "The an old head on the block is a the Library of Alexandria on the caper",
+    "i087": "And the fame of her own room like surveillance and the station",
+    "i088": "Cloned at birth, their debts are bugs in my history",
+    "i089": "Scion on your rootstock, hyphen's the scar, half-native, half-stranger",
+    "i090": "My grief returns on a predictable schedule as tides by the potion",
+    "i091": "But i hope you will not be like a pilot light of candles",
+    "i092": "My memory is an archaeology on the together",
+    "i093": "Kids read his scrolls on the stoop, no copies, one fire and it's vapor",
+    "i094": "The layoff notices are the ash over everything",
+    "i095": "The clippers are the gavel, a barbershop is a parliament",
+    "i096": "Maintainer, I call first; they ping with bugs, and unpaid I sustain it",
+    "i097": "Her birthday's high tide, the date's the moon dragging my emotion",
+    "i098": "See, cultural preservation is data concretion",
+    "i099": "The barbershop knows me like a teacher with the waiter",
+    "i100": "And now Tom Brady is a hurricane with the hour",
+    "i101": "And hope is like a pilot light: small flame kept lit for later",
+    "i102": "All I know is the interest, all I know is my ambition",
+    "i103": "Each renewal pulls a chair, we circle three blocks, I'm left standing",
+    "r001": "And now all I know is the passport by the corner",
+    "r002": "The inheritance is a Git version control on the history",
+    "r003": "My heartbreak rises like a wave by the winter",
+    "r004": "The chair on my mind, I still carry the gentrification",
+    "r005": "People who log off is the locals taking another street",
+    "r006": "Heartbreak is a cracked phone screen, still works but cuts you, a picture",
+    "r007": "Still, cultural preservation is data compression",
+    "r008": "And now mom at the stove is the controller, clearance"
+  },
+  "inputs": {
+    "dev_families": {
+      "file": "bench/creativity/dev-families.jsonl",
+      "bytes": 28092,
+      "sha256": "fe303865416d0b846323cc4f05dfba563bd50816bec1f5eec49046edc91d1dc0"
+    },
+    "dev2_results": {
+      "file": "bench/creativity/results/dev2/results.jsonl",
+      "bytes": 897072,
+      "sha256": "63c636ec93708a4190e5da10f198101fe5cc9f8b1af7cdc969163141967c28e1"
+    },
+    "ref:claude-opus-5-5": {
+      "file": "bench/creativity/references/claude-opus-5-5.answers.jsonl",
+      "bytes": 12584,
+      "sha256": "cac3f914c3aa7426404d96f5d5f7642a23aee5da23ec8b2c1323315e40a5ba3e"
+    }
+  },
+  "created_at": "2026-12-12T18:45:17.045Z"
+}

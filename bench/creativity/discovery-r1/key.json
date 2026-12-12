@@ -1,0 +1,411 @@
+{
+  "round_id": "c03-disc-r1-5aeae49141",
+  "eval_version": "2.0.0",
+  "split": "dev",
+  "labels": {
+    "relation": [
+      "valid_conventional",
+      "valid_novel",
+      "literal",
+      "generic",
+      "strained",
+      "unrelated"
+    ],
+    "correspondence": [
+      "correct",
+      "partly_correct",
+      "incorrect",
+      "none_given"
+    ]
+  },
+  "items": {
+    "q001": {
+      "family": "d07",
+      "source": "control:authored:0"
+    },
+    "q002": {
+      "family": "d09",
+      "source": "method:inventory"
+    },
+    "q003": {
+      "family": "d07",
+      "source": "method:gloss"
+    },
+    "q004": {
+      "family": "d15",
+      "source": "control:foreign:d02"
+    },
+    "q005": {
+      "family": "d20",
+      "source": "control:authored:2"
+    },
+    "q006": {
+      "family": "d15",
+      "source": "control:authored:1"
+    },
+    "q007": {
+      "family": "d13",
+      "source": "control:authored:2"
+    },
+    "q008": {
+      "family": "d01",
+      "source": "method:relational"
+    },
+    "q009": {
+      "family": "d03",
+      "source": "control:authored:1"
+    },
+    "q010": {
+      "family": "d08",
+      "source": "control:foreign:d15"
+    },
+    "q011": {
+      "family": "d01",
+      "source": "control:foreign:d08"
+    },
+    "q012": {
+      "family": "d05",
+      "source": "control:authored:0"
+    },
+    "q013": {
+      "family": "d08",
+      "source": "method:relational"
+    },
+    "q014": {
+      "family": "d02",
+      "source": "control:authored:0"
+    },
+    "q015": {
+      "family": "d19",
+      "source": "control:authored:1"
+    },
+    "q016": {
+      "family": "d14",
+      "source": "control:foreign:d01"
+    },
+    "q017": {
+      "family": "d08",
+      "source": "control:authored:0"
+    },
+    "q018": {
+      "family": "d02",
+      "source": "control:authored:1"
+    },
+    "q019": {
+      "family": "d19",
+      "source": "control:authored:0"
+    },
+    "q020": {
+      "family": "d17",
+      "source": "method:inventory"
+    },
+    "q021": {
+      "family": "d06",
+      "source": "control:authored:2"
+    },
+    "q022": {
+      "family": "d17",
+      "source": "control:authored:2"
+    },
+    "q023": {
+      "family": "d01",
+      "source": "control:authored:1"
+    },
+    "q024": {
+      "family": "d14",
+      "source": "control:authored:2"
+    },
+    "q025": {
+      "family": "d16",
+      "source": "control:authored:1"
+    },
+    "q026": {
+      "family": "d16",
+      "source": "control:authored:2"
+    },
+    "q027": {
+      "family": "d18",
+      "source": "control:authored:2"
+    },
+    "q028": {
+      "family": "d15",
+      "source": "control:authored:2"
+    },
+    "q029": {
+      "family": "d11",
+      "source": "control:authored:2"
+    },
+    "q030": {
+      "family": "d17",
+      "source": "control:foreign:d04"
+    },
+    "q031": {
+      "family": "d20",
+      "source": "control:authored:0"
+    },
+    "q032": {
+      "family": "d19",
+      "source": "method:relational"
+    },
+    "q033": {
+      "family": "d13",
+      "source": "method:relational"
+    },
+    "q034": {
+      "family": "d04",
+      "source": "control:authored:1"
+    },
+    "q035": {
+      "family": "d04",
+      "source": "control:authored:0"
+    },
+    "q036": {
+      "family": "d08",
+      "source": "control:authored:2"
+    },
+    "q037": {
+      "family": "d15",
+      "source": "control:authored:0"
+    },
+    "q038": {
+      "family": "d14",
+      "source": "control:authored:1"
+    },
+    "q039": {
+      "family": "d20",
+      "source": "control:foreign:d07"
+    },
+    "q040": {
+      "family": "d06",
+      "source": "control:foreign:d13"
+    },
+    "q041": {
+      "family": "d20",
+      "source": "method:inventory"
+    },
+    "q042": {
+      "family": "d20",
+      "source": "control:authored:1"
+    },
+    "q043": {
+      "family": "d20",
+      "source": "method:relational"
+    },
+    "q044": {
+      "family": "d03",
+      "source": "control:authored:2"
+    },
+    "q045": {
+      "family": "d06",
+      "source": "control:authored:1"
+    },
+    "q046": {
+      "family": "d06",
+      "source": "control:authored:0"
+    },
+    "q047": {
+      "family": "d09",
+      "source": "control:authored:0"
+    },
+    "q048": {
+      "family": "d14",
+      "source": "control:authored:0"
+    },
+    "q049": {
+      "family": "d01",
+      "source": "control:authored:0"
+    },
+    "q050": {
+      "family": "d13",
+      "source": "method:gloss"
+    },
+    "q051": {
+      "family": "d09",
+      "source": "control:authored:2"
+    },
+    "q052": {
+      "family": "d10",
+      "source": "control:authored:1"
+    },
+    "q053": {
+      "family": "d19",
+      "source": "control:foreign:d06"
+    },
+    "q054": {
+      "family": "d13",
+      "source": "control:foreign:d20"
+    },
+    "q055": {
+      "family": "d08",
+      "source": "method:gloss"
+    },
+    "q056": {
+      "family": "d17",
+      "source": "control:authored:0"
+    },
+    "q057": {
+      "family": "d05",
+      "source": "control:authored:1"
+    },
+    "q058": {
+      "family": "d16",
+      "source": "control:foreign:d03"
+    },
+    "q059": {
+      "family": "d02",
+      "source": "control:foreign:d09"
+    },
+    "q060": {
+      "family": "d04",
+      "source": "control:foreign:d11"
+    },
+    "q061": {
+      "family": "d13",
+      "source": "control:authored:1"
+    },
+    "q062": {
+      "family": "d10",
+      "source": "control:authored:2"
+    },
+    "q063": {
+      "family": "d01",
+      "source": "control:authored:2"
+    },
+    "q064": {
+      "family": "d04",
+      "source": "control:authored:2"
+    },
+    "q065": {
+      "family": "d18",
+      "source": "control:foreign:d05"
+    },
+    "q066": {
+      "family": "d05",
+      "source": "control:authored:2"
+    },
+    "q067": {
+      "family": "d11",
+      "source": "control:foreign:d18"
+    },
+    "q068": {
+      "family": "d18",
+      "source": "control:authored:0"
+    },
+    "q069": {
+      "family": "d13",
+      "source": "control:authored:0"
+    },
+    "q070": {
+      "family": "d07",
+      "source": "control:authored:2"
+    },
+    "q071": {
+      "family": "d19",
+      "source": "method:gloss"
+    },
+    "q072": {
+      "family": "d09",
+      "source": "control:foreign:d16"
+    },
+    "q073": {
+      "family": "d03",
+      "source": "control:authored:0"
+    },
+    "q074": {
+      "family": "d10",
+      "source": "control:authored:0"
+    },
+    "q075": {
+      "family": "d07",
+      "source": "control:authored:1"
+    },
+    "q076": {
+      "family": "d07",
+      "source": "control:foreign:d14"
+    },
+    "q077": {
+      "family": "d05",
+      "source": "control:foreign:d12"
+    },
+    "q078": {
+      "family": "d04",
+      "source": "method:inventory"
+    },
+    "q079": {
+      "family": "d03",
+      "source": "control:foreign:d10"
+    },
+    "q080": {
+      "family": "d18",
+      "source": "control:authored:1"
+    },
+    "q081": {
+      "family": "d12",
+      "source": "control:authored:2"
+    },
+    "q082": {
+      "family": "d08",
+      "source": "control:authored:1"
+    },
+    "q083": {
+      "family": "d16",
+      "source": "control:authored:0"
+    },
+    "q084": {
+      "family": "d09",
+      "source": "control:authored:1"
+    },
+    "q085": {
+      "family": "d09",
+      "source": "method:gloss"
+    },
+    "q086": {
+      "family": "d12",
+      "source": "control:authored:0"
+    },
+    "q087": {
+      "family": "d10",
+      "source": "control:foreign:d17"
+    },
+    "q088": {
+      "family": "d02",
+      "source": "control:authored:2"
+    },
+    "q089": {
+      "family": "d11",
+      "source": "method:inventory"
+    },
+    "q090": {
+      "family": "d17",
+      "source": "control:authored:1"
+    },
+    "q091": {
+      "family": "d12",
+      "source": "control:authored:1"
+    },
+    "q092": {
+      "family": "d12",
+      "source": "control:foreign:d19"
+    },
+    "q093": {
+      "family": "d11",
+      "source": "control:authored:1"
+    },
+    "q094": {
+      "family": "d11",
+      "source": "control:authored:0"
+    }
+  },
+  "inputs": {
+    "dev_families": {
+      "file": "bench/creativity/dev-families.jsonl",
+      "bytes": 28092,
+      "sha256": "fe303865416d0b846323cc4f05dfba563bd50816bec1f5eec49046edc91d1dc0"
+    },
+    "dev2_discovery": {
+      "file": "bench/creativity/results/dev2/discovery.jsonl",
+      "bytes": 13825,
+      "sha256": "8adb75ac4bca5c00cbc3978a22fadcf1a3b0d8850a54eaeff459485b4285708a"
+    }
+  }
+}

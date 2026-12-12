@@ -1,0 +1,2462 @@
+{
+  "human": {
+    "round_id": "c03c08-r2-8d22b0273d",
+    "rater_kind": "human",
+    "raters": 0,
+    "human_raters": 0,
+    "claims_allowed": false,
+    "pending": [
+      "ref:gpt-6.2-high"
+    ],
+    "outcome_rule": {
+      "success": "produced AND rhyme_ok AND syllables_in_window AND median human grammar >= 3 AND median human fidelity >= 3",
+      "thresholds": {
+        "grammar": 3,
+        "fidelity": 3
+      },
+      "failure": [
+        "no_output",
+        "error",
+        "abstained",
+        "constraint missed",
+        "below a threshold"
+      ],
+      "excluded": [
+        "pending (system not collected): reported, not counted in any denominator"
+      ],
+      "ties": "paired family outcomes are win / tie / loss; ties are reported, never split",
+      "ratings_conditional": "dimension means use produced, rated items only, with the number of families rated and assigned"
+    },
+    "systems": {
+      "realize:legacy[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      },
+      "realize:compat[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      },
+      "realize:morph[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      },
+      "realize:licensed[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      },
+      "ngram[none]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 11,
+          "rated": 0,
+          "no_output": 9,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 11,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 0.55
+        },
+        "conditional": {}
+      },
+      "concept-map:constrained[inventory]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      },
+      "ref:claude-opus-5-5": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 0,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 0,
+          "below_threshold": 0,
+          "unrated": 20,
+          "success": 0,
+          "success_rate_all_assigned": null,
+          "coverage": 1
+        },
+        "conditional": {}
+      }
+    },
+    "paired": {
+      "realize:legacy[oracle] vs realize:compat[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs realize:morph[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs realize:morph[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "ngram[none] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "ngram[none] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      },
+      "concept-map:constrained[inventory] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "fidelity": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "aptness": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "originality": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          },
+          "flow": {
+            "mean_diff": null,
+            "ci95": null,
+            "families_both_produced": 0
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 0,
+          "loss": 0,
+          "undecided": 20,
+          "families": 20
+        }
+      }
+    },
+    "consistency": []
+  },
+  "ai": {
+    "round_id": "c03c08-r2-8d22b0273d",
+    "rater_kind": "ai",
+    "raters": 1,
+    "human_raters": 0,
+    "claims_allowed": false,
+    "pending": [
+      "ref:gpt-6.2-high"
+    ],
+    "outcome_rule": {
+      "success": "produced AND rhyme_ok AND syllables_in_window AND median human grammar >= 3 AND median human fidelity >= 3",
+      "thresholds": {
+        "grammar": 3,
+        "fidelity": 3
+      },
+      "failure": [
+        "no_output",
+        "error",
+        "abstained",
+        "constraint missed",
+        "below a threshold"
+      ],
+      "excluded": [
+        "pending (system not collected): reported, not counted in any denominator"
+      ],
+      "ties": "paired family outcomes are win / tie / loss; ties are reported, never split",
+      "ratings_conditional": "dimension means use produced, rated items only, with the number of families rated and assigned"
+    },
+    "systems": {
+      "realize:legacy[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 7,
+          "below_threshold": 12,
+          "unrated": 0,
+          "success": 1,
+          "success_rate_all_assigned": 0.05,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 2,
+            "ci95": [
+              1.75,
+              2.25
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 2.9,
+            "ci95": [
+              2.7,
+              3.1
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 2.7,
+            "ci95": [
+              2.5,
+              2.9
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 2,
+            "ci95": [
+              1.8,
+              2.2
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 1.9,
+            "ci95": [
+              1.7,
+              2.1
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      },
+      "realize:compat[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 10,
+          "below_threshold": 2,
+          "unrated": 0,
+          "success": 8,
+          "success_rate_all_assigned": 0.4,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 3.6,
+            "ci95": [
+              3.2,
+              4
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 4.05,
+            "ci95": [
+              3.65,
+              4.4
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 3.6,
+            "ci95": [
+              3.35,
+              3.85
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 2.95,
+            "ci95": [
+              2.75,
+              3.15
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 2.9,
+            "ci95": [
+              2.7,
+              3.05
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      },
+      "realize:morph[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 16,
+          "below_threshold": 0,
+          "unrated": 0,
+          "success": 4,
+          "success_rate_all_assigned": 0.2,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 4.15,
+            "ci95": [
+              3.85,
+              4.45
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 4.25,
+            "ci95": [
+              3.95,
+              4.55
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 3.65,
+            "ci95": [
+              3.45,
+              3.85
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 3,
+            "ci95": [
+              2.8,
+              3.2
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 3.25,
+            "ci95": [
+              3.1,
+              3.45
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      },
+      "realize:licensed[oracle]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 16,
+          "below_threshold": 1,
+          "unrated": 0,
+          "success": 3,
+          "success_rate_all_assigned": 0.15,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 4.05,
+            "ci95": [
+              3.7,
+              4.4
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 4.15,
+            "ci95": [
+              3.75,
+              4.5
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 3.55,
+            "ci95": [
+              3.2,
+              3.85
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 2.95,
+            "ci95": [
+              2.7,
+              3.2
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 3.2,
+            "ci95": [
+              3,
+              3.45
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      },
+      "ngram[none]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 11,
+          "rated": 11,
+          "no_output": 9,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 1,
+          "below_threshold": 10,
+          "unrated": 0,
+          "success": 0,
+          "success_rate_all_assigned": 0,
+          "coverage": 0.55
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 1.45,
+            "ci95": [
+              1.18,
+              1.73
+            ],
+            "families_rated": 11,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 2.18,
+            "ci95": [
+              2,
+              2.45
+            ],
+            "families_rated": 11,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 2.09,
+            "ci95": [
+              1.82,
+              2.36
+            ],
+            "families_rated": 11,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 1.36,
+            "ci95": [
+              1.09,
+              1.64
+            ],
+            "families_rated": 11,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 1.45,
+            "ci95": [
+              1.18,
+              1.73
+            ],
+            "families_rated": 11,
+            "families_assigned": 20
+          }
+        }
+      },
+      "concept-map:constrained[inventory]": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 11,
+          "below_threshold": 8,
+          "unrated": 0,
+          "success": 1,
+          "success_rate_all_assigned": 0.05,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 2.3,
+            "ci95": [
+              2.1,
+              2.5
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 1.5,
+            "ci95": [
+              1.25,
+              1.75
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 1.45,
+            "ci95": [
+              1.2,
+              1.7
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 1.3,
+            "ci95": [
+              1.1,
+              1.5
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 2.25,
+            "ci95": [
+              2.1,
+              2.45
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      },
+      "ref:claude-opus-5-5": {
+        "outcome": {
+          "assigned": 20,
+          "produced": 20,
+          "rated": 20,
+          "no_output": 0,
+          "error": 0,
+          "abstained": 0,
+          "constraint_missed": 5,
+          "below_threshold": 0,
+          "unrated": 0,
+          "success": 15,
+          "success_rate_all_assigned": 0.75,
+          "coverage": 1
+        },
+        "conditional": {
+          "grammar": {
+            "mean": 3.25,
+            "ci95": [
+              3.05,
+              3.45
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "fidelity": {
+            "mean": 3.95,
+            "ci95": [
+              3.8,
+              4.1
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "aptness": {
+            "mean": 4,
+            "ci95": [
+              3.85,
+              4.15
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "originality": {
+            "mean": 3.95,
+            "ci95": [
+              3.85,
+              4
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          },
+          "flow": {
+            "mean": 3.5,
+            "ci95": [
+              3.3,
+              3.7
+            ],
+            "families_rated": 20,
+            "families_assigned": 20
+          }
+        }
+      }
+    },
+    "paired": {
+      "realize:legacy[oracle] vs realize:compat[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -1.6,
+            "ci95": [
+              -2.1,
+              -1.15
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -1.15,
+            "ci95": [
+              -1.55,
+              -0.7
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.9,
+            "ci95": [
+              -1.2,
+              -0.55
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -0.95,
+            "ci95": [
+              -1.2,
+              -0.7
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -1,
+            "ci95": [
+              -1.25,
+              -0.75
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 13,
+          "loss": 7,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs realize:morph[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -2.15,
+            "ci95": [
+              -2.55,
+              -1.7
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -1.35,
+            "ci95": [
+              -1.7,
+              -0.95
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.95,
+            "ci95": [
+              -1.25,
+              -0.65
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -1,
+            "ci95": [
+              -1.25,
+              -0.75
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -1.35,
+            "ci95": [
+              -1.65,
+              -1.05
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 17,
+          "loss": 3,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -2.05,
+            "ci95": [
+              -2.55,
+              -1.55
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -1.25,
+            "ci95": [
+              -1.65,
+              -0.8
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.85,
+            "ci95": [
+              -1.2,
+              -0.4
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -0.95,
+            "ci95": [
+              -1.25,
+              -0.65
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -1.3,
+            "ci95": [
+              -1.65,
+              -0.95
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 1,
+          "tie": 16,
+          "loss": 3,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 0.45,
+            "ci95": [
+              0,
+              0.91
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": 0.73,
+            "ci95": [
+              0.36,
+              1.09
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": 0.55,
+            "ci95": [
+              0.27,
+              0.82
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": 0.55,
+            "ci95": [
+              0.27,
+              0.82
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": 0.36,
+            "ci95": [
+              0,
+              0.73
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 1,
+          "tie": 19,
+          "loss": 0,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -0.3,
+            "ci95": [
+              -0.6,
+              0
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 1.4,
+            "ci95": [
+              1.15,
+              1.65
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 1.25,
+            "ci95": [
+              0.9,
+              1.6
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 0.7,
+            "ci95": [
+              0.4,
+              1
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.35,
+            "ci95": [
+              -0.65,
+              -0.1
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 1,
+          "tie": 18,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:legacy[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -1.25,
+            "ci95": [
+              -1.55,
+              -0.95
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -1.05,
+            "ci95": [
+              -1.3,
+              -0.8
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -1.3,
+            "ci95": [
+              -1.55,
+              -1.05
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -1.95,
+            "ci95": [
+              -2.15,
+              -1.75
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -1.6,
+            "ci95": [
+              -1.95,
+              -1.25
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 6,
+          "loss": 14,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs realize:morph[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -0.55,
+            "ci95": [
+              -0.9,
+              -0.25
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -0.2,
+            "ci95": [
+              -0.5,
+              0.05
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.05,
+            "ci95": [
+              -0.25,
+              0.15
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -0.05,
+            "ci95": [
+              -0.15,
+              0
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.35,
+            "ci95": [
+              -0.65,
+              -0.1
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 5,
+          "tie": 14,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -0.45,
+            "ci95": [
+              -0.9,
+              0
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -0.1,
+            "ci95": [
+              -0.45,
+              0.25
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 0.05,
+            "ci95": [
+              -0.25,
+              0.35
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 0,
+            "ci95": [
+              -0.15,
+              0.15
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.3,
+            "ci95": [
+              -0.65,
+              0
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 6,
+          "tie": 13,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 2.27,
+            "ci95": [
+              1.55,
+              3
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": 2,
+            "ci95": [
+              1.55,
+              2.55
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": 1.64,
+            "ci95": [
+              1.27,
+              2
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": 1.82,
+            "ci95": [
+              1.36,
+              2.27
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": 1.45,
+            "ci95": [
+              1,
+              1.82
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 8,
+          "tie": 12,
+          "loss": 0,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 1.3,
+            "ci95": [
+              0.9,
+              1.7
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 2.55,
+            "ci95": [
+              2.05,
+              3.05
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 2.15,
+            "ci95": [
+              1.75,
+              2.5
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 1.65,
+            "ci95": [
+              1.35,
+              1.9
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": 0.65,
+            "ci95": [
+              0.45,
+              0.85
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 8,
+          "tie": 11,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:compat[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 0.35,
+            "ci95": [
+              -0.1,
+              0.8
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 0.1,
+            "ci95": [
+              -0.35,
+              0.55
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.4,
+            "ci95": [
+              -0.7,
+              -0.1
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -1,
+            "ci95": [
+              -1.25,
+              -0.75
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.6,
+            "ci95": [
+              -0.95,
+              -0.3
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 2,
+          "tie": 9,
+          "loss": 9,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs realize:licensed[oracle]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 0.1,
+            "ci95": [
+              0,
+              0.3
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 0.1,
+            "ci95": [
+              0,
+              0.3
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 0.1,
+            "ci95": [
+              0,
+              0.3
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 0.05,
+            "ci95": [
+              0,
+              0.15
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": 0.05,
+            "ci95": [
+              0,
+              0.15
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 1,
+          "tie": 19,
+          "loss": 0,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 2.91,
+            "ci95": [
+              2.45,
+              3.36
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": 2.27,
+            "ci95": [
+              1.91,
+              2.64
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": 1.82,
+            "ci95": [
+              1.45,
+              2.18
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": 1.82,
+            "ci95": [
+              1.36,
+              2.27
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": 2,
+            "ci95": [
+              1.73,
+              2.27
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 4,
+          "tie": 16,
+          "loss": 0,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 1.85,
+            "ci95": [
+              1.6,
+              2.1
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 2.75,
+            "ci95": [
+              2.3,
+              3.2
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 2.2,
+            "ci95": [
+              1.85,
+              2.55
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 1.7,
+            "ci95": [
+              1.45,
+              1.9
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": 1,
+            "ci95": [
+              0.75,
+              1.25
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 4,
+          "tie": 15,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:morph[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 0.9,
+            "ci95": [
+              0.65,
+              1.15
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 0.3,
+            "ci95": [
+              -0.05,
+              0.7
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.35,
+            "ci95": [
+              -0.6,
+              -0.1
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -0.95,
+            "ci95": [
+              -1.15,
+              -0.7
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.25,
+            "ci95": [
+              -0.45,
+              -0.1
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 9,
+          "loss": 11,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs ngram[none]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 2.91,
+            "ci95": [
+              2.45,
+              3.36
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": 2.27,
+            "ci95": [
+              1.91,
+              2.64
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": 1.82,
+            "ci95": [
+              1.45,
+              2.18
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": 1.82,
+            "ci95": [
+              1.36,
+              2.27
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": 2,
+            "ci95": [
+              1.73,
+              2.27
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 3,
+          "tie": 17,
+          "loss": 0,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 1.75,
+            "ci95": [
+              1.45,
+              2.05
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 2.65,
+            "ci95": [
+              2.1,
+              3.15
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": 2.1,
+            "ci95": [
+              1.65,
+              2.5
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": 1.65,
+            "ci95": [
+              1.3,
+              1.9
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": 0.95,
+            "ci95": [
+              0.7,
+              1.2
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 3,
+          "tie": 16,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "realize:licensed[oracle] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": 0.8,
+            "ci95": [
+              0.45,
+              1.15
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": 0.2,
+            "ci95": [
+              -0.25,
+              0.65
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -0.45,
+            "ci95": [
+              -0.8,
+              -0.1
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -1,
+            "ci95": [
+              -1.3,
+              -0.75
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -0.3,
+            "ci95": [
+              -0.5,
+              -0.1
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 8,
+          "loss": 12,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "ngram[none] vs concept-map:constrained[inventory]": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -1.09,
+            "ci95": [
+              -1.45,
+              -0.64
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": 0.64,
+            "ci95": [
+              0.18,
+              1.09
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": 0.55,
+            "ci95": [
+              0,
+              1
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": 0,
+            "ci95": [
+              -0.45,
+              0.45
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": -1,
+            "ci95": [
+              -1.45,
+              -0.55
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 19,
+          "loss": 1,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "ngram[none] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -1.91,
+            "ci95": [
+              -2.36,
+              -1.55
+            ],
+            "families_both_produced": 11
+          },
+          "fidelity": {
+            "mean_diff": -1.91,
+            "ci95": [
+              -2,
+              -1.73
+            ],
+            "families_both_produced": 11
+          },
+          "aptness": {
+            "mean_diff": -2,
+            "ci95": [
+              -2.36,
+              -1.64
+            ],
+            "families_both_produced": 11
+          },
+          "originality": {
+            "mean_diff": -2.55,
+            "ci95": [
+              -2.82,
+              -2.27
+            ],
+            "families_both_produced": 11
+          },
+          "flow": {
+            "mean_diff": -2.27,
+            "ci95": [
+              -2.55,
+              -2
+            ],
+            "families_both_produced": 11
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 5,
+          "loss": 15,
+          "undecided": 0,
+          "families": 20
+        }
+      },
+      "concept-map:constrained[inventory] vs ref:claude-opus-5-5": {
+        "conditional": {
+          "grammar": {
+            "mean_diff": -0.95,
+            "ci95": [
+              -1.1,
+              -0.8
+            ],
+            "families_both_produced": 20
+          },
+          "fidelity": {
+            "mean_diff": -2.45,
+            "ci95": [
+              -2.8,
+              -2.1
+            ],
+            "families_both_produced": 20
+          },
+          "aptness": {
+            "mean_diff": -2.55,
+            "ci95": [
+              -2.8,
+              -2.25
+            ],
+            "families_both_produced": 20
+          },
+          "originality": {
+            "mean_diff": -2.65,
+            "ci95": [
+              -2.85,
+              -2.45
+            ],
+            "families_both_produced": 20
+          },
+          "flow": {
+            "mean_diff": -1.25,
+            "ci95": [
+              -1.5,
+              -1
+            ],
+            "families_both_produced": 20
+          }
+        },
+        "outcome": {
+          "win": 0,
+          "tie": 6,
+          "loss": 14,
+          "undecided": 0,
+          "families": 20
+        }
+      }
+    },
+    "consistency": [
+      {
+        "rater": "claude-sonnet-5-5",
+        "within_one_point": 1
+      }
+    ]
+  }
+}

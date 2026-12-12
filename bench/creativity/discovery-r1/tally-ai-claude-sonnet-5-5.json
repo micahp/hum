@@ -1,0 +1,75 @@
+{
+  "round_id": "c03-disc-r1-5aeae49141",
+  "human_raters": 0,
+  "ai_raters": [
+    "ai:claude-sonnet-5-5"
+  ],
+  "claims_allowed": false,
+  "controls": {
+    "ai:authored": {
+      "n": 59,
+      "valid": 59,
+      "valid_rate": 1
+    },
+    "ai:foreign": {
+      "n": 20,
+      "valid": 0,
+      "valid_rate": 0
+    }
+  },
+  "by_kind": {
+    "ai": {
+      "inventory": {
+        "assigned": 20,
+        "produced": 5,
+        "production_rate": 0.25,
+        "judged": 5,
+        "unjudged": 0,
+        "judge_kind": "ai",
+        "analogy_valid_unconditional": 0,
+        "analogy_valid_among_judged": 0,
+        "correspondences_produced": 0,
+        "correspondence_correct_unconditional": 0,
+        "judges_disagree_on_validity": 0,
+        "label_counts": {
+          "generic": 5
+        }
+      },
+      "gloss": {
+        "assigned": 20,
+        "produced": 5,
+        "production_rate": 0.25,
+        "judged": 5,
+        "unjudged": 0,
+        "judge_kind": "ai",
+        "analogy_valid_unconditional": 0,
+        "analogy_valid_among_judged": 0,
+        "correspondences_produced": 0,
+        "correspondence_correct_unconditional": 0,
+        "judges_disagree_on_validity": 0,
+        "label_counts": {
+          "generic": 4,
+          "literal": 1
+        }
+      },
+      "relational": {
+        "assigned": 20,
+        "produced": 5,
+        "production_rate": 0.25,
+        "judged": 5,
+        "unjudged": 0,
+        "judge_kind": "ai",
+        "analogy_valid_unconditional": 0,
+        "analogy_valid_among_judged": 0,
+        "correspondences_produced": 2,
+        "correspondence_correct_unconditional": 0,
+        "judges_disagree_on_validity": 0,
+        "label_counts": {
+          "generic": 3,
+          "literal": 1,
+          "strained": 1
+        }
+      }
+    }
+  }
+}
