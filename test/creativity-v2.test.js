@@ -160,3 +160,16 @@ test('A1: relational discovery returns correspondences, not only words; generic 
     const d = discoverRelational({ tenor: 'gentrification', vehicle: 'musical chairs' }, { wn });
     assert.ok(d === null || Array.isArray(d.correspondences));
 });
+
+// ---------- C04 wordplay baseline ----------
+import { analyzePun, homophones } from '../lyrics/wordplay.js';
+test('C04: homophones come from identical CMU phones; a two-sense pun is located with both senses', { skip: !wn && 'WordNet not fetched' }, () => {
+    assert.ok(homophones('knight').includes('night'));
+    assert.deepEqual(homophones('zzzqx'), []);
+    const r = analyzePun('The bank raised its rates as the river rose over the bank', { wn });
+    assert.equal(r.word, 'bank');
+    assert.equal(r.senses.length, 2);
+    assert.notEqual(r.senses[0], r.senses[1]);
+    const plain = analyzePun('We walked home', { wn });
+    assert.ok(plain.score < r.score);
+});

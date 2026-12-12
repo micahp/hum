@@ -1,0 +1,82 @@
+{
+  "experiment": "C04 wordplay dev 1",
+  "split": "dev",
+  "version": "1.0.0",
+  "created_at": "2026-12-12T20:20:04.600Z",
+  "runtime": {
+    "node": "v22.22.0",
+    "platform": "linux",
+    "arch": "x64",
+    "lockfile": {
+      "file": "package-lock.json",
+      "bytes": 30836,
+      "sha256": "2428666c13586014cb1908f2ea92b79ea9da0e40a06218817bb0232dc3312151"
+    },
+    "package_json": {
+      "file": "package.json",
+      "bytes": 814,
+      "sha256": "7e608f6287bc3275a3644bc282283a80fdebda910176132de12345cd638091b5"
+    }
+  },
+  "inputs": {
+    "items": {
+      "file": "bench/wordplay/dev-items.jsonl",
+      "bytes": 13303,
+      "sha256": "220d22c461741c7c11113cef40269c3d6a722aae21b1e4027d281ffb76961e12"
+    },
+    "wordnet": {
+      "set_sha256": "1dd2eee295ada345d0ac4924215e9670f1f15a254e375d11dc13efc35d7831d1"
+    }
+  },
+  "implementation": {
+    "files": [
+      {
+        "file": "bench/creativity/manifest.js",
+        "bytes": 3544,
+        "sha256": "f7de2d933c8191cf495b8280c5ddd8f00d33c0df016521c215daa9ab217fa296"
+      },
+      {
+        "file": "bench/wordplay/run.js",
+        "bytes": 6100,
+        "sha256": "12e8a9ee14858518e8cd00d583c9454ab4645eaf312f89e9ff337e22268bf66c"
+      },
+      {
+        "file": "lyrics/discover.js",
+        "bytes": 10928,
+        "sha256": "79645e2b2fc63255f0f87c99f84c55c6181dc52c20502fbf651329b99da3ed51"
+      },
+      {
+        "file": "lyrics/mappings.js",
+        "bytes": 15939,
+        "sha256": "a928624c7a5cdf120b67b52a03299032dcc4957fcc431d40b2b38e9865db040c"
+      },
+      {
+        "file": "lyrics/phonetics.js",
+        "bytes": 12193,
+        "sha256": "fe1c06baea753cc3763bec056ab91bf54e5bc116bf84463419c3cd9e6dfc6c23"
+      },
+      {
+        "file": "lyrics/referential.js",
+        "bytes": 55286,
+        "sha256": "5f76aecd9d6bc599c5d69fa3a8e95075406f79a07486251acffad55cb64652b4"
+      },
+      {
+        "file": "lyrics/wordnet.js",
+        "bytes": 4387,
+        "sha256": "42e815eccab880691d938c7414eb0df42394e8096abaa9e03fc5aee60d69ca0d"
+      },
+      {
+        "file": "lyrics/wordplay.js",
+        "bytes": 6236,
+        "sha256": "4ac7fa56466db6576a33bfe321ac5b52220bee829be07e3481783296f87d220f"
+      }
+    ],
+    "packages": {
+      "cmu-pronouncing-dictionary": "3.0.0",
+      "subtlex-word-frequencies": "2.0.0"
+    },
+    "closure_sha256": "8cfd6b601b266309bb43245ec15f5049ba14b31ce6d3077df64f401e6371bab0"
+  },
+  "note": "Items authored by an independent agent (Claude Opus 5.5) from a frozen brief, without access to the method. No confirmatory C04 set exists yet: author and seal one before any claim.",
+  "manifest_sha256": "d0c3409319d0ae448208cfd0abf084fb18b4a778d4a1900c1b65854e97665c0b"
+}
