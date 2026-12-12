@@ -14,7 +14,7 @@ Score 1 (poor) to 5 (excellent) on each line separately. <b>grammar</b>: is it w
 <b>aptness</b>: is the comparison fitting and illuminating? <b>originality</b>: is it fresh, not stock? <b>flow</b>: could it be rapped naturally?</p>
 <p><label>Your name or initials: <input id="rater" required></label></p>
 <div id="prog"></div><div id="card"></div>
-<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Download votes</button></p>
+<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Submit</button></p>
 <script>
 const ROUND='__ROUND__', DIMS=__DIMS__, ITEMS=__ITEMS__;
 const store='rate-'+ROUND; const st=JSON.parse(localStorage.getItem(store)||'{"i":0,"votes":{},"ballot":null}');
@@ -31,6 +31,7 @@ document.getElementById('next').onclick=()=>{const x=ITEMS[st.i];if(!DIMS.every(
 document.getElementById('prev').onclick=()=>{if(st.i>0)st.i--;save();render();};
 document.getElementById('dl').onclick=()=>{const rater=document.getElementById('rater').value.trim();if(!rater){alert('Enter your name or initials.');return;}
 const b={round_id:ROUND,ballot_id:st.ballot,rater,submitted_at:new Date().toISOString(),votes:ITEMS.map(it=>({item:it.item,...st.votes[it.item]}))};
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`votes-${rater.replace(/\W+/g,'_')}.json`;a.click();};
+const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`votes-${rater.replace(/\W+/g,'_')}.json`;a.click();};const btn=document.getElementById('dl');btn.disabled=true;btn.textContent='Submitting...';
+fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(()=>{btn.textContent='Submitted. Thank you.';}).catch(()=>{btn.disabled=false;btn.textContent='Submit';alert('Could not submit online. Your answers will download as a file. Please send that file to the organiser.');dl();});};
 render();
 </script></body></html>

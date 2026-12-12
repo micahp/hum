@@ -14,7 +14,7 @@ h1{font-size:20px}.pair{font-size:20px;margin:8px 0}.rel{padding:12px;background
 For the listed correspondences (thing in the second item = thing in the first): <b>correct</b>, <b>partly_correct</b>, <b>incorrect</b>, or <b>none_given</b>.</p>
 <p><label>Your name or initials: <input id="rater"></label></p>
 <div id="prog"></div><div id="card"></div>
-<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Download labels</button></p>
+<p><button id="prev">Back</button><button id="next">Next</button><button id="dl" hidden>Submit</button></p>
 <script>
 const ROUND='__ROUND__', LABELS=__LABELS__, ITEMS=__ITEMS__;
 const store='disc-'+ROUND; const st=JSON.parse(localStorage.getItem(store)||'{"i":0,"v":{}}');
@@ -32,6 +32,7 @@ document.getElementById('next').onclick=()=>{if(!done(ITEMS[st.i])){alert('Choos
 document.getElementById('prev').onclick=()=>{if(st.i>0)st.i--;save();render();};
 document.getElementById('dl').onclick=()=>{const rater=document.getElementById('rater').value.trim();if(!rater){alert('Enter your name or initials.');return;}
 const b={round_id:ROUND,rater,rater_kind:'human',submitted_at:new Date().toISOString(),labels:ITEMS.map(it=>({item:it.item,...st.v[it.item]}))};
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`labels-${rater.replace(/\W+/g,'_')}.json`;a.click();};
+const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download=`labels-${rater.replace(/\W+/g,'_')}.json`;a.click();};const btn=document.getElementById('dl');btn.disabled=true;btn.textContent='Submitting...';
+fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(()=>{btn.textContent='Submitted. Thank you.';}).catch(()=>{btn.disabled=false;btn.textContent='Submit';alert('Could not submit online. Your answers will download as a file. Please send that file to the organiser.');dl();});};
 render();
 </script></body></html>

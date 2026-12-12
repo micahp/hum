@@ -87,6 +87,10 @@ morph 0.20, licensed 0.15, legacy 0.05, ngram 0.05, concept-map constrained 0.
 
 1. Human ratings: none for r3 or the discovery round. Three raters are the pilot minimum. No quality
    claim is made until they exist.
+   Raters need no repository or server: `node bench/creativity/serve-rating.js` serves only the two
+   blind pages (`/r3/`, `/discovery/`), never a key, and stores submitted ballots in
+   `bench/runs/human-ballots/<round>/` (outside git, they hold rater names). It runs behind a Cloudflare
+   quick tunnel. Ballots are checked against the page's own round id and item ids, and must be human.
 2. Real microphone and artist sessions (protocol ready).
 3. A sealed confirmatory C04 set does not exist. Author and seal one before any C04 claim.
 4. The composition pool itself changes slightly with corpus order (13 of 7788 phrases on PG songs). The
