@@ -25,3 +25,13 @@ confirmed.
 Known limits: the builtin corpus has 48 lines, so many anchors have no rhyming line ("lesson"). Candidates
 are recombined corpus lines, not original writing. The pilot with 3-5 artists has not run. The speech
 flow still needs a test in a real browser with a microphone.
+
+## Audit fixes (2026-12-12)
+
+B1 to B4 of [CREATIVITY-PILOT-AUDIT.md](CREATIVITY-PILOT-AUDIT.md) are fixed. See
+[CREATIVITY-PILOT-AUDIT-RESPONSE.md](CREATIVITY-PILOT-AUDIT-RESPONSE.md) section B for commits, tests and runtime checks.
+- Refresh shows lines not shown before, and says when there are no more.
+- Answers for an older draft are never applied (line ids and a draft revision).
+- Recombinations cover all eligible cadence phrases, independent of corpus order.
+- A server with a research-only corpus binds loopback and refuses remote, forwarded and foreign-Host requests.
+Microphone and artist testing: [SPITFIRE-USABILITY-TEST.md](SPITFIRE-USABILITY-TEST.md). Not yet run.

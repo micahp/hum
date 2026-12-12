@@ -9,6 +9,11 @@ comparison test split and the preregistered criteria are unchanged; their checks
 **Status: no architectural claim.** Human ratings: 0 raters so far (3 needed). GPT-6.2 High: pending (no
 key on this host). Everything below is development evidence for iteration.
 
+> **Corrected evaluation (2026-12-12).** The audit ([CREATIVITY-PILOT-AUDIT.md](CREATIVITY-PILOT-AUDIT.md))
+> found errors in this pilot's evaluation. The results below are dev1 and are kept unchanged. Corrected,
+> versioned results (dev2), the changes in interpretation and the remaining blockers are in
+> [CREATIVITY-PILOT-AUDIT-RESPONSE.md](CREATIVITY-PILOT-AUDIT-RESPONSE.md). Read that first.
+
 ## 1. What was separated
 
 | Task | Input | Output | Measured |
