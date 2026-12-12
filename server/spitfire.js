@@ -61,13 +61,15 @@ export function spitfireRouter() {
         const slot = Number.isInteger(req.body.slot) && req.body.slot >= 0 && req.body.slot < d.lines.length ? req.body.slot : null;
         if (slot == null) return res.status(400).json({ error: 'slot must be an index into lines.' });
         const anchor = req.body.anchor ? String(req.body.anchor).slice(0, 40) : null;
-        const out = nextLineCandidates(c.pool, { lines: d.lines, slot, keywords: d.keywords, rhyme: Boolean(req.body.rhyme), anchor, limit: Math.min(Number(req.body.limit) || 8, 20) });
-        res.json({ ...out, slot, provenance: provenance(c) });
+        // exclude: texts already shown for this slot and draft state (Refresh asks for the next ones)
+        const exclude = Array.isArray(req.body.exclude) ? req.body.exclude.slice(0, 400).map((t) => String(t).slice(0, 300)) : [];
+        const out = nextLineCandidates(c.pool, { lines: d.lines, slot, keywords: d.keywords, rhyme: Boolean(req.body.rhyme), anchor, exclude, limit: Math.min(Number(req.body.limit) || 8, 20) });
+        res.json({ ...out, slot, request_id: req.body.request_id ?? null, provenance: provenance(c) });
     });
     r.post('/fill', (req, res) => {
         const c = ready(res); if (!c) return;
         const d = draftFrom(req.body); if (d.error) return res.status(400).json({ error: d.error });
-        res.json({ ...fillEmpty(c.pool, d), provenance: provenance(c) });
+        res.json({ ...fillEmpty(c.pool, d), request_id: req.body.request_id ?? null, provenance: provenance(c) });
     });
     return r;
 }

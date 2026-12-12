@@ -6,6 +6,7 @@ import { planSong, writerEnabled } from './writer.js';
 import { analyze } from '../lyrics/analyze.js';
 import { suggestRhymes } from '../lyrics/rhyme.js';
 import { spitfireRouter } from './spitfire.js';
+import { researchBoundary } from './access.js';
 import {
     UserError, getOrCreateUser, setHandle, getSong, listSongs, explore, createBatch,
     updateSong, deleteSong, toggleLike, countPlay, audioFor,
@@ -50,6 +51,8 @@ export function createApp() {
     const app = express();
     app.disable('x-powered-by');
     app.set('trust proxy', 1);
+    // research-only material is served to direct local requests only (audit B4)
+    app.use(researchBoundary());
     app.use(express.json({ limit: '64kb' }));
 
     const api = express.Router();

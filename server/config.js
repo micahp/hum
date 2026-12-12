@@ -45,6 +45,9 @@ export const config = {
     rightsRegistry: env.RIGHTS_REGISTRY || null,
     spitfireCorpus: env.SPITFIRE_CORPUS || 'builtin',
     spitfireResearchLocal: env.SPITFIRE_RESEARCH_LOCAL === '1',
+    // Interface to listen on. Unset = every interface. In research mode (a research-only corpus is served)
+    // the server binds loopback and refuses any other HOST (server/access.js).
+    host: env.HOST || null,
     mcflowDir: path.resolve(root, env.MCFLOW_DIR || path.join('data', 'mcflow', 'Humdrum')),
 
     // Demo synth output is capped so local dev stays snappy.

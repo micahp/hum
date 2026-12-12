@@ -6,7 +6,7 @@ import { wordInfo } from './phonetics.js';
 import { wordRhyme, vowelSim, THRESHOLDS } from './rhyme.js';
 import { lemmatize } from './referential.js';
 
-export const NEXTLINE_VERSION = '1.0.0';
+export const NEXTLINE_VERSION = '1.1.0'; // 1.1.0: order-independent recombination sampling; exclude (refresh) and exhaustion
 const STOP = new Set('a an the of and or to in on at for with about from my your our his her their that this these is are was it its be me i you we they he she them us so but if into onto through from over just like all im dont got get up down out what when where how who no not yeah oh'.split(' '));
 const wordsOf = (s) => String(s || '').toLowerCase().match(/[a-z']+/g) || [];
 const lemmas = (s) => new Set(wordsOf(s).filter((w) => !STOP.has(w) && w.length > 2).map((w) => lemmatize(w) || w));
@@ -18,18 +18,39 @@ export function defaultAnchor(lines, slot) {
     return null;
 }
 
-function candidatesFor(pool, anchorInfo, { maxRecombined = 4000 } = {}) {
+/** FNV-1a 32-bit hash of a string: a stable, corpus-order-independent sort key. */
+export function textHash(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+}
+const byHash = (xs) => [...new Map(xs.map((x) => [x.text, x])).values()].map((x) => [textHash(x.text), x]).sort((a, b) => a[0] - b[0] || (a[1].text < b[1].text ? -1 : 1)).map(([, x]) => x);
+
+/**
+ * Candidate lines for a slot: every eligible whole line, plus at most maxRecombined lead + cadence
+ * recombinations. The recombinations are spread over ALL eligible cadences (each gets about
+ * maxRecombined / cadences leads, chosen by a hash stride over the hash-ordered leads), so the result
+ * depends on the set of phrases, not on corpus order (audit B3). The full Cartesian product is never built.
+ */
+export function candidatesFor(pool, anchorInfo, { maxRecombined = 4000 } = {}) {
     const out = [];
     const vowelOk = (info) => !anchorInfo || vowelSim(endVowel(anchorInfo), endVowel(info), 1, 1) >= 0.45;
-    for (const ln of pool.lines) if (vowelOk(ln.endInfo)) out.push({ text: ln.text, syllables: ln.syllables, endWord: ln.endWord, endInfo: ln.endInfo, origin: 'line' });
-    const leads = pool.phrases.filter((p) => p.role === 'lead');
-    const cadences = pool.phrases.filter((p) => p.role === 'cadence' && vowelOk(p.endInfo));
-    let n = 0;
-    for (const c of cadences) {
-        for (const l of leads) {
-            if (n++ >= maxRecombined) break;
+    for (const ln of byHash(pool.lines)) if (vowelOk(ln.endInfo)) out.push({ text: ln.text, syllables: ln.syllables, endWord: ln.endWord, endInfo: ln.endInfo, origin: 'line' });
+    const leads = byHash(pool.phrases.filter((p) => p.role === 'lead'));
+    const cadences = byHash(pool.phrases.filter((p) => p.role === 'cadence' && vowelOk(p.endInfo)));
+    if (!leads.length || !cadences.length) return out;
+    // more cadences than budget: an even stride over the hash-ordered cadences, one lead each
+    const cs = cadences.length > maxRecombined ? Array.from({ length: maxRecombined }, (_, i) => cadences[Math.floor((i * cadences.length) / maxRecombined)]) : cadences;
+    const base = Math.floor(maxRecombined / cs.length);
+    const extra = maxRecombined - base * cs.length;
+    for (const [ci, c] of cs.entries()) {
+        const per = Math.min(leads.length, base + (ci < extra ? 1 : 0));
+        const step = Math.max(1, Math.floor(leads.length / Math.max(1, per)));
+        const off = textHash(c.text) % leads.length;
+        for (let j = 0; j < per; j++) {
+            const l = leads[(off + j * step) % leads.length];
             if (l.endWord === c.endWord) continue;
-            out.push({ text: `${l.text}, ${c.text.charAt(0).toLowerCase()}${c.text.slice(1)}`, syllables: l.syllables + c.syllables, endWord: c.endWord, endInfo: c.endInfo, origin: 'recombined' });
+            out.push({ text: `${l.text}, ${c.text.charAt(0).toLowerCase()}${c.text.slice(1)}`, syllables: l.syllables + c.syllables, endWord: c.endWord, endInfo: c.endInfo, origin: 'recombined', cadence: c.text });
         }
     }
     return out;
@@ -37,10 +58,12 @@ function candidatesFor(pool, anchorInfo, { maxRecombined = 4000 } = {}) {
 
 /**
  * @param pool    buildCompositionPool() output of an approved corpus
- * @param draft   { lines: string[], slot: number, keywords?: string[], rhyme?: boolean, anchor?: string|null, limit?: number }
+ * @param draft   { lines: string[], slot: number, keywords?: string[], rhyme?: boolean, anchor?: string|null, limit?: number,
+ *                  exclude?: string[] }  exclude = texts already shown for this slot (refresh: the next ones)
  * @returns { candidates: [{ text, origin, score, components }], anchor, keywords, keywords_unmatched, considered, reason? }
  */
-export function nextLineCandidates(pool, { lines = [], slot = lines.length, keywords = [], rhyme = false, anchor = null, limit = 8 } = {}) {
+export function nextLineCandidates(pool, { lines = [], slot = lines.length, keywords = [], rhyme = false, anchor = null, limit = 8, exclude = [] } = {}) {
+    const shown = new Set(exclude.map((t) => String(t).trim().toLowerCase()));
     const kw = [...new Set(keywords.map((k) => String(k).toLowerCase().trim()).filter(Boolean))].slice(0, 12);
     const kwLemmas = kw.map((k) => [k, lemmatize(k) || k]);
     const anchorWord = rhyme ? (anchor ? wordsOf(anchor).at(-1) : defaultAnchor(lines, slot)) : null;
@@ -57,7 +80,7 @@ export function nextLineCandidates(pool, { lines = [], slot = lines.length, keyw
     const scored = [];
     const pool2 = candidatesFor(pool, rhyme ? anchorInfo : null);
     for (const c of pool2) {
-        if (used.has(c.text.toLowerCase()) || usedHeads.has(head(c.text))) continue;
+        if (used.has(c.text.toLowerCase()) || usedHeads.has(head(c.text)) || shown.has(c.text.toLowerCase())) continue;
         let rhymeScore = null;
         if (rhyme) {
             if (c.endWord === anchorWord || usedEnds.has(c.endWord)) continue;
@@ -77,9 +100,10 @@ export function nextLineCandidates(pool, { lines = [], slot = lines.length, keyw
     const candidates = [];
     for (const s of scored) { if (seen.has(s.components.end_word)) continue; seen.add(s.components.end_word); candidates.push(s); if (candidates.length >= limit) break; }
     const hit = new Set(candidates.flatMap((c) => c.components.keywords_matched));
+    const exhausted = !candidates.length && shown.size > 0 && scored.length === 0;
     return {
-        candidates, anchor: anchorWord, keywords: kw, keywords_unmatched: kw.filter((k) => !hit.has(k)), considered: pool2.length,
-        ...(candidates.length ? {} : { reason: rhyme ? `No line in the corpus rhymes with "${anchorWord}".` : 'The corpus has no unused line for this slot.' }),
+        candidates, anchor: anchorWord, keywords: kw, keywords_unmatched: kw.filter((k) => !hit.has(k)), considered: pool2.length, excluded: shown.size, exhausted,
+        ...(candidates.length ? {} : { reason: exhausted ? `No more candidates: all ${shown.size} suitable lines were already shown${rhyme ? ` for "${anchorWord}"` : ''}. Change the keywords, the anchor or the line above.` : rhyme ? `No line in the corpus rhymes with "${anchorWord}".` : 'The corpus has no unused line for this slot.' }),
     };
 }
 
