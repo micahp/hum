@@ -1,0 +1,31 @@
+{
+ "base": "http://127.0.0.1:3917",
+ "corpus": "builtin",
+ "corpus_lines": 48,
+ "measured_at": "2026-12-12T20:17:23.379Z",
+ "node": "v22.22.0",
+ "rhymes": {
+  "calls": 200,
+  "p50_ms": 46.8,
+  "p95_ms": 129.8,
+  "max_ms": 235.2
+ },
+ "candidates": {
+  "calls": 200,
+  "p50_ms": 77.3,
+  "p95_ms": 190,
+  "max_ms": 268.6
+ },
+ "candidates_rhyme": {
+  "calls": 200,
+  "p50_ms": 26.8,
+  "p95_ms": 71.4,
+  "max_ms": 146.5
+ },
+ "fill": {
+  "calls": 50,
+  "p50_ms": 35.6,
+  "p95_ms": 105.2,
+  "max_ms": 140.5
+ }
+}
