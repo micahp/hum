@@ -10,7 +10,13 @@
 //            (adjective, verb phrase without subject, or a full clause/noun phrase after a comma)
 //   compat   morph + semantic compatibility: a rhyme-bearing addition is allowed only if it is related
 //            to the frame in WordNet (shares a gloss/synonym/hypernym word with tenor, vehicle or ground),
-//            or is a property the simile harvest attests for the vehicle; unrelated rhyme words are refused
+//            or is a property the simile harvest attests for the vehicle; unrelated rhyme words are refused.
+//            NOTE (audit A6): relatedness does not license the word grammatically; the ", a X" addition is
+//            a detached tag. Kept as the dev1 condition, not as a grammatical realization.
+//   licensed morph + rhyme only inside a licensed role: no addition at all; the clause-final word may be
+//            replaced by a WordNet synonym of it (same part of speech, shared synset among its first three
+//            senses, uninflected base form, single word), so the rhyme word keeps that word's grammatical
+//            role and meaning. "morph" is the matched no-detached-tag baseline for this ablation.
 //
 // Candidates are enumerated deterministically, scored, and the best is kept; at most k are evaluated.
 // Nothing here is a phrase inventory: the content words come from the frame, WordNet or the harvest.
@@ -22,7 +28,7 @@ import { a as legacyA, s3 as legacyS3 } from './concept.js';
 import { mulberry32, hashSeed } from './compose.js';
 
 export const REALIZE_VERSION = '1.0.0';
-export const VARIANTS = ['legacy', 'notags', 'morph', 'compat'];
+export const VARIANTS = ['legacy', 'notags', 'morph', 'compat', 'licensed'];
 const FILLERS = [['', 0], ['yeah, ', 1], ['now ', 1], ['and ', 1], ['still, ', 1], ['see, ', 1], ['and now ', 2]];
 const TAG_PREPS = ['in the', 'on the', 'with the', 'by the'];
 const STOP = new Set('a an the of to in on at by for with and or but is are was be been it its that this who which what when while as like than from into one ones'.split(' '));
@@ -106,6 +112,43 @@ export function relatedBag(frame, { wn = null, similes = null } = {}) {
     return bag;
 }
 
+const WN_TAG = { noun: 'NOUN', verb: 'VERB', adj: 'ADJ' };
+/**
+ * Is "to" licensed in the slot of "from"? Only as a WordNet synonym: same part of speech, a shared synset
+ * among the first three senses of "from", both single uninflected words. Returns the licence or null.
+ * Semantic relatedness alone (gloss, hypernym, simile property) never licenses a word here.
+ */
+export function licensedSynonym(wn, from, to) {
+    if (!wn || !from || !to) return null;
+    const f = String(from).toLowerCase();
+    const t = String(to).toLowerCase();
+    if (f === t || !/^[a-z]+$/.test(t)) return null;
+    for (const pos of ['noun', 'verb', 'adj']) {
+        const lemma = lemmatize(f, WN_TAG[pos]) || f;
+        if (lemma !== f) continue; // inflected slot: a base-form synonym would break agreement
+        for (const s of wn.synsets(f, pos).slice(0, 3)) if (s.words.includes(t)) return { from: f, to: t, pos, synset: s.offset };
+    }
+    return null;
+}
+/** Clause variants whose final word is replaced by a licensed synonym that rhymes with the anchor. */
+function licensedVariants(base, anchor, wn) {
+    const out = [];
+    for (const c of base) {
+        const m = c.match(/([A-Za-z]+)$/);
+        if (!m) continue;
+        const last = m[1].toLowerCase();
+        const syns = new Set();
+        for (const pos of ['noun', 'verb', 'adj']) for (const s of wn.synsets(last, pos).slice(0, 3)) for (const w of s.words) syns.add(w);
+        for (const w of syns) {
+            const lic = licensedSynonym(wn, last, w);
+            if (!lic) continue;
+            const text = c.slice(0, m.index) + w;
+            if (rhymeAgainst(text, anchor).score >= THRESHOLDS.rhyme) out.push({ text, sub: lic });
+        }
+    }
+    return out;
+}
+
 function legacyRender(t) {
     // concept.js v1.0.0: an abstract hand-lexicon noun gets "my", a person/kin noun "my", else "the"
     const head = String(t).split(' ').at(-1);
@@ -161,6 +204,10 @@ export function realize(frame, { variant = 'morph', constraints = null, k = 64, 
     const morph = makeMorph(variant === 'legacy' || variant === 'notags' ? null : wn);
     const rand = mulberry32(seed ?? hashSeed(`${frame.tenor}|${frame.vehicle}`));
     const base = clauses(frame, variant, morph);
+    const subs = new Map();
+    if (variant === 'licensed' && constraints?.rhyme_anchor && wn) {
+        for (const v of licensedVariants(base, constraints.rhyme_anchor, wn)) if (!base.includes(v.text)) { base.push(v.text); subs.set(v.text, v.sub); }
+    }
     // a second clause (correspondence or alternative) may be joined to reach the syllable window
     const pairs = [];
     for (const c1 of base) { pairs.push([c1]); for (const c2 of base) if (c2 !== c1 && !c2.startsWith(c1.split(' ')[0] + ' ' + c1.split(' ')[1])) pairs.push([c1, c2]); }
@@ -211,6 +258,6 @@ export function realize(frame, { variant = 'morph', constraints = null, k = 64, 
         ms: Date.now() - t0,
         syllables: best?.syl ?? null,
         rhyme: best?.rh ?? (constraints?.rhyme_anchor && best ? rhymeAgainst(best.text, constraints.rhyme_anchor) : null),
-        used: best ? { clauses: best.used.p.length, addition: best.used.ad || null, filler: best.used.f || null } : null,
+        used: best ? { clauses: best.used.p.length, addition: best.used.ad || null, filler: best.used.f || null, substitution: best.used.p.map((x) => subs.get(x)).find(Boolean) ?? null } : null,
     };
 }

@@ -157,6 +157,53 @@ function sectionsFor(brief, profile) {
     });
 }
 
+/**
+ * The per-line candidate search of composeConcept, unchanged: k draws of clause, optional second clause or
+ * rhyme tag, filler; scored by syllable cost, end rhyme against the partner, no rhyme with other letters,
+ * internal rhyme, novelty. Consumes rand in the same order as before the extraction (dev1 reproduces).
+ */
+function searchLine({ clauses, k, rand, pick, sylCost, partnerEnd, unwantedEnds, tags, wantInternal, usedClauses, usedConcepts, secHasComparison }) {
+    const pInfo = partnerEnd ? wordInfo(partnerEnd) : null;
+    let best = null;
+    let bestScore = -Infinity;
+    let evaluated = 0;
+    for (let e = 0; e < k; e++) {
+        const c1 = pick(clauses);
+        const r = rand();
+        let text;
+        let parts = [c1];
+        if (r < 0.35 && clauses.length > 1) { const c2 = pick(clauses); if (c2 !== c1) { parts = [c1, c2]; text = `${cap(c1.text)}, ${c2.text}`; } }
+        if (!text && tags.length && r < 0.75) text = `${cap(c1.text)} ${pick(TAG_PREPS)} ${pick(tags)}`;
+        if (!text) text = cap(c1.text);
+        const [fill, fs] = pick(FILLERS);
+        // keep "I" and names capitalized: lowercase only a clause that began lowercase
+        if (fill) text = cap(`${fill}${parts[0].text.charAt(0) === parts[0].text.charAt(0).toLowerCase() ? text.charAt(0).toLowerCase() : text.charAt(0)}${text.slice(1)}`);
+        const syl = syllablesOf(text);
+        evaluated++;
+        let s = 0;
+        s -= sylCost(syl);
+        const end = lastWord(text);
+        const eInfo = wordInfo(end);
+        if (partnerEnd && eInfo && pInfo) {
+            const rt = end === partnerEnd ? { score: 0 } : wordRhyme(eInfo, pInfo);
+            s += rt.score >= THRESHOLDS.rhyme ? 3.8 + rt.score : -1.8 + rt.score;
+        }
+        for (const u of unwantedEnds) { const ui = wordInfo(u); if (eInfo && ui && wordRhyme(eInfo, ui).score >= THRESHOLDS.rhyme) s -= 1.2; }
+        if (wantInternal && parts.length === 2) {
+            const i1 = wordInfo(lastWord(parts[0].text));
+            if (i1 && eInfo && wordRhyme(i1, eInfo).score >= THRESHOLDS.rhyme) s += 2.2;
+        }
+        for (const p of parts) {
+            s -= 2.0 * (usedClauses.get(p.text) || 0);
+            for (const cc of p.concepts) if (!usedConcepts.has(cc)) s += 0.9;
+            if (p.kind === 'comparison' && !secHasComparison) s += 0.8;
+        }
+        s -= 0.3 * fs; // fillers are cheap syllables, not content
+        if (s > bestScore) { bestScore = s; best = { text, end, parts }; }
+    }
+    return { best, evaluated };
+}
+
 export function composeConcept(brief, { k = 64, seed, mappings = false, supersenses = null, system = mappings ? 'concept-map' : 'concept' } = {}) {
     const t0 = Date.now();
     // A rhyme tag "in the X" needs X to be a noun: WordNet noun supersense when available (and not
@@ -191,43 +238,9 @@ export function composeConcept(brief, { k = 64, seed, mappings = false, supersen
             // rhyme tags for the partner's end word: frequent nouns only, so the tag reads as English
             const tags = pInfo ? suggestRhymes(partner.end, { limit: 60 }).map((x) => x.word || x).filter((w) => /^[a-z]+$/.test(w) && frequencyRank(w) <= 12000 && w !== partner.end && isNoun(w)).slice(0, 12) : [];
 
-            let best = null;
-            let bestScore = -Infinity;
-            for (let e = 0; e < k; e++) {
-                const c1 = pick(clauses);
-                const r = rand();
-                let text;
-                let parts = [c1];
-                if (r < 0.35 && clauses.length > 1) { const c2 = pick(clauses); if (c2 !== c1) { parts = [c1, c2]; text = `${cap(c1.text)}, ${c2.text}`; } }
-                if (!text && tags.length && r < 0.75) text = `${cap(c1.text)} ${pick(TAG_PREPS)} ${pick(tags)}`;
-                if (!text) text = cap(c1.text);
-                const [fill, fs] = pick(FILLERS);
-                // keep "I" and names capitalized: lowercase only a clause that began lowercase
-                if (fill) text = cap(`${fill}${parts[0].text.charAt(0) === parts[0].text.charAt(0).toLowerCase() ? text.charAt(0).toLowerCase() : text.charAt(0)}${text.slice(1)}`);
-                const syl = syllablesOf(text);
-                evaluations++;
-                let s = 0;
-                const sylDiff = Math.abs(syl - sec.targetSyl);
-                s -= sylDiff === 0 ? -1.4 : 0.55 * sylDiff;
-                const end = lastWord(text);
-                const eInfo = wordInfo(end);
-                if (partner && eInfo && pInfo) {
-                    const rt = end === partner.end ? { score: 0 } : wordRhyme(eInfo, pInfo);
-                    s += rt.score >= THRESHOLDS.rhyme ? 3.8 + rt.score : -1.8 + rt.score;
-                }
-                for (const u of unwanted) { const ui = wordInfo(u.end); if (eInfo && ui && wordRhyme(eInfo, ui).score >= THRESHOLDS.rhyme) s -= 1.2; }
-                if (wantInternal && parts.length === 2) {
-                    const i1 = wordInfo(lastWord(parts[0].text));
-                    if (i1 && eInfo && wordRhyme(i1, eInfo).score >= THRESHOLDS.rhyme) s += 2.2;
-                }
-                for (const p of parts) {
-                    s -= 2.0 * (usedClauses.get(p.text) || 0);
-                    for (const cc of p.concepts) if (!usedConcepts.has(cc)) s += 0.9;
-                    if (p.kind === 'comparison' && !secHasComparison) s += 0.8;
-                }
-                s -= 0.3 * fs; // fillers are cheap syllables, not content
-                if (s > bestScore) { bestScore = s; best = { text, end, parts }; }
-            }
+            const sylCost = (syl) => { const d = Math.abs(syl - sec.targetSyl); return d === 0 ? -1.4 : 0.55 * d; };
+            const { best, evaluated } = searchLine({ clauses, k, rand, pick, sylCost, partnerEnd: partner?.end ?? null, unwantedEnds: unwanted.map((u) => u.end), tags, wantInternal, usedClauses, usedConcepts, secHasComparison });
+            evaluations += evaluated;
             for (const p of best.parts) {
                 usedClauses.set(p.text, (usedClauses.get(p.text) || 0) + 1);
                 for (const cc of p.concepts) usedConcepts.add(cc);
@@ -251,4 +264,31 @@ export function composeConcept(brief, { k = 64, seed, mappings = false, supersen
             experiment: { concept_version: CONCEPT_VERSION, mappings, clauses: clauses.length, concepts_used: [...usedConcepts], comparisons, entities: [...c.places, ...c.people] },
         },
     };
+}
+
+/**
+ * Constrained single-line adapter (audit A2): the same brief reading, clause inventory, candidate search
+ * and budget k as composeConcept, but the line itself receives the task's requirements: its rhyme
+ * partner is the anchor's end word (rhyme tags drawn for that word, as for any partner) and its syllable
+ * cost is the distance outside the window [lo, hi]. One line is generated and returned as is; nothing is
+ * picked from a longer song. The result may still miss either constraint; it is never repaired here.
+ */
+export function composeConceptLine(brief, { constraints, k = 64, seed, mappings = false, supersenses = null } = {}) {
+    const t0 = Date.now();
+    if (!constraints?.rhyme_anchor || !Array.isArray(constraints.syllables)) throw new Error('composeConceptLine needs constraints { rhyme_anchor, syllables: [lo, hi] }');
+    const isNoun = (w) => (supersenses ? supersenses.has(w) && !HAND_LEXICON.canBeVerb(w) && !wordInfo(w)?.isFunction : HAND_LEXICON.canBeNoun(w));
+    const genre = brief.genre && profileFor(brief.genre).label !== 'General' ? brief.genre : detectGenre(`${brief.genre || ''} ${brief.prompt || ''}`);
+    const profile = profileFor(genre);
+    const rand = mulberry32(seed ?? hashSeed(`concept-line:${brief.prompt || ''}:${genre}`));
+    const c = conceptsOf(brief.prompt || '');
+    const clauses = [...literalClauses(c), ...(mappings ? comparisonClauses(c) : [])].map((x) => ({ ...x, syl: syllablesOf(x.text) }));
+    if (!clauses.length) clauses.push({ text: 'I keep it moving', concepts: [], kind: 'literal', syl: 5 });
+    const wantInternal = profile.internal[1] >= 0.6 || genre === 'hip-hop';
+    const pick = (xs) => xs[Math.floor(rand() * xs.length)];
+    const partnerEnd = String(constraints.rhyme_anchor).toLowerCase().match(/[a-z']+/g)?.at(-1) ?? null;
+    const tags = partnerEnd && wordInfo(partnerEnd) ? suggestRhymes(partnerEnd, { limit: 60 }).map((x) => x.word || x).filter((w) => /^[a-z]+$/.test(w) && frequencyRank(w) <= 12000 && w !== partnerEnd && isNoun(w)).slice(0, 12) : [];
+    const [lo, hi] = constraints.syllables;
+    const sylCost = (syl) => { const d = syl < lo ? lo - syl : syl > hi ? syl - hi : 0; return d === 0 ? -1.4 : 0.55 * d; };
+    const { best, evaluated } = searchLine({ clauses, k, rand, pick, sylCost, partnerEnd, unwantedEnds: [], tags, wantInternal, usedClauses: new Map(), usedConcepts: new Set(), secHasComparison: false });
+    return { text: best?.text ?? null, candidates_evaluated: evaluated, ms: Date.now() - t0, comparison: best?.parts.some((p) => p.kind === 'comparison') ?? false, clauses: clauses.length, rhyme_tags: tags.length };
 }
