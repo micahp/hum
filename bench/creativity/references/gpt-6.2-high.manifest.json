@@ -1,0 +1,27 @@
+{
+  "name": "gpt-6.2-high",
+  "route": "OpenRouter chat completions",
+  "requested_model": "openai/gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "served_models": [
+    "openai/gpt-6.2-sol"
+  ],
+  "providers": [
+    "Google"
+  ],
+  "settings": "single user message, no system prompt, no tools, default sampling, provider fallbacks off, one attempt per prompt (transport retries only)",
+  "prompts": {
+    "file": "bench/creativity/reference-prompts.jsonl",
+    "bytes": 36857,
+    "sha256": "63c89ffd7161013d0079e3d064c9e1edf00db94cb60a5b2005465a74bc257c42"
+  },
+  "started_at": "2026-12-12T20:08:28.425Z",
+  "finished_at": "2026-12-12T20:10:32.748Z",
+  "counts": {
+    "prompts": 60,
+    "answered": 60,
+    "errors": 0,
+    "unparsed_json": 0
+  },
+  "limitations": "OpenRouter is an intermediary: the served model id and provider are recorded per prompt. Sampling settings beyond reasoning effort are the provider defaults."
+}

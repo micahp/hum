@@ -30,7 +30,7 @@ export const OUTCOME_RULE = {
 const readJsonl = (f) => fs.readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const ABSTAIN = /^\s*(i can(no|')t|i won't|sorry|n\/a|none)\b/i;
 
-export function buildRound({ fams, results, refs, seed = 7, repeat = 8 }) {
+export function buildRound({ fams, results, refs, seed = 7, repeat = 8, label = 'r2' }) {
     const assigned = [];
     const texts = new Map(); // `${family}\t${text}` -> { family, text, systems: [] }
     for (const f of fams) {
@@ -70,12 +70,12 @@ export function buildRound({ fams, results, refs, seed = 7, repeat = 8 }) {
         assigned, items: Object.fromEntries(all.map((x) => [x.item, { family: x.family, systems: x.systems, repeat_of: x.repeat_of ?? null }])),
         texts: Object.fromEntries(all.map((x) => [x.item, x.text])),
     };
-    const round_id = `c03c08-r2-${sha256(JSON.stringify(body)).slice(0, 10)}`;
+    const round_id = `c03c08-${label}-${sha256(JSON.stringify(body)).slice(0, 10)}`;
     return { key: { round_id, ...body }, pub: all.map((x) => ({ item: x.item, text: x.text, context: x.context })) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-    const { values: args } = parseArgs({ options: { seed: { type: 'string', default: '7' }, repeat: { type: 'string', default: '8' }, out: { type: 'string', default: path.join(root, 'bench/creativity/rating-r2') } } });
+    const { values: args } = parseArgs({ options: { seed: { type: 'string', default: '7' }, repeat: { type: 'string', default: '8' }, label: { type: 'string', default: 'r2' }, out: { type: 'string', default: path.join(root, 'bench/creativity/rating-r2') } } });
     const famFile = path.join(root, 'bench/creativity/dev-families.jsonl');
     const resFile = path.join(root, 'bench/creativity/results/dev2/results.jsonl');
     const refs = {};
@@ -84,7 +84,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const p = path.join(root, 'bench/creativity/references', file);
         if (fs.existsSync(p)) { refs[code] = Object.fromEntries(readJsonl(p).map((a) => [a.id, a.answer?.bar ?? null])); inputs[code] = fileEntry(p); }
     }
-    const { key, pub } = buildRound({ fams: readJsonl(famFile), results: readJsonl(resFile), refs, seed: Number(args.seed), repeat: Number(args.repeat) });
+    const { key, pub } = buildRound({ fams: readJsonl(famFile), results: readJsonl(resFile), refs, seed: Number(args.seed), repeat: Number(args.repeat), label: args.label });
     key.inputs = inputs;
     key.created_at = new Date().toISOString();
     fs.mkdirSync(args.out, { recursive: true });
