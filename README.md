@@ -15,6 +15,9 @@ Hum investigates whether explicitly modeling sound, rhythm, meaning and conceptu
 | [Referential Grounding Specification](docs/REFERENTIAL-SPEC.md) | Subjects, entities, attributes, conceptual relationships, metaphor/simile mappings and concept-first generation experiments |
 | [Corpus Acquisition](docs/CORPUS-ACQUISITION.md) | Data provenance, usage rights, corpus construction and scaling experiments |
 | [Spitfire 2.0 Roadmap](docs/SPITFIRE-ROADMAP.md) | Initial Spitfire + DeepBeat PoC requirements and subsequent artist-facing capabilities |
+| [Creativity Development Pilot](docs/CREATIVITY-PILOT.md) | C03/C08 development experiments and limitations |
+| [Creativity Pilot & Spitfire P0 Audit](docs/CREATIVITY-PILOT-AUDIT.md) | Open audit findings, pinned source references and required verification |
+| [Spitfire P0 Status](docs/SPITFIRE-P0-STATUS.md) | Implementation status and outstanding acceptance tests |
 | [Lyrics Engine](lyrics/README.md) | Engine modules, CLI and technical documentation |
 
 ## Research direction
