@@ -1,0 +1,271 @@
+{
+  "eval_version": "2.0.0",
+  "source": {
+    "file": "bench/creativity/results/dev1/results.jsonl",
+    "bytes": 444283,
+    "sha256": "b27c6c005a2943359ecf9fc039952e554a5985b250d0a09098d129595dbe1062"
+  },
+  "conditions": {
+    "T2 ngram [none]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 ngram [oracle]": {
+      "assigned": 20,
+      "produced": 14,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 0.7,
+      "operands_per_row_conjunction": 0.7,
+      "changed": false
+    },
+    "T2 realize:compat [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:compat [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:compat [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:legacy [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:legacy [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:legacy [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:morph [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:morph [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:morph [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:notags [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:notags [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T2 realize:notags [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 concept-map-e2e [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "both_constraints": 0,
+      "both_constraints_conditional": 0,
+      "operands_dev1_min_aggregate": 0.45,
+      "operands_per_row_conjunction": 0.1,
+      "changed": true
+    },
+    "T3 ngram [none]": {
+      "assigned": 20,
+      "produced": 11,
+      "both_constraints": 0.5,
+      "both_constraints_conditional": 0.91,
+      "operands_dev1_min_aggregate": 0.55,
+      "operands_per_row_conjunction": 0.55,
+      "changed": false
+    },
+    "T3 ngram [oracle]": {
+      "assigned": 20,
+      "produced": 0,
+      "both_constraints": 0,
+      "both_constraints_conditional": null,
+      "operands_dev1_min_aggregate": 0,
+      "operands_per_row_conjunction": 0,
+      "changed": false
+    },
+    "T3 realize:compat [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.15,
+      "both_constraints_conditional": 0.15,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:compat [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.15,
+      "both_constraints_conditional": 0.15,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:compat [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.43,
+      "both_constraints_conditional": 0.43,
+      "operands_dev1_min_aggregate": 0.68,
+      "operands_per_row_conjunction": 0.68,
+      "changed": false
+    },
+    "T3 realize:legacy [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.65,
+      "both_constraints_conditional": 0.65,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:legacy [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.75,
+      "both_constraints_conditional": 0.75,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:legacy [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.67,
+      "both_constraints_conditional": 0.67,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:morph [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:morph [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:morph [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.18,
+      "both_constraints_conditional": 0.18,
+      "operands_dev1_min_aggregate": 0.72,
+      "operands_per_row_conjunction": 0.72,
+      "changed": false
+    },
+    "T3 realize:notags [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:notags [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    },
+    "T3 realize:notags [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "both_constraints": 0.05,
+      "both_constraints_conditional": 0.05,
+      "operands_dev1_min_aggregate": 1,
+      "operands_per_row_conjunction": 1,
+      "changed": false
+    }
+  }
+}

@@ -1,0 +1,1182 @@
+{
+  "eval_version": "2.0.0",
+  "manifest_sha256": "6f6e07e0a192b2f748d329dc16554b32a506b80b7d907e84a1697c4f3449763f",
+  "discovery": {
+    "inventory": {
+      "assigned": 20,
+      "produced": 5,
+      "correspondences_produced": 0,
+      "association_both": 0,
+      "lexical_match_diag": 1,
+      "note": "counts over all assigned families; validity and correspondence accuracy need judgments (bench/creativity/discovery-eval.js)"
+    },
+    "gloss": {
+      "assigned": 20,
+      "produced": 5,
+      "correspondences_produced": 0,
+      "association_both": 5,
+      "lexical_match_diag": 0,
+      "note": "counts over all assigned families; validity and correspondence accuracy need judgments (bench/creativity/discovery-eval.js)"
+    },
+    "relational": {
+      "assigned": 20,
+      "produced": 5,
+      "correspondences_produced": 2,
+      "association_both": 1,
+      "lexical_match_diag": 0,
+      "note": "counts over all assigned families; validity and correspondence accuracy need judgments (bench/creativity/discovery-eval.js)"
+    }
+  },
+  "conditions": {
+    "T2 ngram [none]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.45,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.2
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.45,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.2,
+        "lm_logp_per_word": -5.6
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 412.75,
+      "candidates_mean": 1763
+    },
+    "T2 ngram [oracle]": {
+      "assigned": 20,
+      "produced": 14,
+      "coverage": 0.7,
+      "no_output": 6,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 0.7,
+        "oracle_ground_words_diag": 0.7
+      },
+      "conditional": {
+        "rhyme_ok": 0,
+        "syllables_in_window": 0.14,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 1,
+        "lm_logp_per_word": -6.2
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 458.9,
+      "candidates_mean": 1970
+    },
+    "T2 realize:compat [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.13
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 3.6,
+      "candidates_mean": 11
+    },
+    "T2 realize:compat [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -10.19
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.45,
+      "candidates_mean": 13
+    },
+    "T2 realize:compat [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85
+      },
+      "conditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85,
+        "lm_logp_per_word": -9.89
+      },
+      "both_constraints_count": 1,
+      "ms_mean": 21.85,
+      "candidates_mean": 103
+    },
+    "T2 realize:compat [relational]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.17
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 0.85,
+      "candidates_mean": 15
+    },
+    "T2 realize:legacy [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.8
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 0.45,
+      "candidates_mean": 9
+    },
+    "T2 realize:legacy [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -8.89
+      },
+      "both_constraints_count": 1,
+      "ms_mean": 2.25,
+      "candidates_mean": 10
+    },
+    "T2 realize:legacy [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.9
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.9,
+        "lm_logp_per_word": -9.29
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 4.85,
+      "candidates_mean": 15
+    },
+    "T2 realize:legacy [relational]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.79
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 2.1,
+      "candidates_mean": 9
+    },
+    "T2 realize:licensed [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.13
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 2.25,
+      "candidates_mean": 11
+    },
+    "T2 realize:licensed [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -10.19
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 5.8,
+      "candidates_mean": 13
+    },
+    "T2 realize:licensed [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85
+      },
+      "conditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85,
+        "lm_logp_per_word": -9.89
+      },
+      "both_constraints_count": 1,
+      "ms_mean": 16.8,
+      "candidates_mean": 103
+    },
+    "T2 realize:licensed [relational]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.17
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.25,
+      "candidates_mean": 15
+    },
+    "T2 realize:morph [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.13
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 3.65,
+      "candidates_mean": 11
+    },
+    "T2 realize:morph [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.1,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -10.19
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 7.65,
+      "candidates_mean": 13
+    },
+    "T2 realize:morph [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85
+      },
+      "conditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.85,
+        "lm_logp_per_word": -9.89
+      },
+      "both_constraints_count": 1,
+      "ms_mean": 31.15,
+      "candidates_mean": 103
+    },
+    "T2 realize:morph [relational]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.05,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -10.17
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.3,
+      "candidates_mean": 15
+    },
+    "T2 realize:notags [gloss]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.8
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.6,
+      "candidates_mean": 9
+    },
+    "T2 realize:notags [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.15,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -8.89
+      },
+      "both_constraints_count": 1,
+      "ms_mean": 3.15,
+      "candidates_mean": 10
+    },
+    "T2 realize:notags [oracle]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.9
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.9,
+        "lm_logp_per_word": -9.29
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.75,
+      "candidates_mean": 15
+    },
+    "T2 realize:notags [relational]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.79
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 1.2,
+      "candidates_mean": 9
+    },
+    "T3 concept-map:constrained [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.6,
+        "syllables_in_window": 0.88,
+        "both_constraints": 0.48,
+        "literal_operands_both_diag": 0.23,
+        "oracle_ground_words_diag": 0.18
+      },
+      "conditional": {
+        "rhyme_ok": 0.6,
+        "syllables_in_window": 0.88,
+        "both_constraints": 0.48,
+        "literal_operands_both_diag": 0.23,
+        "oracle_ground_words_diag": 0.18,
+        "lm_logp_per_word": -6.98
+      },
+      "both_constraints_count": 29,
+      "ms_mean": 206.37,
+      "candidates_mean": 64
+    },
+    "T3 ngram [none]": {
+      "assigned": 20,
+      "produced": 11,
+      "coverage": 0.55,
+      "no_output": 9,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.5,
+        "syllables_in_window": 0.55,
+        "both_constraints": 0.5,
+        "literal_operands_both_diag": 0.55,
+        "oracle_ground_words_diag": 0.2
+      },
+      "conditional": {
+        "rhyme_ok": 0.91,
+        "syllables_in_window": 1,
+        "both_constraints": 0.91,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.36,
+        "lm_logp_per_word": -5.61
+      },
+      "both_constraints_count": 10,
+      "ms_mean": 1608.05,
+      "candidates_mean": 5522
+    },
+    "T3 ngram [oracle]": {
+      "assigned": 20,
+      "produced": 0,
+      "coverage": 0,
+      "no_output": 20,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0,
+        "syllables_in_window": 0,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 0,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": null,
+        "syllables_in_window": null,
+        "both_constraints": null,
+        "literal_operands_both_diag": null,
+        "oracle_ground_words_diag": null,
+        "lm_logp_per_word": null
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 505.25,
+      "candidates_mean": 1808
+    },
+    "T3 realize:compat [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -8.8
+      },
+      "both_constraints_count": 9,
+      "ms_mean": 158.23,
+      "candidates_mean": 15
+    },
+    "T3 realize:compat [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.08
+      },
+      "conditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.08,
+        "lm_logp_per_word": -9.05
+      },
+      "both_constraints_count": 9,
+      "ms_mean": 168.38,
+      "candidates_mean": 18
+    },
+    "T3 realize:compat [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.5,
+        "syllables_in_window": 0.83,
+        "both_constraints": 0.43,
+        "literal_operands_both_diag": 0.68,
+        "oracle_ground_words_diag": 0.83
+      },
+      "conditional": {
+        "rhyme_ok": 0.5,
+        "syllables_in_window": 0.83,
+        "both_constraints": 0.43,
+        "literal_operands_both_diag": 0.68,
+        "oracle_ground_words_diag": 0.83,
+        "lm_logp_per_word": -9.54
+      },
+      "both_constraints_count": 26,
+      "ms_mean": 223.7,
+      "candidates_mean": 60
+    },
+    "T3 realize:compat [relational]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.45,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05
+      },
+      "conditional": {
+        "rhyme_ok": 0.2,
+        "syllables_in_window": 0.45,
+        "both_constraints": 0.15,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.05,
+        "lm_logp_per_word": -9.04
+      },
+      "both_constraints_count": 9,
+      "ms_mean": 127.2,
+      "candidates_mean": 20
+    },
+    "T3 realize:legacy [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.7,
+        "both_constraints": 0.65,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.13
+      },
+      "conditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.7,
+        "both_constraints": 0.65,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.13,
+        "lm_logp_per_word": -8.07
+      },
+      "both_constraints_count": 39,
+      "ms_mean": 125.18,
+      "candidates_mean": 64
+    },
+    "T3 realize:legacy [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.8,
+        "both_constraints": 0.75,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.1
+      },
+      "conditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.8,
+        "both_constraints": 0.75,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.1,
+        "lm_logp_per_word": -8.17
+      },
+      "both_constraints_count": 45,
+      "ms_mean": 161.52,
+      "candidates_mean": 64
+    },
+    "T3 realize:legacy [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.72,
+        "both_constraints": 0.67,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.22
+      },
+      "conditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.72,
+        "both_constraints": 0.67,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.22,
+        "lm_logp_per_word": -8.03
+      },
+      "both_constraints_count": 40,
+      "ms_mean": 208.4,
+      "candidates_mean": 64
+    },
+    "T3 realize:legacy [relational]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.7,
+        "both_constraints": 0.65,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.13
+      },
+      "conditional": {
+        "rhyme_ok": 0.95,
+        "syllables_in_window": 0.7,
+        "both_constraints": 0.65,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.13,
+        "lm_logp_per_word": -7.99
+      },
+      "both_constraints_count": 39,
+      "ms_mean": 150.25,
+      "candidates_mean": 64
+    },
+    "T3 realize:licensed [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.25,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.25,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.7
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 154.02,
+      "candidates_mean": 11
+    },
+    "T3 realize:licensed [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.03
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.03,
+        "lm_logp_per_word": -9
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 145.43,
+      "candidates_mean": 14
+    },
+    "T3 realize:licensed [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.23,
+        "syllables_in_window": 0.82,
+        "both_constraints": 0.18,
+        "literal_operands_both_diag": 0.72,
+        "oracle_ground_words_diag": 0.83
+      },
+      "conditional": {
+        "rhyme_ok": 0.23,
+        "syllables_in_window": 0.82,
+        "both_constraints": 0.18,
+        "literal_operands_both_diag": 0.72,
+        "oracle_ground_words_diag": 0.83,
+        "lm_logp_per_word": -9.68
+      },
+      "both_constraints_count": 11,
+      "ms_mean": 184.35,
+      "candidates_mean": 55
+    },
+    "T3 realize:licensed [relational]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.15,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.85
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 117.08,
+      "candidates_mean": 16
+    },
+    "T3 realize:morph [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.25,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.25,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.71
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 141.43,
+      "candidates_mean": 11
+    },
+    "T3 realize:morph [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.03
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.2,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.03,
+        "lm_logp_per_word": -9
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 223.17,
+      "candidates_mean": 13
+    },
+    "T3 realize:morph [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.23,
+        "syllables_in_window": 0.82,
+        "both_constraints": 0.18,
+        "literal_operands_both_diag": 0.72,
+        "oracle_ground_words_diag": 0.83
+      },
+      "conditional": {
+        "rhyme_ok": 0.23,
+        "syllables_in_window": 0.82,
+        "both_constraints": 0.18,
+        "literal_operands_both_diag": 0.72,
+        "oracle_ground_words_diag": 0.83,
+        "lm_logp_per_word": -9.67
+      },
+      "both_constraints_count": 11,
+      "ms_mean": 187.7,
+      "candidates_mean": 55
+    },
+    "T3 realize:morph [relational]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.94
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 132.25,
+      "candidates_mean": 15
+    },
+    "T3 realize:notags [gloss]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 142.55,
+      "candidates_mean": 9
+    },
+    "T3 realize:notags [inventory]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.02
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.35,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.02,
+        "lm_logp_per_word": -8.09
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 169.43,
+      "candidates_mean": 10
+    },
+    "T3 realize:notags [oracle]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.6,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.57
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.6,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0.57,
+        "lm_logp_per_word": -9.02
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 143.62,
+      "candidates_mean": 15
+    },
+    "T3 realize:notags [relational]": {
+      "assigned": 60,
+      "produced": 60,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0
+      },
+      "conditional": {
+        "rhyme_ok": 0.1,
+        "syllables_in_window": 0.4,
+        "both_constraints": 0.05,
+        "literal_operands_both_diag": 1,
+        "oracle_ground_words_diag": 0,
+        "lm_logp_per_word": -8.1
+      },
+      "both_constraints_count": 3,
+      "ms_mean": 147.4,
+      "candidates_mean": 9
+    },
+    "T3-diag concept-map:unconstrained-diag [inventory]": {
+      "assigned": 20,
+      "produced": 20,
+      "coverage": 1,
+      "no_output": 0,
+      "errors": 0,
+      "unconditional": {
+        "rhyme_ok": 0,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 0.1,
+        "oracle_ground_words_diag": 0.3
+      },
+      "conditional": {
+        "rhyme_ok": 0,
+        "syllables_in_window": 0.3,
+        "both_constraints": 0,
+        "literal_operands_both_diag": 0.1,
+        "oracle_ground_words_diag": 0.3,
+        "lm_logp_per_word": -7.01
+      },
+      "both_constraints_count": 0,
+      "ms_mean": 2298.35,
+      "candidates_mean": 768
+    }
+  }
+}

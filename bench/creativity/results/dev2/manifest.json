@@ -1,0 +1,366 @@
+{
+  "pilot": "C03/C08 dev pilot, evaluation v2",
+  "split": "dev",
+  "eval_version": "2.0.0",
+  "created_at": "2026-12-12T18:32:24.227Z",
+  "supersedes": null,
+  "original": {
+    "dir": "bench/creativity/results/dev1",
+    "note": "dev1 is preserved unchanged; v2 is a new versioned result"
+  },
+  "versions": {
+    "realize": "1.0.0",
+    "discover": "1.1.0",
+    "ngram": "1.0.0",
+    "concept": "1.0.0",
+    "eval": "2.0.0"
+  },
+  "runtime": {
+    "node": "v22.22.0",
+    "platform": "linux",
+    "arch": "x64",
+    "lockfile": {
+      "file": "package-lock.json",
+      "bytes": 30836,
+      "sha256": "2428666c13586014cb1908f2ea92b79ea9da0e40a06218817bb0232dc3312151"
+    },
+    "package_json": {
+      "file": "package.json",
+      "bytes": 814,
+      "sha256": "7e608f6287bc3275a3644bc282283a80fdebda910176132de12345cd638091b5"
+    }
+  },
+  "inputs": {
+    "dev_families": {
+      "file": "bench/creativity/dev-families.jsonl",
+      "bytes": 28092,
+      "sha256": "fe303865416d0b846323cc4f05dfba563bd50816bec1f5eec49046edc91d1dc0"
+    },
+    "wordnet": {
+      "files": [
+        {
+          "file": "data/referential/wordnet/dict/data.noun",
+          "bytes": 15300280,
+          "sha256": "489f145e0f68877c0be5bd0eb4117adaaac52f38f6204eb8d85dbe2158b614cc"
+        },
+        {
+          "file": "data/referential/wordnet/dict/index.noun",
+          "bytes": 4786655,
+          "sha256": "a490d99d93d017bf4822fe2f0ffa51fd73911ce271dc7535fade21f8814b5a04"
+        },
+        {
+          "file": "data/referential/wordnet/dict/noun.exc",
+          "bytes": 38301,
+          "sha256": "2b5d675c380b39ecf595af9fa9d4e7feb1d58c643b0bff08c40ed5bfe41fab7a"
+        },
+        {
+          "file": "data/referential/wordnet/dict/data.verb",
+          "bytes": 2772517,
+          "sha256": "7fff397e93b4fb152fdaee116747cf1c40d7badedccb4b63f5503e8e962d9102"
+        },
+        {
+          "file": "data/referential/wordnet/dict/index.verb",
+          "bytes": 523980,
+          "sha256": "c7c79b558d787f1e31c6f8b3eeadb8fcbb26a64545ecc1241e21d9b61f95ee8e"
+        },
+        {
+          "file": "data/referential/wordnet/dict/verb.exc",
+          "bytes": 38033,
+          "sha256": "dbbcf9a601b2d77e934e413b91d90e88ec7f933a8b77cfc00602a923b891b42c"
+        },
+        {
+          "file": "data/referential/wordnet/dict/data.adj",
+          "bytes": 3155426,
+          "sha256": "f24b635368be441501c9b8001e9271fd3b30b203f00d91e332979e6f8fe35646"
+        },
+        {
+          "file": "data/referential/wordnet/dict/index.adj",
+          "bytes": 824127,
+          "sha256": "42f58dda2c7cff66eb8fa55ba62e0a873a9b3f43c878e8201108f5dab6dcff28"
+        },
+        {
+          "file": "data/referential/wordnet/dict/adj.exc",
+          "bytes": 23019,
+          "sha256": "8824cc24bbedd797b9702316b27f07cd4c2b76b629539f0a1276f03926758016"
+        }
+      ],
+      "set_sha256": "1dd2eee295ada345d0ac4924215e9670f1f15a254e375d11dc13efc35d7831d1"
+    },
+    "similes": {
+      "file": "data/referential/similes-pg.json",
+      "bytes": 40129,
+      "sha256": "9dce27bdb28ce6ce6c251962a83a1f0947bcccda9b45b87e9718d49ef0368c36",
+      "instances": 908
+    },
+    "ngram_training": {
+      "books": [
+        {
+          "file": "data/corpora/raw/pg-books/1023-0.txt",
+          "bytes": 2025044,
+          "sha256": "0313655355bf9f900c6dde9211d4cc2d48a8a71ea95477da4a3e88ffd45e7496"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/103-0.txt",
+          "bytes": 383991,
+          "sha256": "a73965045f232079c03497d17262b7a8f6e1e4fcba94dd0fbadfd2b94c5f38a9"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/105-0.txt",
+          "bytes": 469505,
+          "sha256": "b7b9f1ec42eeaaa1b0039bcd3f0e7d051eb03ba19444381ea547afaa38af9adb"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/11-0.txt",
+          "bytes": 151191,
+          "sha256": "a3a27f8edbf7fcd9b8ba8435494440e24952deaa3e2f2d65192d4cb7ca403754"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/113-0.txt",
+          "bytes": 446196,
+          "sha256": "d32430dd84c5040c634ddeff82c90712fefe86d8f68848a687334e6fb0608c6f"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1184-0.txt",
+          "bytes": 2704417,
+          "sha256": "649dc5b18efc095035fd29216bdcdfca6744ed3dccacd7bfc11859451004e327"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/120-0.txt",
+          "bytes": 372720,
+          "sha256": "f65a6168abcaaa8d31d1aa31992edb8bb21e54210b7b755c44cfb5e5ee90a5c6"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1201.txt",
+          "bytes": 571410,
+          "sha256": "3aa5a67730c0218eb35f7a9f15bf6e486b439dcd0ff94bd03f7d46a4e4062ff9"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1232-0.txt",
+          "bytes": 283526,
+          "sha256": "fa1d336fe2a4f76c256088085c3e8fab7caae7110632f0f6e084bfba24c074ec"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1250-0.txt",
+          "bytes": 108824,
+          "sha256": "1bafddbad101d0aa4fdebd6b545467d616a8068375845281afa91183f907c9e1"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1251-0.txt",
+          "bytes": 897750,
+          "sha256": "221629ab7ba850df63e5eab73206cec5b286e406f609550cc92f51c2cc1008e9"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1257-0.txt",
+          "bytes": 1337947,
+          "sha256": "bf0b4b3d27dbd19cb415ebee1badde14e5f7b023e1b8791e3203f5622dab8508"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1260-0.txt",
+          "bytes": 1044063,
+          "sha256": "693618b2da336410626b96d793af9988215d39a8e5f192e3e7800c5f927d6c43"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1342-0.txt",
+          "bytes": 738046,
+          "sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/135-0.txt",
+          "bytes": 3349503,
+          "sha256": "b04459f038249004b264f4a2c42105955904702b97d8ebbd6f9b4bece315c734"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1399-0.txt",
+          "bytes": 2048246,
+          "sha256": "681c692162e9e96d54bf1acdff07769a290de17e85885dd1aa881c8b478ee254"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/140-0.txt",
+          "bytes": 820570,
+          "sha256": "5ccdfd01b6926f9c79624507ae5263e88007c81a7317e8a6cbc3f4648dd7c638"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1400-0.txt",
+          "bytes": 1038512,
+          "sha256": "48dd8f292e68ff2856675a60b48bcd80b1ebe6ed58ac3e6f91a2bb2400f1e345"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/141-0.txt",
+          "bytes": 893788,
+          "sha256": "32ea953359f98a8a1d1057154729502044a35768510c781cc957c1a93372bb18"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/147-0.txt",
+          "bytes": 128848,
+          "sha256": "2f5e4ec5f8135b6e2d0d20f8e703074d84f5dcc0a94f48b7d6c15f1eba4e7da6"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/1497-0.txt",
+          "bytes": 1199947,
+          "sha256": "380f97f4b66ea234834afbb68fa326929b463705dcc45a9f335a4683152085a0"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/158-0.txt",
+          "bytes": 897582,
+          "sha256": "f2719c1869d7d124783ff422fa93d6d16b2994506269410f64f81304586b2253"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/16-0.txt",
+          "bytes": 262846,
+          "sha256": "b7b2a3fef03a02ed6e5e3c61d92f8199e50fe810d992335f0b59df60acaddba7"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/160-0.txt",
+          "bytes": 365734,
+          "sha256": "fdaafe279fc1d5b269fd1e078dcaf1e0d9a66910bfe1a1d98e0c7a340044f16e"
+        },
+        {
+          "file": "data/corpora/raw/pg-books/161-0.txt",
+          "bytes": 680517,
+          "sha256": "89e6cad82ad01d8c220d0e22ccb9c3cd8e03b9f334b86dc693310c9796280a5e"
+        }
+      ],
+      "books_set_sha256": "392a4d44ad431029673d883b2dd8d5732610ea281abaa288cc343a7aab029346",
+      "songs": {
+        "file": "data/corpora/gutenberg-songs.jsonl",
+        "bytes": 2191340,
+        "sha256": "b6fc1997ce3446c4b7f84e050cae3918f25fc501d9a6dabbd99962f664a872c7"
+      },
+      "tokens": 4692475,
+      "vocab": 49453,
+      "min_count": 2
+    }
+  },
+  "implementation": {
+    "files": [
+      {
+        "file": "bench/creativity/manifest.js",
+        "bytes": 3544,
+        "sha256": "f7de2d933c8191cf495b8280c5ddd8f00d33c0df016521c215daa9ab217fa296"
+      },
+      {
+        "file": "bench/creativity/metrics-v2.js",
+        "bytes": 8072,
+        "sha256": "35623d76db7951bc497617356e492baabaf6301563278b52236ac3078feea40b"
+      },
+      {
+        "file": "bench/creativity/metrics.js",
+        "bytes": 2088,
+        "sha256": "defbfd7005c430c3be2a217c84b3cc1d14101afcebf577725b06e1f5ba545060"
+      },
+      {
+        "file": "bench/creativity/run-v2.js",
+        "bytes": 11242,
+        "sha256": "59d5e5451d66f0a02a7a8d21e61fddca26da829e7a7de2f78f18b37aaa09b97f"
+      },
+      {
+        "file": "lyrics/analyze.js",
+        "bytes": 32219,
+        "sha256": "155bae9d0ee06593952907a7d72590ade890e3807cbf6c516de4f415083efbed"
+      },
+      {
+        "file": "lyrics/cliches.js",
+        "bytes": 2835,
+        "sha256": "8fe4f95735a2b49771f124eed4e896687c56deb2d9d2a75fd2caf7056b03a0f7"
+      },
+      {
+        "file": "lyrics/compose.js",
+        "bytes": 38135,
+        "sha256": "6b82aad57b0b24e9a0c7fb0d21a9245fe4a7b373f976216860bb52baf8e59003"
+      },
+      {
+        "file": "lyrics/concept.js",
+        "bytes": 19501,
+        "sha256": "21c6687a2c5eb5ff8b165ffe64185f3714610e659244fd02704399b7eb9a227f"
+      },
+      {
+        "file": "lyrics/discover.js",
+        "bytes": 10928,
+        "sha256": "79645e2b2fc63255f0f87c99f84c55c6181dc52c20502fbf651329b99da3ed51"
+      },
+      {
+        "file": "lyrics/graph.js",
+        "bytes": 28318,
+        "sha256": "a992e3ee2c401ce33a44ad9230b6cb15d268b3ea0a11a05dff3da06b2e454cff"
+      },
+      {
+        "file": "lyrics/mappings.js",
+        "bytes": 15939,
+        "sha256": "a928624c7a5cdf120b67b52a03299032dcc4957fcc431d40b2b38e9865db040c"
+      },
+      {
+        "file": "lyrics/morph.js",
+        "bytes": 4429,
+        "sha256": "60583f893e91f7a5eb116a1316b7329d5a25a0879871bc4befb64f84bf47f6c6"
+      },
+      {
+        "file": "lyrics/ngram.js",
+        "bytes": 5717,
+        "sha256": "d3182d543bd5e8177c08152bdb60fba691975754fe5604f1aaffcf5ec5283df8"
+      },
+      {
+        "file": "lyrics/phoneme_model.json",
+        "bytes": 110640,
+        "sha256": "762a099052c056bfc5f476e8054ddde35146873cbcb909bd11c6f01938db187b"
+      },
+      {
+        "file": "lyrics/phonetics.js",
+        "bytes": 12193,
+        "sha256": "fe1c06baea753cc3763bec056ab91bf54e5bc116bf84463419c3cd9e6dfc6c23"
+      },
+      {
+        "file": "lyrics/profiles.js",
+        "bytes": 6774,
+        "sha256": "be79634f340051d74654c91bdfd1ace72c3bdee9906f4516c5c7c52ade97d8f6"
+      },
+      {
+        "file": "lyrics/realize.js",
+        "bytes": 14661,
+        "sha256": "1ace8b40bec79f2bb805949337c5deffca9e50aee9294a13274f80589ee76a69"
+      },
+      {
+        "file": "lyrics/referential.js",
+        "bytes": 55286,
+        "sha256": "5f76aecd9d6bc599c5d69fa3a8e95075406f79a07486251acffad55cb64652b4"
+      },
+      {
+        "file": "lyrics/rhyme.js",
+        "bytes": 14281,
+        "sha256": "fe9f0441f3e9e67c0c25ff16886115db726cb1a8e350951ad8fb1c06191e49ca"
+      },
+      {
+        "file": "lyrics/wordnet.js",
+        "bytes": 4387,
+        "sha256": "42e815eccab880691d938c7414eb0df42394e8096abaa9e03fc5aee60d69ca0d"
+      }
+    ],
+    "packages": {
+      "cmu-pronouncing-dictionary": "3.0.0",
+      "subtlex-word-frequencies": "2.0.0"
+    },
+    "closure_sha256": "15cb9e08741dbc7607af322f42e2bd21978251816be457ef6165546552b7b671"
+  },
+  "budgets": {
+    "k": 64,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "ngram": {
+      "beam": 48,
+      "maxGap": 4,
+      "deterministic": true,
+      "seed_note": "beam search has no randomness; run once per family and task"
+    }
+  },
+  "selection_protocol": {
+    "realize": "T2: one canonical-order search, best unconstrained single clause, seed 0. T3: per seed, a seeded shuffle of all candidates, at most k scored, best kept; one line per seed.",
+    "ngram": "one beam search per family and task; the best complete line is kept; no line = no output.",
+    "concept-map:constrained": "composeConceptLine: one line per seed, k draws, the best-scoring draw kept as is.",
+    "concept-map:unconstrained-diag": "dev1 extraction: the first comparison line of a whole song composed without the constraints. Diagnostic only, never compared on T3.",
+    "discovery": "one call per family and method; deterministic."
+  },
+  "sealed_test_read": false,
+  "manifest_sha256": "6f6e07e0a192b2f748d329dc16554b32a506b80b7d907e84a1697c4f3449763f"
+}
