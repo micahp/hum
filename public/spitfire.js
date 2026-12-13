@@ -12,7 +12,7 @@ try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* co
 // rev, or for a line id that no longer exists, is never applied (audit B2).
 let nextId = 1;
 const newId = () => `l${nextId++}`;
-const initial = Array.isArray(saved?.lines) && saved.lines.length ? saved.lines.slice(0, 64).map(String) : ['', '', '', ''];
+const initial = Array.isArray(saved?.lines) && saved.lines.length ? saved.lines.map(String) : ['', '', '', ''];
 const state = { lines: initial, ids: initial.map(newId), keywords: Array.isArray(saved?.keywords) ? saved.keywords.map(String).slice(0, 12) : [], active: 0, spoken: '', rev: 0 };
 const persist = () => { state.rev++; draftChanged(); localStorage.setItem(STORE, JSON.stringify({ lines: state.lines, keywords: state.keywords })); };
 const idx = (id) => state.ids.indexOf(id);
@@ -41,6 +41,7 @@ function renderLines() {
     }
     for (const b of $('lines').querySelectorAll('[data-rm]')) b.addEventListener('click', () => removeLine(Number(b.dataset.rm)));
     updateAnchorHint();
+    queueDraftRhymes();
 }
 function setActive(i) {
     if (state.active === i) return;
@@ -87,7 +88,7 @@ async function showRhymes(word) {
     word = lastWord(word);
     const seq = ++rhymeSeq;
     rhymeCtl?.abort();
-    if (!word) { $('rhymeList').innerHTML = ''; return; }
+    if (!word) { $('rhymeList').innerHTML = ''; $('rhymeWord').value = ''; return; }
     rhymeCtl = new AbortController();
     try {
         const d = await api(`/lyrics/rhymes?word=${encodeURIComponent(word)}`, null, rhymeCtl.signal);
@@ -114,11 +115,11 @@ function queueDraftRhymes() {
 $('rhymeWord').addEventListener('input', () => { clearTimeout(typeTimer); ++rhymeSeq; rhymeCtl?.abort(); const word = $('rhymeWord').value; typeTimer = setTimeout(() => showRhymes(word), 200); });
 
 // ---------- candidates ----------
-// A request carries the draft rev and the slot's line id. Refresh asks for the next lines (exclude = all
+// A request carries the draft revision and a resolved target in its immutable snapshot. Refresh asks for the next lines (exclude = all
 // lines already shown for this slot, mode, anchor and keywords at this rev). When the draft changes, any
 // open list is marked stale and cannot be applied; an in-flight answer for an older rev is discarded.
 let candCtl = null;
-let cand = null; // { rev, slotId, rhyme, anchor, key, shown: [], list: [] }
+let cand = null; // { rev, target, rhyme, anchor, key, shown: [], list: [] }
 function draftChanged() {
     if (candCtl && cand && cand.rev !== state.rev) { candCtl.abort(); candCtl = null; }
     if (cand && cand.rev !== state.rev && $('cands').innerHTML) {
@@ -200,6 +201,7 @@ $('kwInput').addEventListener('keydown', (e) => {
 let genCtl = null;
 let genRev = -1;
 $('generate').onclick = async () => {
+    if (state.lines.length > 64) { status('This draft exceeds 64 lines. Your text is preserved; remove lines before using Fill.', true); return; }
     genCtl = new AbortController();
     genRev = state.rev;
     const sentIds = [...state.ids];

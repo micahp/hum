@@ -22,4 +22,5 @@ test('final row appends a virtual empty target, empty row uses nearest preceding
 test('rejects invalid selection and virtual rows beyond API limit', () => {
     assert.throws(() => continuationTarget([''], 1));
     assert.throws(() => continuationTarget(Array(64).fill('line'), 63));
+    assert.throws(() => continuationTarget(Array(65).fill(''), 0));
 });

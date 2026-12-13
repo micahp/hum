@@ -3,6 +3,7 @@
 // using a virtual empty row if the next row already contains text or is absent.
 export function continuationTarget(lines, active) {
     if (!Array.isArray(lines) || !Number.isInteger(active) || active < 0 || active >= lines.length) throw new Error('Select a lyric line first.');
+    if (lines.length > 64) throw new Error('This draft exceeds 64 lines. Your text is preserved; remove lines before continuing.');
     const slot = String(lines[active]).trim() ? active + 1 : active;
     const insert = slot === lines.length || Boolean(String(lines[slot]).trim());
     if (insert && lines.length >= 64) throw new Error('This draft has 64 lines. Remove a line before continuing.');
