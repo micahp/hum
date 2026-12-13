@@ -5,64 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spitfire</title>
 <link rel="icon" href="/icon.svg">
-<link rel="stylesheet" href="/spitfire.css">
+<link rel="stylesheet" href="/spitfire.css?v=2">
 </head>
 <body>
-<header>
-  <h1>Spitfire</h1>
-  <p id="prov" class="muted">Loading engine…</p>
-</header>
+<header><div class="brand"><h1>Spitfire</h1><span>Writing assistant</span></div><div class="row"><button id="micBtn" type="button">Start mic</button><span id="micState" class="state">stopped</span></div></header>
 <main>
-  <section id="mic" aria-label="Microphone">
-    <div class="row">
-      <button id="micBtn" type="button">Start mic</button>
-      <span id="micState" class="state">stopped</span>
+  <section id="draft" aria-label="Lyrics">
+    <div class="verse-heading"><h2>Your verse</h2><button id="addLine" type="button" class="quiet">+ Line</button></div>
+    <ol id="lines"></ol>
+    <div class="continuation">
+      <p id="targetHint" class="small muted" aria-live="polite"></p>
+      <div class="row primary-actions">
+        <button id="suggest" class="primary" type="button">Continue verse</button>
+        <button id="suggestRhyme" type="button">Continue with rhyme</button>
+      </div>
+      <label class="anchor">Rhyme with <input id="anchor" autocomplete="off" maxlength="40" placeholder="last word"></label>
+      <div id="cands" aria-live="polite"></div>
     </div>
-    <p id="transcript" class="transcript" aria-live="polite"></p>
-    <div class="row">
-      <button id="insertSpoken" type="button" disabled>Insert into line</button>
-      <button id="anchorSpoken" type="button" disabled>Use as rhyme word</button>
-    </div>
-    <p class="muted small" id="speechNote">Speech uses your browser's recognizer. Some browsers send audio to their vendor for transcription. Spitfire stores no audio. Typing always works.</p>
+    <p id="status" class="status" role="status"></p>
   </section>
-
   <section id="rhymes" aria-label="Rhymes">
-    <div class="row">
-      <label for="rhymeWord">Rhymes for</label>
-      <input id="rhymeWord" autocomplete="off" placeholder="type a word" maxlength="40">
-    </div>
+    <div class="row"><label for="rhymeWord">Rhymes for</label><input id="rhymeWord" autocomplete="off" placeholder="type a word" maxlength="40"></div>
     <div id="rhymeList" class="chips" aria-live="polite"></div>
   </section>
-
-  <section id="draft" aria-label="Lyrics">
-    <ol id="lines"></ol>
-    <div class="row">
-      <button id="addLine" type="button">Add line</button>
-      <button id="suggest" type="button">Suggest line</button>
-      <button id="suggestRhyme" type="button">Suggest rhyming line</button>
-      <label class="anchor">rhyme with <input id="anchor" maxlength="40" placeholder="line above"></label>
-    </div>
-    <div id="cands" aria-live="polite"></div>
+  <section id="mic" aria-label="Microphone">
+    <h2>Freestyle</h2><p id="transcript" class="transcript" aria-live="polite"></p>
+    <div class="row"><button id="insertSpoken" type="button" disabled>Insert spoken line</button><button id="anchorSpoken" type="button" disabled>Use as rhyme word</button></div>
+    <p class="muted small" id="speechNote">Your browser may send speech to its transcription provider. Spitfire stores no audio.</p>
   </section>
-
   <section id="kw" aria-label="Keywords">
-    <div class="row">
-      <label for="kwInput">Keywords</label>
-      <input id="kwInput" maxlength="40" placeholder="add a topic word, press Enter">
-    </div>
+    <div class="row"><label for="kwInput">Keywords</label><input id="kwInput" maxlength="40" placeholder="Add a topic, press Enter"></div>
     <div id="kwList" class="chips"></div>
-    <p class="muted small">Keywords rank candidates that contain them. If no line in the corpus has a keyword, Spitfire says so.</p>
+    <p class="muted small">Optional topic words help rank suggestions.</p>
   </section>
-
-  <section class="row" aria-label="Actions">
-    <button id="generate" type="button">Generate (fill empty lines)</button>
-    <button id="cancel" type="button" hidden>Cancel</button>
-    <button id="copy" type="button">Copy</button>
-    <button id="save" type="button">Save .txt</button>
-    <button id="clear" type="button">Clear</button>
+  <section class="row secondary-actions" aria-label="Actions">
+    <button id="generate" type="button">Fill empty lines</button><button id="cancel" type="button" hidden>Cancel</button><button id="copy" type="button">Copy</button><button id="save" type="button">Save .txt</button><button id="clear" type="button">Clear</button>
   </section>
-  <p id="status" class="status" role="status"></p>
+  <details class="engine"><summary>About this experimental engine</summary><p id="prov" class="muted small">Loading engine…</p></details>
 </main>
-<script type="module" src="/spitfire.js"></script>
+<script type="module" src="/spitfire.js?v=2"></script>
 </body>
 </html>

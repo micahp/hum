@@ -1,17 +1,19 @@
 // Spitfire P0: one lyric workspace. Speech (browser recognizer) or typing -> Hum rhymes -> candidate lines.
 // Suggestions never overwrite text the user wrote; listening never edits lyrics on its own.
+import { continuationTarget } from './spitfire-continuation.js';
 const $ = (id) => document.getElementById(id);
 const STORE = 'spitfire-draft-v1';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lastWord = (s) => (String(s).toLowerCase().match(/[a-z']+/g) || []).at(-1) || '';
 
-const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* corrupt draft: start clean */ }
 // Every line has a stable id; every change to the draft bumps rev. An answer that was asked for an older
 // rev, or for a line id that no longer exists, is never applied (audit B2).
 let nextId = 1;
 const newId = () => `l${nextId++}`;
-const initial = saved?.lines?.length ? saved.lines : ['', '', '', ''];
-const state = { lines: initial, ids: initial.map(newId), keywords: saved?.keywords || [], active: 0, spoken: '', rev: 0 };
+const initial = Array.isArray(saved?.lines) && saved.lines.length ? saved.lines.slice(0, 64).map(String) : ['', '', '', ''];
+const state = { lines: initial, ids: initial.map(newId), keywords: Array.isArray(saved?.keywords) ? saved.keywords.map(String).slice(0, 12) : [], active: 0, spoken: '', rev: 0 };
 const persist = () => { state.rev++; draftChanged(); localStorage.setItem(STORE, JSON.stringify({ lines: state.lines, keywords: state.keywords })); };
 const idx = (id) => state.ids.indexOf(id);
 const status = (msg, err = false) => { $('status').textContent = msg || ''; $('status').className = `status${err ? ' err' : ''}`; };
@@ -32,10 +34,10 @@ api('/spitfire/info').then((d) => {
 
 // ---------- lines ----------
 function renderLines() {
-    $('lines').innerHTML = state.lines.map((l, i) => `<li class="${i === state.active ? 'active' : ''}"><div class="ln"><input data-i="${i}" value="${esc(l)}" aria-label="Line ${i + 1}" maxlength="300"><button type="button" data-rm="${i}" aria-label="Remove line ${i + 1}">×</button></div></li>`).join('');
+    $('lines').innerHTML = state.lines.map((l, i) => `<li class="${i === state.active ? 'active' : ''}"><div class="ln"><input data-i="${i}" value="${esc(l)}" aria-label="Line ${i + 1}" placeholder="${i === 0 ? 'Write your first line…' : 'Next line…'}" maxlength="300"><button type="button" data-rm="${i}" aria-label="Remove line ${i + 1}">×</button></div></li>`).join('');
     for (const el of $('lines').querySelectorAll('input')) {
         el.addEventListener('focus', () => { setActive(Number(el.dataset.i)); });
-        el.addEventListener('input', () => { state.lines[Number(el.dataset.i)] = el.value; persist(); updateAnchorHint(); });
+        el.addEventListener('input', () => { state.lines[Number(el.dataset.i)] = el.value; persist(); updateAnchorHint(); queueDraftRhymes(); });
     }
     for (const b of $('lines').querySelectorAll('[data-rm]')) b.addEventListener('click', () => removeLine(Number(b.dataset.rm)));
     updateAnchorHint();
@@ -45,12 +47,17 @@ function setActive(i) {
     state.active = i;
     for (const [j, li] of [...$('lines').children].entries()) li.classList.toggle('active', j === i);
     updateAnchorHint();
+    queueDraftRhymes();
 }
 function updateAnchorHint() {
-    let a = '';
-    for (let i = state.active - 1; i >= 0; i--) { a = lastWord(state.lines[i]); if (a) break; }
-    $('anchor').placeholder = a ? `${a} (line above)` : 'line above';
+    try {
+        const target = continuationTarget(state.lines, state.active);
+        $('anchor').placeholder = target.anchor || 'last word';
+        $('targetHint').textContent = target.source ? `Continue after “${target.source}” · line ${target.slot + 1}` : `Suggest a starting line · line ${target.slot + 1}`;
+        $('suggestRhyme').disabled = !target.anchor && !$('anchor').value.trim();
+    } catch (e) { $('targetHint').textContent = e.message; }
 }
+$('anchor').addEventListener('input', () => { persist(); updateAnchorHint(); });
 function removeLine(i) {
     if (state.lines[i].trim() && !confirm(`Remove line ${i + 1}?`)) return;
     state.lines.splice(i, 1); state.ids.splice(i, 1);
@@ -58,13 +65,13 @@ function removeLine(i) {
     state.active = Math.min(state.active, state.lines.length - 1);
     persist(); renderLines();
 }
-$('addLine').onclick = () => { state.lines.splice(state.active + 1, 0, ''); state.ids.splice(state.active + 1, 0, newId()); state.active++; persist(); renderLines(); $('lines').querySelectorAll('input')[state.active].focus(); };
+$('addLine').onclick = () => { if (state.lines.length >= 64) { status('This draft has 64 lines.', true); return; } state.lines.splice(state.active + 1, 0, ''); state.ids.splice(state.active + 1, 0, newId()); state.active++; persist(); renderLines(); $('lines').querySelectorAll('input')[state.active].focus(); };
 
 /** Put text in the given line (default: active) if it is empty; otherwise in a new line under it. Never overwrites. */
 function placeLine(text, at = state.active) {
     state.active = at;
     if (!state.lines[at].trim()) state.lines[at] = text;
-    else { state.lines.splice(at + 1, 0, text); state.ids.splice(at + 1, 0, newId()); state.active = at + 1; }
+    else { if (state.lines.length >= 64) { status('This draft has 64 lines.', true); return; } state.lines.splice(at + 1, 0, text); state.ids.splice(at + 1, 0, newId()); state.active = at + 1; }
     persist(); renderLines();
 }
 function appendToActive(word) {
@@ -96,7 +103,15 @@ async function showRhymes(word) {
     }
 }
 let typeTimer = null;
-$('rhymeWord').addEventListener('input', () => { clearTimeout(typeTimer); typeTimer = setTimeout(() => showRhymes($('rhymeWord').value), 200); });
+function queueDraftRhymes() {
+    clearTimeout(typeTimer);
+    let word = lastWord(state.lines[state.active]);
+    if (!word) { try { word = continuationTarget(state.lines, state.active).anchor; } catch { /* no target */ } }
+    const wanted = word;
+    ++rhymeSeq; rhymeCtl?.abort();
+    typeTimer = setTimeout(() => showRhymes(wanted), 250);
+}
+$('rhymeWord').addEventListener('input', () => { clearTimeout(typeTimer); ++rhymeSeq; rhymeCtl?.abort(); const word = $('rhymeWord').value; typeTimer = setTimeout(() => showRhymes(word), 200); });
 
 // ---------- candidates ----------
 // A request carries the draft rev and the slot's line id. Refresh asks for the next lines (exclude = all
@@ -115,41 +130,54 @@ function draftChanged() {
 }
 async function suggest(rhyme, { refresh = false } = {}) {
     candCtl?.abort();
-    candCtl = new AbortController();
-    const slotId = refresh && cand ? cand.slotId : state.ids[state.active];
-    const slot = idx(slotId);
-    if (slot < 0) { $('cands').innerHTML = '<p class="status err">That line was removed.</p>'; return; }
-    const anchor = rhyme ? (refresh && cand ? cand.anchor : $('anchor').value.trim() || null) : null;
-    const key = JSON.stringify([state.rev, slotId, rhyme, anchor, state.keywords]);
-    const shown = refresh && cand?.key === key ? cand.shown : [];
+    const ctl = new AbortController();
+    candCtl = ctl;
     const rev = state.rev;
+    let target;
+    try {
+        target = refresh && cand?.rev === rev ? cand.target : continuationTarget(state.lines, state.active);
+    } catch (e) { $('cands').textContent = e.message; return; }
+    const { slot, insert, draft, source } = target;
+    const anchor = rhyme ? (refresh && cand?.rev === rev ? cand.anchor : $('anchor').value.trim() || target.anchor || null) : null;
+    const key = JSON.stringify([rev, slot, insert, rhyme, anchor, state.keywords]);
+    const shown = refresh && cand?.key === key ? cand.shown : [];
+    cand = null;
     $('cands').innerHTML = '<p class="muted small">Finding lines…</p>';
     try {
-        const d = await api('/spitfire/candidates', { lines: state.lines, slot, keywords: state.keywords, rhyme, anchor, exclude: shown, request_id: `${rev}:${slotId}` }, candCtl.signal);
-        if (rev !== state.rev || idx(slotId) < 0) { $('cands').innerHTML = '<p class="muted small">The draft changed while searching. Nothing was applied. Press Suggest again.</p>'; return; }
-        cand = { rev, slotId, rhyme, anchor, key, shown: [...shown, ...d.candidates.map((c) => c.text)], list: d.candidates };
+        const d = await api('/spitfire/candidates', { lines: draft, slot, keywords: state.keywords, rhyme, anchor, exclude: shown, request_id: String(rev) + ':' + slot }, ctl.signal);
+        if (candCtl !== ctl || ctl.signal.aborted) return;
+        if (rev !== state.rev) { $('cands').innerHTML = '<p class="muted small">The draft changed while searching. Nothing was applied. Press Continue again.</p>'; return; }
+        const result = { rev, target, rhyme, anchor, key, shown: [...shown, ...d.candidates.map((c) => c.text)], list: d.candidates };
+        cand = result;
         const note = [];
         if (d.reason) note.push(esc(d.reason));
         if (shown.length && d.candidates.length) note.push(`Next ${d.candidates.length} (${shown.length} shown before).`);
         if (d.keywords_unmatched?.length) note.push(`No candidate contains: ${d.keywords_unmatched.map(esc).join(', ')}.`);
-        $('cands').innerHTML = `<div class="row"><b>${rhyme ? `Rhymes with "${esc(d.anchor)}"` : 'Next line'} for line ${slot + 1}</b><button type="button" id="refresh" ${d.exhausted ? 'disabled' : ''}>Refresh</button><button type="button" id="dismiss">Dismiss</button></div>`
+        if (source && d.candidates.length && d.candidates.every((c) => !c.components.context_overlap)) note.push('No shared topic words found. These are form-based ideas, not a verified continuation of your meaning.');
+        $('cands').innerHTML = `<div class="row cand-heading"><b>${rhyme ? `Rhymes with "${esc(d.anchor)}"` : 'Next line'} for line ${slot + 1}</b><button type="button" id="refresh" ${d.exhausted ? 'disabled' : ''}>Refresh</button><button type="button" id="dismiss">Dismiss</button></div>`
+            + (source ? `<p class="source-line">After: ${esc(source)}</p>` : '')
             + (note.length ? `<p class="muted small">${note.join(' ')}</p>` : '')
-            + `<ul>${d.candidates.map((c, i) => `<li tabindex="0" data-i="${i}">${esc(c.text)}<div class="why">${c.components.rhyme != null ? `rhyme ${c.components.rhyme} · ` : ''}${c.components.keywords_matched.length ? `keywords ${c.components.keywords_matched.map(esc).join(', ')} · ` : ''}context ${c.components.context_overlap} · ${c.components.syllables} syll · ${c.origin}</div></li>`).join('')}</ul>`;
+            + `<ul>${d.candidates.map((c, i) => `<li tabindex="0" role="button" aria-label="Use suggestion: ${esc(c.text)}" data-i="${i}">${esc(c.text)}<div class="why">${c.components.rhyme != null ? `Rhyme · ` : ''}${c.components.syllables} syllables${c.components.context_overlap ? ' · shared words' : ''}</div></li>`).join('')}</ul>`;
         $('refresh').onclick = () => suggest(rhyme, { refresh: true });
         $('dismiss').onclick = () => { $('cands').innerHTML = ''; cand = null; };
         for (const li of $('cands').querySelectorAll('li')) {
             const pick = () => {
-                const at = idx(slotId);
-                if (cand?.rev !== state.rev || at < 0) { status('The draft changed after these lines were found. Nothing was inserted. Press Suggest again.', true); return; }
+                if (cand !== result || rev !== state.rev) { status('The draft changed after these lines were found. Nothing was inserted. Press Continue again.', true); return; }
                 const text = d.candidates[Number(li.dataset.i)].text;
                 $('cands').innerHTML = ''; cand = null;
-                placeLine(text, at);
+                if (insert) { state.lines.splice(slot, 0, text); state.ids.splice(slot, 0, newId()); }
+                else { if (state.lines[slot].trim()) return; state.lines[slot] = text; }
+                state.active = slot;
+                persist(); renderLines();
+                $('lines').querySelectorAll('input')[slot].focus();
+                queueDraftRhymes();
+                status('Line added.');
             };
             li.onclick = pick;
-            li.onkeydown = (e) => { if (e.key === 'Enter') pick(); };
+            li.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
         }
     } catch (e) {
-        if (e.name === 'AbortError') return;
+        if (candCtl !== ctl || e.name === 'AbortError') return;
         $('cands').innerHTML = `<p class="status err">${esc(e.message)}</p>`;
     }
 }
@@ -248,7 +276,8 @@ if (!SR) {
     };
 }
 $('insertSpoken').onclick = () => { if (state.spoken) placeLine(state.spoken); };
-$('anchorSpoken').onclick = () => { const w = lastWord(state.spoken); if (w) { $('anchor').value = w; showRhymes(w); } };
+$('anchorSpoken').onclick = () => { const w = lastWord(state.spoken); if (w) { $('anchor').value = w; persist(); updateAnchorHint(); showRhymes(w); } };
 
 renderLines();
 renderKeywords();
+queueDraftRhymes();

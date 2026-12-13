@@ -70,8 +70,9 @@ export function nextLineCandidates(pool, { lines = [], slot = lines.length, keyw
     if (rhyme && !anchorWord) return { candidates: [], anchor: null, keywords: kw, keywords_unmatched: kw, considered: 0, reason: 'No rhyme anchor: write a line above this one or pick an anchor word.' };
     const anchorInfo = anchorWord ? wordInfo(anchorWord) : null;
     if (rhyme && !anchorInfo) return { candidates: [], anchor: anchorWord, keywords: kw, keywords_unmatched: kw, considered: 0, reason: `No pronunciation known for "${anchorWord}", so no rhyme can be scored.` };
-    const context = lemmas(lines.slice(Math.max(0, slot - 2), slot).join(' '));
-    const prev = lines.slice(0, slot).filter((l) => String(l).trim()).at(-1);
+    const preceding = lines.slice(0, slot).filter((l) => String(l).trim());
+    const context = lemmas(preceding.slice(-2).join(' '));
+    const prev = preceding.at(-1);
     const prevSyl = prev ? wordsOf(prev).reduce((s, w) => s + (wordInfo(w)?.syllables.length || 1), 0) : null;
     const used = new Set(lines.map((l) => String(l).trim().toLowerCase()).filter(Boolean));
     const usedEnds = new Set(lines.map((l) => wordsOf(l).at(-1)).filter(Boolean));
